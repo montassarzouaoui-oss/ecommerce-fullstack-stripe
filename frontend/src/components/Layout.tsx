@@ -1,14 +1,14 @@
 import { Outlet } from 'react-router-dom';
-import { useCartItemCount } from '../hooks/useCartItemCount';
+import { useCart } from '../hooks/useCart';
 import Header from './Header';
 
 /** Common frame of every page. */
 export default function Layout() {
-  const cartItemCount = useCartItemCount();
+  const { itemCount } = useCart();
 
   return (
     <>
-      <Header cartItemCount={cartItemCount} />
+      <Header cartItemCount={itemCount} />
       <main className="content">
         <Outlet />
       </main>

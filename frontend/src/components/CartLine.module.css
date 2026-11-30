@@ -1,0 +1,36 @@
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.image {
+  width: 6rem;
+  border-radius: 0.5rem;
+  background: var(--border);
+}
+
+.info {
+  display: flex;
+  flex: 1 1 12rem;
+  flex-direction: column;
+}
+
+.notice {
+  color: var(--danger);
+  font-size: 0.9rem;
+}
+
+.quantity {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.total {
+  min-width: 7rem;
+  text-align: right;
+}

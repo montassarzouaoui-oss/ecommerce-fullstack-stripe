@@ -1,0 +1,17 @@
+.list {
+  padding: 0;
+  list-style: none;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+}
+
+.total {
+  margin-right: auto;
+  font-size: 1.25rem;
+}

@@ -1,0 +1,11 @@
+.payment {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 2rem;
+  align-items: start;
+}
+
+.testMode {
+  color: var(--muted);
+  font-size: 0.9rem;
+}

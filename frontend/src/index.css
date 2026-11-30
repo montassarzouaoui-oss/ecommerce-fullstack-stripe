@@ -2,6 +2,9 @@
   --text: #1c2430;
   --accent: #1d4ed8;
   --border: #dde2ea;
+  --muted: #5b6575;
+  --success: #15803d;
+  --danger: #b91c1c;
   color: var(--text);
   font-family: system-ui, sans-serif;
   line-height: 1.5;
@@ -57,4 +60,46 @@ a {
   max-width: 72rem;
   margin: 0 auto;
   padding: 1.5rem;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.5rem;
+  background: #fff;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button.primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.button.danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.button:disabled {
+  border-color: var(--border);
+  background: var(--border);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+input,
+select {
+  padding: 0.45rem;
+  border: 1px solid var(--muted);
+  border-radius: 0.4rem;
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
