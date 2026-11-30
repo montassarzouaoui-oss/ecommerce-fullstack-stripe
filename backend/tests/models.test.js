@@ -8,17 +8,25 @@ const { PRODUCT_CATEGORIES } = require('../src/utils/constants');
 const seedData = require('../src/utils/seed-data');
 
 const anId = () => new mongoose.Types.ObjectId();
-const errorsOf = (document) => Object.keys(document.validateSync()?.errors ?? {});
+/** Names of the invalid fields (empty when the document is valid). */
+const errorsOf = async (document) => {
+  try {
+    await document.validate();
+    return [];
+  } catch (error) {
+    return Object.keys(error.errors);
+  }
+};
 const indexOptions = (model, field) =>
   model.schema.indexes().find(([fields]) => field in fields)?.[1];
 
 describe('Product', () => {
   const valid = { name: 'Clavier', slug: 'clavier', price: 4990, category: 'peripherals' };
 
-  it('accepts a valid product and defaults the stock to 0', () => {
+  it('accepts a valid product and defaults the stock to 0', async () => {
     const product = new Product(valid);
 
-    expect(errorsOf(product)).toEqual([]);
+    expect(await errorsOf(product)).toEqual([]);
     expect(product.stock).toBe(0);
   });
 
@@ -30,32 +38,32 @@ describe('Product', () => {
     ['category', 'furniture'],
     ['slug', 'Not a slug!'],
     ['name', ''],
-  ])('rejects %s = %p', (field, value) => {
-    expect(errorsOf(new Product({ ...valid, [field]: value }))).toContain(field);
+  ])('rejects %s = %p', async (field, value) => {
+    expect(await errorsOf(new Product({ ...valid, [field]: value }))).toContain(field);
   });
 });
 
 describe('Cart', () => {
   const item = { product: anId(), quantity: 1, priceAtAdd: 1000 };
 
-  it('gets a random cartId and an expiry date in the future', () => {
+  it('gets a random cartId and an expiry date in the future', async () => {
     const [first, second] = [new Cart(), new Cart()];
 
     expect(first.cartId).not.toBe(second.cartId);
     expect(first.expiresAt.getTime()).toBeGreaterThan(Date.now());
   });
 
-  it('rejects a quantity below 1', () => {
+  it('rejects a quantity below 1', async () => {
     const cart = new Cart({ items: [{ ...item, quantity: 0 }] });
 
-    expect(errorsOf(cart)).toContain('items.0.quantity');
+    expect(await errorsOf(cart)).toContain('items.0.quantity');
   });
 
-  it('rejects the same product on two lines', () => {
-    expect(errorsOf(new Cart({ items: [item, item] }))).toContain('items');
+  it('rejects the same product on two lines', async () => {
+    expect(await errorsOf(new Cart({ items: [item, item] }))).toContain('items');
   });
 
-  it('has a TTL index on expiresAt', () => {
+  it('has a TTL index on expiresAt', async () => {
     expect(indexOptions(Cart, 'expiresAt')).toMatchObject({ expireAfterSeconds: 0 });
   });
 });
@@ -67,26 +75,26 @@ describe('Order', () => {
     totalAmount: 5000,
   };
 
-  it('starts as a pending order in euros', () => {
+  it('starts as a pending order in euros', async () => {
     const order = new Order(valid);
 
-    expect(errorsOf(order)).toEqual([]);
+    expect(await errorsOf(order)).toEqual([]);
     expect(order).toMatchObject({ status: 'pending', currency: 'eur' });
   });
 
-  it('rejects a total that does not match the items', () => {
-    expect(errorsOf(new Order({ ...valid, totalAmount: 1 }))).toContain('totalAmount');
+  it('rejects a total that does not match the items', async () => {
+    expect(await errorsOf(new Order({ ...valid, totalAmount: 1 }))).toContain('totalAmount');
   });
 
-  it('rejects an order without items', () => {
-    expect(errorsOf(new Order({ ...valid, items: [], totalAmount: 0 }))).toContain('items');
+  it('rejects an order without items', async () => {
+    expect(await errorsOf(new Order({ ...valid, items: [], totalAmount: 0 }))).toContain('items');
   });
 
-  it('rejects an unknown status', () => {
-    expect(errorsOf(new Order({ ...valid, status: 'shipped' }))).toContain('status');
+  it('rejects an unknown status', async () => {
+    expect(await errorsOf(new Order({ ...valid, status: 'shipped' }))).toContain('status');
   });
 
-  it('requires a unique PaymentIntent id only when there is one', () => {
+  it('requires a unique PaymentIntent id only when there is one', async () => {
     expect(indexOptions(Order, 'stripePaymentIntentId')).toMatchObject({
       unique: true,
       partialFilterExpression: { stripePaymentIntentId: { $type: 'string' } },
@@ -97,26 +105,28 @@ describe('Order', () => {
 describe('User', () => {
   const valid = { email: 'Client@Example.com ', passwordHash: 'hash', name: 'Client' };
 
-  it('normalizes the email and defaults to the customer role', () => {
+  it('normalizes the email and defaults to the customer role', async () => {
     const user = new User(valid);
 
-    expect(errorsOf(user)).toEqual([]);
+    expect(await errorsOf(user)).toEqual([]);
     expect(user).toMatchObject({ email: 'client@example.com', role: 'customer' });
   });
 
-  it('never serializes the password hash', () => {
+  it('never serializes the password hash', async () => {
     expect(new User(valid).toJSON()).not.toHaveProperty('passwordHash');
   });
 });
 
 describe('seed data', () => {
-  it('contains about 20 valid products with unique slugs', () => {
+  it('contains about 20 valid products with unique slugs', async () => {
     expect(seedData.length).toBeGreaterThanOrEqual(20);
     expect(new Set(seedData.map((p) => p.slug)).size).toBe(seedData.length);
-    seedData.forEach((p) => expect(errorsOf(new Product(p))).toEqual([]));
+    for (const p of seedData) {
+      expect(await errorsOf(new Product(p))).toEqual([]);
+    }
   });
 
-  it('covers every category', () => {
+  it('covers every category', async () => {
     expect(new Set(seedData.map((p) => p.category))).toEqual(new Set(PRODUCT_CATEGORIES));
   });
 });
