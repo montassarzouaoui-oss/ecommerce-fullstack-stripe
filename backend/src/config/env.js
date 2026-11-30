@@ -4,12 +4,19 @@ const { z } = require('zod');
 
 dotenv.config({ path: path.resolve(__dirname, '../../.env'), quiet: true });
 
+const testModeOnly = z
+  .string()
+  .refine((key) => !key.includes('_live_'), 'live Stripe keys are forbidden in this project')
+  .optional();
+
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(5000),
   CLIENT_URL: z.url().default('http://localhost:5173'),
-  // Checked at startup by server.js: tests run without a database.
+  // Required at startup by server.js. Optional here: tests set only what they use.
   MONGODB_URI: z.string().optional(),
+  STRIPE_SECRET_KEY: testModeOnly,
+  STRIPE_WEBHOOK_SECRET: z.string().optional(),
 });
 
 const parsed = schema.safeParse(process.env);
@@ -24,4 +31,6 @@ module.exports = {
   port: parsed.data.PORT,
   clientUrl: parsed.data.CLIENT_URL,
   mongodbUri: parsed.data.MONGODB_URI,
+  stripeSecretKey: parsed.data.STRIPE_SECRET_KEY,
+  stripeWebhookSecret: parsed.data.STRIPE_WEBHOOK_SECRET,
 };

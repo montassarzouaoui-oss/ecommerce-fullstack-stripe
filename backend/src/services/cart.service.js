@@ -96,4 +96,13 @@ async function clearCart(cartId) {
   return save(cart);
 }
 
-module.exports = { createCart, getCart, addItem, updateItem, removeItem, clearCart };
+module.exports = {
+  createCart,
+  getCart,
+  addItem,
+  updateItem,
+  removeItem,
+  clearCart,
+  findCart,
+  assertInStock,
+};

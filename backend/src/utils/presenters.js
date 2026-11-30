@@ -36,4 +36,22 @@ function presentCart(cart) {
   };
 }
 
-module.exports = { presentProduct, presentCart };
+/** Public view: internal identifiers (cart, PaymentIntent) are left out. */
+function presentOrder(order) {
+  return {
+    id: String(order._id),
+    status: order.status,
+    items: order.items.map((item) => ({
+      productId: String(item.product),
+      name: item.name,
+      price: item.price,
+      quantity: item.quantity,
+      lineTotal: item.price * item.quantity,
+    })),
+    totalAmount: order.totalAmount,
+    currency: order.currency,
+    createdAt: order.createdAt,
+  };
+}
+
+module.exports = { presentProduct, presentCart, presentOrder };

@@ -42,6 +42,19 @@ DELETE {{api}}/cart/{{cartId}}/items/{{productId}}
 ### Empty the cart
 DELETE {{api}}/cart/{{cartId}}
 
+### Prepare the payment of a cart (the cart must not be empty)
+POST {{api}}/checkout/create-payment-intent
+Content-Type: application/json
+
+{ "cartId": "{{cartId}}" }
+
+### Order status: replace with the "orderId" returned above
+@orderId = 000000000000000000000000
+GET {{api}}/orders/{{orderId}}
+
+# The webhook (POST {{api}}/webhooks/stripe) only accepts requests signed by Stripe:
+#   npm run stripe:listen
+
 # curl equivalents (bash):
 #   curl "http://localhost:5000/api/products?category=laptops"
 #   curl -X POST http://localhost:5000/api/cart

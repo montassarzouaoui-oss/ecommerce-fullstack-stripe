@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const { ORDER_STATUSES, CURRENCY } = require('../utils/constants');
+const { ORDER_STATUSES, OPEN_ORDER_STATUSES, CURRENCY } = require('../utils/constants');
 const { integerField, centsField } = require('./fields');
 
 // A copy of what was bought, frozen at purchase time.
@@ -23,6 +23,8 @@ const orderSchema = new mongoose.Schema(
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     // The cart to empty once the payment is confirmed.
     cartId: { type: String, required: true },
+    // Fingerprint of the cart content and prices: the same checkout reuses the same order.
+    checkoutKey: { type: String },
     items: {
       type: [orderItemSchema],
       validate: {
@@ -41,6 +43,8 @@ const orderSchema = new mongoose.Schema(
     // Set after the PaymentIntent is created, so it is absent on a brand new order.
     stripePaymentIntentId: { type: String },
     status: { type: String, required: true, enum: ORDER_STATUSES, default: 'pending' },
+    // Set once the paid order's cart has been emptied, so it happens only once.
+    cartClearedAt: { type: Date },
   },
   { timestamps: true },
 );
@@ -49,6 +53,17 @@ const orderSchema = new mongoose.Schema(
 orderSchema.index(
   { stripePaymentIntentId: 1 },
   { unique: true, partialFilterExpression: { stripePaymentIntentId: { $type: 'string' } } },
+);
+// At most one unpaid order per checkout, even if two requests arrive together.
+orderSchema.index(
+  { checkoutKey: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      checkoutKey: { $type: 'string' },
+      status: { $in: OPEN_ORDER_STATUSES },
+    },
+  },
 );
 // "My orders", newest first (bonus order tracking).
 orderSchema.index({ user: 1, createdAt: -1 });

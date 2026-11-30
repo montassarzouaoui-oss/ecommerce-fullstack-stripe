@@ -11,6 +11,11 @@ function toApiError(error) {
     return new ApiError(409, 'CONFLICT', 'The resource changed in the meantime, please retry');
   }
 
+  // The call to Stripe failed (network, configuration, rejected request).
+  if (error.type?.startsWith('Stripe')) {
+    return new ApiError(502, 'PAYMENT_PROVIDER_ERROR', 'The payment service is unavailable');
+  }
+
   // Errors raised by express.json() carry a 4xx status.
   if (error.type === 'entity.parse.failed') {
     return new ApiError(400, 'INVALID_JSON', 'The request body is not valid JSON');

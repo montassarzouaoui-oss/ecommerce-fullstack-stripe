@@ -23,7 +23,12 @@ const cartItemParams = z.object({ cartId, productId: objectId });
 const addItemBody = z.object({ productId: objectId, quantity: quantity.default(1) });
 const updateItemBody = z.object({ quantity });
 
+const checkoutBody = z.object({ cartId });
+const orderParams = z.object({ id: objectId });
+
 module.exports = {
+  checkoutBody,
+  orderParams,
   productParams,
   productQuery,
   cartParams,
