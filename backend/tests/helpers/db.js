@@ -4,6 +4,7 @@ const mongoose = require('mongoose');
 const Cart = require('../../src/models/cart.model');
 const Order = require('../../src/models/order.model');
 const Product = require('../../src/models/product.model');
+const User = require('../../src/models/user.model');
 
 /** Connects the current test file to a fresh database and empties it between tests. */
 function useDatabase() {
@@ -14,7 +15,7 @@ function useDatabase() {
       runtimeAdapters: { os },
     });
     // Unique and TTL indexes must exist before the tests rely on them.
-    await Promise.all([Cart, Order, Product].map((model) => model.init()));
+    await Promise.all([Cart, Order, Product, User].map((model) => model.init()));
   });
 
   afterEach(async () => {

@@ -16,8 +16,8 @@ const alreadySubmitted = (order) =>
   });
 
 /** Builds the order lines from current database prices. Nothing comes from the client. */
-async function buildItems(cartId) {
-  const cart = await findCart(cartId);
+async function buildItems(cartId, userId) {
+  const cart = await findCart(cartId, userId);
   await cart.populate('items.product');
 
   if (cart.items.length === 0) {
@@ -61,7 +61,7 @@ async function cancelOutdatedOrders(cartId, checkoutKey) {
   }
 }
 
-async function findOrCreateOrder(cartId, checkoutKey, items) {
+async function findOrCreateOrder({ cartId, userId, checkoutKey, items }) {
   const existing = await Order.findOne({ checkoutKey, ...open });
   if (existing) return { order: existing, created: false };
 
@@ -71,7 +71,7 @@ async function findOrCreateOrder(cartId, checkoutKey, items) {
   }
 
   try {
-    const order = await Order.create({ cartId, checkoutKey, items, totalAmount });
+    const order = await Order.create({ cartId, user: userId, checkoutKey, items, totalAmount });
     return { order, created: true };
   } catch (error) {
     // A simultaneous request created it first (unique index).
@@ -99,12 +99,12 @@ function createIntent(order) {
  * Prepares the payment of a cart: one pending order and one PaymentIntent.
  * Calling it again for an unchanged cart returns the same ones.
  */
-async function createPaymentIntent(cartId, { retry = true } = {}) {
-  const items = await buildItems(cartId);
+async function createPaymentIntent(cartId, { userId, retry = true } = {}) {
+  const items = await buildItems(cartId, userId);
   const checkoutKey = fingerprint(cartId, items);
 
   await cancelOutdatedOrders(cartId, checkoutKey);
-  const { order, created } = await findOrCreateOrder(cartId, checkoutKey, items);
+  const { order, created } = await findOrCreateOrder({ cartId, userId, checkoutKey, items });
 
   const intent = order.stripePaymentIntentId
     ? await getStripe().paymentIntents.retrieve(order.stripePaymentIntentId)
@@ -114,13 +114,13 @@ async function createPaymentIntent(cartId, { retry = true } = {}) {
 
   if (intent.status === 'canceled' && retry) {
     await Order.updateOne({ _id: order._id, ...open }, { status: 'cancelled' });
-    return createPaymentIntent(cartId, { retry: false });
+    return createPaymentIntent(cartId, { userId, retry: false });
   }
 
   // Conditional update: it cannot overwrite a "paid" status set by the webhook meanwhile.
   await Order.updateOne(
     { _id: order._id, ...open },
-    { status: 'pending', stripePaymentIntentId: intent.id },
+    { status: 'pending', stripePaymentIntentId: intent.id, user: userId ?? order.user },
   );
 
   return {

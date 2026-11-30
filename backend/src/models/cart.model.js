@@ -28,11 +28,19 @@ const cartSchema = new mongoose.Schema(
         message: 'a product can appear only once in a cart',
       },
     },
+    // Set when the cart belongs to an account; guests have none.
+    user: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     expiresAt: { type: Date, required: true, default: () => new Date(Date.now() + CART_TTL_MS) },
   },
   // optimisticConcurrency: saving a cart that changed since it was read fails,
   // so two simultaneous requests cannot overwrite each other.
   { timestamps: true, optimisticConcurrency: true },
+);
+
+// At most one cart per account.
+cartSchema.index(
+  { user: 1 },
+  { unique: true, partialFilterExpression: { user: { $type: 'objectId' } } },
 );
 
 // TTL index: MongoDB deletes the cart once expiresAt has passed.

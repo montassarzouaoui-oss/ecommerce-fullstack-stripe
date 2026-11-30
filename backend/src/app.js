@@ -10,6 +10,9 @@ const webhookRoutes = require('./routes/webhook.routes');
 
 const app = express();
 
+// Render sits in front of the API: take the visitor's address from its header.
+if (env.nodeEnv === 'production') app.set('trust proxy', 1);
+
 app.use(helmet());
 app.use(cors({ origin: env.clientUrl }));
 if (env.nodeEnv !== 'test') {

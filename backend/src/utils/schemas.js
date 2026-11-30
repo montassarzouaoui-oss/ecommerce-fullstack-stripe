@@ -23,12 +23,28 @@ const cartItemParams = z.object({ cartId, productId: objectId });
 const addItemBody = z.object({ productId: objectId, quantity: quantity.default(1) });
 const updateItemBody = z.object({ quantity });
 
+const email = z.string().trim().toLowerCase().pipe(z.email('must be a valid email'));
+// bcrypt ignores everything after 72 bytes, so longer passwords are refused.
+const password = z
+  .string()
+  .min(8, 'must have at least 8 characters')
+  .refine((value) => Buffer.byteLength(value) <= 72, 'is too long');
+
+const registerBody = z.object({ name: z.string().trim().min(1).max(80), email, password });
+const loginBody = z.object({ email, password: z.string().min(1).max(200) });
+const googleBody = z.object({ credential: z.string().min(1).max(5000) });
+const mergeBody = z.object({ cartId: cartId.optional() });
+
 const checkoutBody = z.object({ cartId });
 const orderParams = z.object({ id: objectId });
 const orderQuery = z.object({ cartId: cartId.optional() });
 
 module.exports = {
   checkoutBody,
+  registerBody,
+  loginBody,
+  googleBody,
+  mergeBody,
   orderParams,
   orderQuery,
   productParams,

@@ -1,10 +1,16 @@
 const { Router } = require('express');
 const cartController = require('../controllers/cart.controller');
+const { optionalAuth, requireAuth } = require('../middleware/auth');
 const validate = require('../middleware/validate');
 const schemas = require('../utils/schemas');
 
 const router = Router();
 const cart = validate({ params: schemas.cartParams });
+
+router.post('/merge', requireAuth, validate({ body: schemas.mergeBody }), cartController.merge);
+
+// Open to guests; a token, when sent, identifies the account.
+router.use(optionalAuth);
 
 router.post('/', cartController.create);
 router.get('/:cartId', cart, cartController.get);

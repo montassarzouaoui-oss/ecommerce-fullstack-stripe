@@ -7,4 +7,6 @@ Object.assign(process.env, {
   MONGODB_URI: '',
   STRIPE_SECRET_KEY: 'sk_test_dummy',
   STRIPE_WEBHOOK_SECRET: 'whsec_test_dummy',
+  JWT_SECRET: 'test-only-secret-of-at-least-32-characters',
+  GOOGLE_CLIENT_ID: 'test-client-id.apps.googleusercontent.com',
 });

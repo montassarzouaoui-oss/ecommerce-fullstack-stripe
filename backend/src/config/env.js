@@ -9,6 +9,10 @@ const testModeOnly = z
   .refine((key) => !key.includes('_live_'), 'live Stripe keys are forbidden in this project')
   .optional();
 
+/** An empty value or an untouched "<placeholder>" counts as not set. */
+const optionalSetting = (rule) =>
+  z.preprocess((value) => (!value || value.startsWith('<') ? undefined : value), rule.optional());
+
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(5000),
@@ -21,6 +25,9 @@ const schema = z.object({
   MONGODB_URI: z.string().optional(),
   STRIPE_SECRET_KEY: testModeOnly,
   STRIPE_WEBHOOK_SECRET: z.string().optional(),
+  // Optional features: without them, the shop works for guests only.
+  JWT_SECRET: optionalSetting(z.string().min(32, 'use at least 32 random characters')),
+  GOOGLE_CLIENT_ID: optionalSetting(z.string()),
 });
 
 const parsed = schema.safeParse(process.env);
@@ -37,4 +44,6 @@ module.exports = {
   mongodbUri: parsed.data.MONGODB_URI,
   stripeSecretKey: parsed.data.STRIPE_SECRET_KEY,
   stripeWebhookSecret: parsed.data.STRIPE_WEBHOOK_SECRET,
+  jwtSecret: parsed.data.JWT_SECRET,
+  googleClientId: parsed.data.GOOGLE_CLIENT_ID,
 };

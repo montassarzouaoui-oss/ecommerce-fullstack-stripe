@@ -4,10 +4,14 @@ const { ApiError, notFound } = require('../utils/api-error');
 const { CART_TTL_MS } = require('../utils/constants');
 const { presentCart } = require('../utils/presenters');
 
-async function findCart(cartId) {
+/**
+ * The cart, if the caller may use it: guest carts are open to whoever knows their id,
+ * an account's cart only to that account.
+ */
+async function findCart(cartId, userId) {
   // MongoDB removes expired carts with a delay, so expiry is also checked here.
   const cart = await Cart.findOne({ cartId, expiresAt: { $gt: new Date() } });
-  if (!cart) throw notFound('Cart not found');
+  if (!cart || (cart.user && String(cart.user) !== userId)) throw notFound('Cart not found');
 
   return cart;
 }
@@ -41,17 +45,31 @@ async function save(cart) {
   return present(cart);
 }
 
-async function createCart() {
-  return present(await Cart.create({}));
+/** Creates a guest cart, or returns the account's cart, creating it if needed. */
+async function createCart(userId) {
+  if (!userId) return present(await Cart.create({}));
+
+  const current = { user: userId, expiresAt: { $gt: new Date() } };
+  const existing = await Cart.findOne(current);
+  if (existing) return present(existing);
+
+  await Cart.deleteMany({ user: userId, expiresAt: { $lte: new Date() } });
+  try {
+    return present(await Cart.create({ user: userId }));
+  } catch (error) {
+    // Created by a simultaneous request.
+    if (error.code !== 11000) throw error;
+    return present(await Cart.findOne(current));
+  }
 }
 
-async function getCart(cartId) {
-  return present(await findCart(cartId));
+async function getCart(cartId, userId) {
+  return present(await findCart(cartId, userId));
 }
 
 /** Adds a product, or increases its quantity if it is already in the cart. */
-async function addItem(cartId, { productId, quantity }) {
-  const cart = await findCart(cartId);
+async function addItem(cartId, { productId, quantity }, userId) {
+  const cart = await findCart(cartId, userId);
   const product = await findProduct(productId);
   const item = findItem(cart, productId);
   const newQuantity = (item?.quantity ?? 0) + quantity;
@@ -68,8 +86,8 @@ async function addItem(cartId, { productId, quantity }) {
 }
 
 /** Sets the quantity of a product already in the cart. */
-async function updateItem(cartId, productId, quantity) {
-  const cart = await findCart(cartId);
+async function updateItem(cartId, productId, quantity, userId) {
+  const cart = await findCart(cartId, userId);
   const item = findItem(cart, productId);
   if (!item) throw notFound('This product is not in the cart');
 
@@ -79,8 +97,8 @@ async function updateItem(cartId, productId, quantity) {
   return save(cart);
 }
 
-async function removeItem(cartId, productId) {
-  const cart = await findCart(cartId);
+async function removeItem(cartId, productId, userId) {
+  const cart = await findCart(cartId, userId);
   const item = findItem(cart, productId);
   if (!item) throw notFound('This product is not in the cart');
 
@@ -89,8 +107,8 @@ async function removeItem(cartId, productId) {
   return save(cart);
 }
 
-async function clearCart(cartId) {
-  const cart = await findCart(cartId);
+async function clearCart(cartId, userId) {
+  const cart = await findCart(cartId, userId);
   cart.items = [];
 
   return save(cart);

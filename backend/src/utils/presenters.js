@@ -54,4 +54,9 @@ function presentOrder(order) {
   };
 }
 
-module.exports = { presentProduct, presentCart, presentOrder };
+/** Never includes the password hash or other internal fields. */
+function presentUser(user) {
+  return { id: String(user._id), name: user.name, email: user.email, role: user.role };
+}
+
+module.exports = { presentProduct, presentCart, presentOrder, presentUser };
