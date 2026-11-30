@@ -1,7 +1,7 @@
 import Icon from './Icon';
 import styles from './Steps.module.css';
 
-const STEPS = ['Panier', 'Paiement', 'Confirmation'];
+const STEPS = ['Panier', 'Coordonnées', 'Paiement', 'Confirmation'];
 
 /** Where the customer is in the purchase. `current` starts at 0. */
 export default function Steps({ current }: { current: number }) {

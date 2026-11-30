@@ -26,7 +26,7 @@ export default function ConfirmationPage() {
 
   return (
     <>
-      <Steps current={isPaid ? 3 : 2} />
+      <Steps current={isPaid ? 4 : 3} />
       <div className="page-header">
         <h1>Confirmation de commande</h1>
       </div>

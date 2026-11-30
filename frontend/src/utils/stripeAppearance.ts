@@ -7,8 +7,8 @@ export function stripeAppearance(): Appearance {
   return {
     theme: dark ? 'night' : 'stripe',
     variables: {
-      colorPrimary: dark ? '#7f85f5' : '#5b5fc7',
-      ...(dark && { colorBackground: '#292929' }),
+      colorPrimary: dark ? '#62abf5' : '#0f6cbd',
+      ...(dark && { colorBackground: '#20262e' }),
       borderRadius: '4px',
       fontFamily: '"Segoe UI", system-ui, sans-serif',
     },

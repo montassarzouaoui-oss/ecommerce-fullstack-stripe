@@ -37,7 +37,7 @@
   font-weight: 600;
 }
 
-/* The violet marker of the current section */
+/* The coloured marker of the current section */
 .active::before {
   position: absolute;
   top: 25%;

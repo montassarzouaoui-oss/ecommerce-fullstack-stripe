@@ -55,4 +55,15 @@ function createCart(...lines) {
   });
 }
 
-module.exports = { useDatabase, createProduct, createCart };
+/** Valid checkout details. */
+const CUSTOMER = {
+  fullName: 'Amina Ben Ali',
+  email: 'amina@example.com',
+  phone: '+216 20 123 456',
+  address: '12 rue des Jasmins',
+  city: 'Tunis',
+  postalCode: '1002',
+  country: 'Tunisie',
+};
+
+module.exports = { useDatabase, createProduct, createCart, CUSTOMER };

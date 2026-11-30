@@ -35,7 +35,26 @@ const loginBody = z.object({ email, password: z.string().min(1).max(200) });
 const googleBody = z.object({ credential: z.string().min(1).max(5000) });
 const mergeBody = z.object({ cartId: cartId.optional() });
 
-const checkoutBody = z.object({ cartId });
+const text = (min, max) => z.string().trim().min(min).max(max);
+
+// Contact and delivery details typed before payment.
+const customer = z.object({
+  fullName: text(2, 80),
+  email,
+  phone: z
+    .string()
+    .trim()
+    .regex(/^\+?[0-9 ().-]{6,20}$/, 'must be a valid phone number'),
+  address: text(3, 120),
+  city: text(1, 60),
+  postalCode: z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z0-9 -]{3,12}$/, 'must be a valid postal code'),
+  country: text(2, 60),
+});
+
+const checkoutBody = z.object({ cartId, customer });
 const orderParams = z.object({ id: objectId });
 const orderQuery = z.object({ cartId: cartId.optional() });
 

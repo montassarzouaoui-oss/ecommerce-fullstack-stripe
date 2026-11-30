@@ -5,7 +5,7 @@ const stripe = require('stripe');
 const app = require('../src/app');
 const Order = require('../src/models/order.model');
 const Product = require('../src/models/product.model');
-const { useDatabase, createProduct, createCart } = require('./helpers/db');
+const { useDatabase, createProduct, createCart, CUSTOMER } = require('./helpers/db');
 
 useDatabase();
 beforeEach(() => stripe.reset());
@@ -13,7 +13,7 @@ beforeEach(() => stripe.reset());
 const checkout = (cart, extra = {}) =>
   request(app)
     .post('/api/checkout/create-payment-intent')
-    .send({ cartId: cart.cartId, ...extra });
+    .send({ cartId: cart.cartId, customer: CUSTOMER, ...extra });
 
 /** A cart worth 2 × 25,00 € + 1 × 9,99 € = 59,99 €. */
 async function filledCart() {
@@ -247,5 +247,61 @@ describe('Stripe failures', () => {
     });
     expect(retried.status).toBe(200);
     expect(await Order.countDocuments()).toBe(1);
+  });
+});
+
+describe('customer details', () => {
+  it('are stored on the order', async () => {
+    const { cart } = await filledCart();
+
+    const { body } = await checkout(cart);
+
+    expect((await Order.findById(body.orderId)).customer.toObject()).toEqual(CUSTOMER);
+  });
+
+  it('can be corrected before paying, on the same order', async () => {
+    const { cart } = await filledCart();
+    const first = await checkout(cart);
+
+    const second = await checkout(cart, { customer: { ...CUSTOMER, city: 'Sfax' } });
+
+    expect(second.body.orderId).toBe(first.body.orderId);
+    expect((await Order.findById(first.body.orderId)).customer.city).toBe('Sfax');
+  });
+
+  it.each([
+    ['fullName', 'A'],
+    ['email', 'nope'],
+    ['phone', 'abc'],
+    ['address', ''],
+    ['city', '  '],
+    ['postalCode', '!'],
+    ['country', ''],
+  ])('refuses an invalid %s', async (field, value) => {
+    const { cart } = await filledCart();
+
+    const response = await checkout(cart, { customer: { ...CUSTOMER, [field]: value } });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.details.map((d) => d.field)).toContain(`body.customer.${field}`);
+    expect(await Order.countDocuments()).toBe(0);
+  });
+
+  it('are required', async () => {
+    const { cart } = await filledCart();
+
+    expect((await checkout(cart, { customer: undefined })).status).toBe(400);
+  });
+
+  it('are shown only to someone who knows the cart', async () => {
+    const { cart } = await filledCart();
+    const { body } = await checkout(cart);
+    const read = (query = '') => request(app).get(`/api/orders/${body.orderId}${query}`);
+
+    expect((await read()).body).not.toHaveProperty('customer');
+    expect((await read('?cartId=3f2b8c1e-9d4a-4c7b-8e21-5a6f0b9d1c34')).body).not.toHaveProperty(
+      'customer',
+    );
+    expect((await read(`?cartId=${cart.cartId}`)).body.customer).toEqual(CUSTOMER);
   });
 });

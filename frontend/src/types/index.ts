@@ -49,7 +49,20 @@ export interface OrderItem {
   lineTotal: number;
 }
 
+/** Contact and delivery details typed before payment. */
+export interface CustomerDetails {
+  fullName: string;
+  email: string;
+  phone: string;
+  address: string;
+  city: string;
+  postalCode: string;
+  country: string;
+}
+
 export interface Order {
+  /** Only sent to the owner of the order. */
+  customer?: CustomerDetails;
   id: string;
   status: OrderStatus;
   items: OrderItem[];

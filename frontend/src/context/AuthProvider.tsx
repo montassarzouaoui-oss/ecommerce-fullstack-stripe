@@ -3,7 +3,13 @@ import * as authApi from '../api/auth';
 import { useCart } from '../hooks/useCart';
 import type { AuthConfig, AuthSession, User } from '../types';
 import { forgetCartId, readCartId, saveCartId } from '../utils/cartStorage';
-import { forgetGuest, forgetToken, readToken, saveToken, SESSION_EXPIRED } from '../utils/session';
+import {
+  forgetVisitor,
+  forgetToken,
+  readToken,
+  saveToken,
+  SESSION_EXPIRED,
+} from '../utils/session';
 import { AuthContext, type AuthContextValue } from './authContext';
 
 const DISABLED: AuthConfig = { enabled: false, googleClientId: null };
@@ -80,7 +86,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     forgetToken();
     // The cart belongs to the account: the next visitor starts empty.
     forgetCartId();
-    forgetGuest();
+    forgetVisitor();
     setState((previous) => ({ ...previous, user: null }));
     void refresh();
   }, [refresh]);

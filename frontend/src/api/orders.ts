@@ -7,7 +7,10 @@ export async function listOrders(cartId?: string): Promise<Order[]> {
   return data.data;
 }
 
-export async function getOrder(id: string): Promise<Order> {
-  const { data } = await client.get<Order>(`/orders/${encodeURIComponent(id)}`);
+/** `cartId` proves a guest owns the order, so that delivery details are included. */
+export async function getOrder(id: string, cartId?: string): Promise<Order> {
+  const { data } = await client.get<Order>(`/orders/${encodeURIComponent(id)}`, {
+    params: { cartId },
+  });
   return data;
 }

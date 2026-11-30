@@ -8,6 +8,6 @@ const router = Router();
 
 router.use(optionalAuth);
 router.get('/', validate({ query: orderQuery }), orderController.list);
-router.get('/:id', validate({ params: orderParams }), orderController.getById);
+router.get('/:id', validate({ params: orderParams, query: orderQuery }), orderController.getById);
 
 module.exports = router;

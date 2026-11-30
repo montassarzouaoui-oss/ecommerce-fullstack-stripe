@@ -13,6 +13,20 @@ const orderItemSchema = new mongoose.Schema(
   { _id: false },
 );
 
+// Who ordered and where to deliver, as typed at checkout.
+const customerSchema = new mongoose.Schema(
+  {
+    fullName: { type: String, required: true },
+    email: { type: String, required: true },
+    phone: { type: String, required: true },
+    address: { type: String, required: true },
+    city: { type: String, required: true },
+    postalCode: { type: String, required: true },
+    country: { type: String, required: true },
+  },
+  { _id: false },
+);
+
 function matchesItems(totalAmount) {
   const sum = this.items.reduce((total, item) => total + item.price * item.quantity, 0);
   return totalAmount === sum;
@@ -25,6 +39,7 @@ const orderSchema = new mongoose.Schema(
     cartId: { type: String, required: true },
     // Fingerprint of the cart content and prices: the same checkout reuses the same order.
     checkoutKey: { type: String },
+    customer: { type: customerSchema },
     items: {
       type: [orderItemSchema],
       validate: {

@@ -12,6 +12,14 @@ export default function OrderSummary({ order }: { order: Order }) {
         <br />
         Statut : <strong>{ORDER_STATUS_LABELS[order.status]}</strong>
       </p>
+      {order.customer && (
+        <address className={styles.address}>
+          <strong>Livraison :</strong> {order.customer.fullName}, {order.customer.address},{' '}
+          {order.customer.postalCode} {order.customer.city}, {order.customer.country}
+          <br />
+          {order.customer.phone} · {order.customer.email}
+        </address>
+      )}
       <table className={styles.table}>
         <thead>
           <tr>

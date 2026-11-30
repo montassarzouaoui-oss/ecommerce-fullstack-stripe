@@ -1,22 +1,22 @@
 /*
  * Design tokens and base styles, inspired by Microsoft's Fluent 2 design language
- * (neutral surfaces, a single violet accent, small radii, soft elevation).
+ * (neutral surfaces, a single blue accent, small radii, soft elevation).
  * Component styles live next to each component, in CSS Modules.
  */
 :root {
   color-scheme: light dark;
 
-  --accent: #5b5fc7;
-  --accent-hover: #4f52b2;
-  --accent-pressed: #444791;
-  --accent-soft: #e8ebfa;
-  --accent-text: #4f52b2;
+  --accent: #0f6cbd;
+  --accent-hover: #115ea3;
+  --accent-pressed: #0c3b5e;
+  --accent-soft: #ebf3fc;
+  --accent-text: #115ea3;
   --on-accent: #ffffff;
 
-  --titlebar: #4f52b2;
+  --titlebar: #0f2a47;
   --titlebar-text: #ffffff;
-  --rail: #ebebeb;
-  --bg: #f5f5f5;
+  --rail: #e9eef4;
+  --bg: #f4f6f9;
   --surface: #ffffff;
   --surface-alt: #fafafa;
   --text: #242424;
@@ -52,20 +52,20 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --accent: #4f52b2;
-    --accent-hover: #5b5fc7;
-    --accent-pressed: #383966;
-    --accent-soft: #2f2f4a;
-    --accent-text: #a6a7ff;
+    --accent: #115ea3;
+    --accent-hover: #0f6cbd;
+    --accent-pressed: #0c3b5e;
+    --accent-soft: #10304f;
+    --accent-text: #62abf5;
 
-    --titlebar: #2b2b40;
-    --rail: #141414;
-    --bg: #1f1f1f;
-    --surface: #292929;
-    --surface-alt: #242424;
+    --titlebar: #0c1b2c;
+    --rail: #0f1318;
+    --bg: #171b21;
+    --surface: #20262e;
+    --surface-alt: #1c2128;
     --text: #ffffff;
     --muted: #adadad;
-    --border: #3d3d3d;
+    --border: #333c47;
     --stroke: #666666;
     --stroke-strong: #adadad;
 

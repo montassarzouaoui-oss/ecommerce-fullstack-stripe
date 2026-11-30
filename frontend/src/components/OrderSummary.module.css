@@ -40,3 +40,8 @@
 .table td:last-child {
   text-align: right;
 }
+
+.address {
+  margin-bottom: 1rem;
+  font-style: normal;
+}

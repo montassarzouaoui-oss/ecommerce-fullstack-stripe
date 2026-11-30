@@ -3,7 +3,8 @@ const orderService = require('../services/order.service');
 async function getById(req, res) {
   // The status changes while the customer waits: never serve a cached copy.
   res.set('Cache-Control', 'no-store');
-  res.json(await orderService.getOrder(req.validated.params.id, req.user?.id));
+  const { params, query } = req.validated;
+  res.json(await orderService.getOrder(params.id, { userId: req.user?.id, cartId: query.cartId }));
 }
 
 async function list(req, res) {

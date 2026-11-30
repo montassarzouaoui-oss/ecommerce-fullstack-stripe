@@ -3,16 +3,18 @@ const { ApiError, notFound } = require('../utils/api-error');
 const { presentOrder } = require('../utils/presenters');
 
 /**
- * A guest order is readable by whoever has its id (the page Stripe returns to);
- * an account's order only by that account.
+ * An account's order is readable only by that account. A guest order is readable by
+ * whoever has its id (the page Stripe returns to), but the contact and delivery
+ * details are included only if the caller also knows the cart it came from.
  */
-async function getOrder(id, userId) {
+async function getOrder(id, { userId, cartId }) {
   const order = await Order.findById(id).lean();
   if (!order || (order.user && String(order.user) !== userId)) {
     throw notFound('Order not found');
   }
 
-  return presentOrder(order);
+  const isOwner = order.user ? true : order.cartId === cartId;
+  return presentOrder(order, { withCustomer: isOwner });
 }
 
 /**
@@ -30,7 +32,7 @@ async function listOrders({ cartId }, userId) {
     .limit(50)
     .lean();
 
-  return { data: orders.map(presentOrder) };
+  return { data: orders.map((order) => presentOrder(order, { withCustomer: true })) };
 }
 
 module.exports = { getOrder, listOrders };

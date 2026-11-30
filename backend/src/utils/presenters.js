@@ -37,8 +37,10 @@ function presentCart(cart) {
 }
 
 /** Public view: internal identifiers (cart, PaymentIntent) are left out. */
-function presentOrder(order) {
+function presentOrder(order, { withCustomer = false } = {}) {
   return {
+    // Personal data: only for someone who proved the order is theirs.
+    customer: withCustomer ? order.customer : undefined,
     id: String(order._id),
     status: order.status,
     items: order.items.map((item) => ({

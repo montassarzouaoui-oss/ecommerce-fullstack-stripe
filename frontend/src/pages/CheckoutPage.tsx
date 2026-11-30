@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { createPaymentIntent } from '../api/checkout';
 import { ApiError, errorMessage } from '../api/errors';
+import DetailsForm from '../components/DetailsForm';
 import Icon from '../components/Icon';
 import Steps from '../components/Steps';
 import PaymentForm from '../components/PaymentForm';
@@ -10,9 +11,9 @@ import { EmptyState, ErrorMessage, Loading } from '../components/Status';
 import { useApiData } from '../hooks/useApiData';
 import { useAuth } from '../hooks/useAuth';
 import { useCart } from '../hooks/useCart';
-import type { Cart } from '../types';
+import type { Cart, CustomerDetails } from '../types';
 import { formatPrice } from '../utils/format';
-import { choseGuest, rememberGuest } from '../utils/session';
+import { choseGuest, rememberGuest, saveDetails } from '../utils/session';
 import { getStripePromise } from '../utils/stripe';
 import { stripeAppearance } from '../utils/stripeAppearance';
 import styles from './CheckoutPage.module.css';
@@ -23,10 +24,18 @@ function submittedOrderId(error: unknown): string | undefined {
   return (error.details as { orderId?: string } | undefined)?.orderId;
 }
 
-function Payment({ cart }: { cart: Cart }) {
-  // A new payment session is requested if the content of the cart changes.
-  const key = `${cart.cartId}|${cart.itemCount}|${cart.total}`;
-  const { data, error, loading, reload } = useApiData(key, () => createPaymentIntent(cart.cartId));
+interface PaymentProps {
+  cart: Cart;
+  details: CustomerDetails;
+  onEdit: () => void;
+}
+
+function Payment({ cart, details, onEdit }: PaymentProps) {
+  // A new payment session is requested if the cart or the details change.
+  const key = `${cart.cartId}|${cart.itemCount}|${cart.total}|${JSON.stringify(details)}`;
+  const { data, error, loading, reload } = useApiData(key, () =>
+    createPaymentIntent(cart.cartId, details),
+  );
 
   const orderId = submittedOrderId(error);
   if (orderId) return <Navigate to={`/order/${orderId}/confirmation`} replace />;
@@ -36,6 +45,9 @@ function Payment({ cart }: { cart: Cart }) {
     return (
       <>
         <ErrorMessage message={errorMessage(error)} onRetry={reload} />
+        <button type="button" className="button subtle" onClick={onEdit}>
+          Modifier mes coordonnées
+        </button>
         <Link to="/cart">Revenir au panier</Link>
       </>
     );
@@ -56,6 +68,20 @@ function Payment({ cart }: { cart: Cart }) {
           Total à payer : <strong>{formatPrice(data.amount)}</strong>
         </p>
         <Link to="/cart">Modifier le panier</Link>
+
+        <h3>Livraison</h3>
+        <address className={styles.address}>
+          {details.fullName}
+          <br />
+          {details.address}
+          <br />
+          {details.postalCode} {details.city}, {details.country}
+          <br />
+          {details.phone} · {details.email}
+        </address>
+        <button type="button" className="button" onClick={onEdit}>
+          Modifier mes coordonnées
+        </button>
       </section>
 
       <section aria-labelledby="card" className={`card ${styles.panel}`}>
@@ -104,6 +130,8 @@ export default function CheckoutPage() {
   const auth = useAuth();
   const [guest, setGuest] = useState(choseGuest);
   const { cart, status, error, refresh } = useCart();
+  // null while the contact and delivery form is being filled in.
+  const [details, setDetails] = useState<CustomerDetails | null>(null);
 
   let content;
   if (status === 'loading') {
@@ -127,13 +155,23 @@ export default function CheckoutPage() {
         }}
       />
     );
+  } else if (!details) {
+    content = (
+      <DetailsForm
+        user={auth.user}
+        onSubmit={(value) => {
+          saveDetails(value);
+          setDetails(value);
+        }}
+      />
+    );
   } else {
-    content = <Payment cart={cart} />;
+    content = <Payment cart={cart} details={details} onEdit={() => setDetails(null)} />;
   }
 
   return (
     <>
-      <Steps current={1} />
+      <Steps current={details ? 2 : 1} />
       <div className="page-header">
         <h1>Paiement</h1>
       </div>

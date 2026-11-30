@@ -5,7 +5,7 @@ import { ApiError } from '../src/api/errors';
 import * as ordersApi from '../src/api/orders';
 import { installFakeCart } from './helpers/fakeCartApi';
 import { behaviour, confirmPayment } from './helpers/fakeStripe';
-import { makeOrder, makeProduct } from './helpers/fixtures';
+import { DETAILS, makeOrder, makeProduct } from './helpers/fixtures';
 import { renderApp } from './helpers/renderApp';
 
 jest.mock('../src/api/cart');
@@ -32,6 +32,15 @@ async function readyPayButton() {
   return button;
 }
 
+const continueButton = () => screen.findByRole('button', { name: 'Continuer vers le paiement' });
+
+/** Opens the checkout and passes the details step, pre-filled from an earlier visit. */
+async function openPayment() {
+  sessionStorage.setItem('checkoutDetails', JSON.stringify(DETAILS));
+  renderApp('/checkout');
+  await userEvent.click(await continueButton());
+}
+
 beforeEach(() => {
   jest.resetAllMocks();
   behaviour.formFailsToLoad = false;
@@ -41,10 +50,10 @@ beforeEach(() => {
 
 describe('checkout page', () => {
   it('asks for a payment session and shows the form with the server amount', async () => {
-    renderApp('/checkout');
+    await openPayment();
 
     await readyPayButton();
-    expect(createPaymentIntent).toHaveBeenCalledWith('cart-1');
+    expect(createPaymentIntent).toHaveBeenCalledWith('cart-1', DETAILS);
     expect(screen.getByTestId('elements')).toHaveAttribute('data-secret', 'pi_1_secret');
     expect(screen.getByText(/2 × Clavier/)).toBeInTheDocument();
   });
@@ -59,7 +68,7 @@ describe('checkout page', () => {
 
   it('shows an API error and retries', async () => {
     createPaymentIntent.mockRejectedValueOnce(new ApiError('PAYMENT_PROVIDER_ERROR', 502));
-    renderApp('/checkout');
+    await openPayment();
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Le service de paiement est indisponible',
@@ -75,7 +84,7 @@ describe('checkout page', () => {
       new ApiError('PAYMENT_ALREADY_SUBMITTED', 409, { orderId: 'order-9' }),
     );
     jest.mocked(ordersApi.getOrder).mockResolvedValue(makeOrder({ id: 'order-9' }));
-    renderApp('/checkout');
+    await openPayment();
 
     expect(await screen.findByText('/order/order-9/confirmation')).toBeInTheDocument();
   });
@@ -83,7 +92,7 @@ describe('checkout page', () => {
 
 describe('payment form', () => {
   async function pay() {
-    renderApp('/checkout');
+    await openPayment();
     await userEvent.click(await readyPayButton());
   }
 
@@ -123,9 +132,56 @@ describe('payment form', () => {
 
   it('says so if the card form cannot load', async () => {
     behaviour.formFailsToLoad = true;
-    renderApp('/checkout');
+    await openPayment();
 
     expect(await screen.findByRole('alert')).toHaveTextContent('n’a pas pu être chargé');
     expect(await payButton()).toBeDisabled();
+  });
+});
+
+describe('details step', () => {
+  const field = (label: string) => screen.getByLabelText(label);
+
+  it('asks for the details first, and sends what was typed', async () => {
+    renderApp('/checkout');
+    await continueButton();
+    expect(createPaymentIntent).not.toHaveBeenCalled();
+    expect(field('Pays')).toHaveValue('Tunisie');
+
+    for (const [label, value] of [
+      ['Nom complet', '  Amina Ben Ali '],
+      ['Adresse e-mail', DETAILS.email],
+      ['Téléphone', DETAILS.phone],
+      ['Adresse', DETAILS.address],
+      ['Ville', DETAILS.city],
+      ['Code postal', DETAILS.postalCode],
+    ]) {
+      await userEvent.type(field(label), value);
+    }
+    await userEvent.click(await continueButton());
+
+    expect(createPaymentIntent).toHaveBeenCalledWith('cart-1', DETAILS);
+    expect(await screen.findByRole('heading', { name: 'Livraison' })).toBeInTheDocument();
+  });
+
+  it('does not continue while a field is missing', async () => {
+    renderApp('/checkout');
+
+    await userEvent.click(await continueButton());
+
+    expect(field('Nom complet')).toBeInvalid();
+    expect(createPaymentIntent).not.toHaveBeenCalled();
+  });
+
+  it('lets the customer come back and correct them', async () => {
+    await openPayment();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Modifier mes coordonnées' }));
+    expect(field('Ville')).toHaveValue('Tunis');
+    await userEvent.clear(field('Ville'));
+    await userEvent.type(field('Ville'), 'Sfax');
+    await userEvent.click(await continueButton());
+
+    expect(createPaymentIntent).toHaveBeenLastCalledWith('cart-1', { ...DETAILS, city: 'Sfax' });
   });
 });

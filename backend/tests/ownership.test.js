@@ -9,7 +9,7 @@ const Order = require('../src/models/order.model');
 const Product = require('../src/models/product.model');
 const User = require('../src/models/user.model');
 const { signToken } = require('../src/services/token.service');
-const { useDatabase, createProduct, createCart } = require('./helpers/db');
+const { useDatabase, createProduct, createCart, CUSTOMER } = require('./helpers/db');
 
 useDatabase();
 beforeEach(() => stripe.reset());
@@ -40,7 +40,8 @@ const api = (who) => {
   };
 };
 const merge = (who, cartId) => api(who).post('/api/cart/merge', { cartId });
-const checkout = (who, cartId) => api(who).post('/api/checkout/create-payment-intent', { cartId });
+const checkout = (who, cartId) =>
+  api(who).post('/api/checkout/create-payment-intent', { cartId, customer: CUSTOMER });
 const quantities = (body) => body.cart.items.map((item) => item.quantity);
 
 describe('account carts', () => {

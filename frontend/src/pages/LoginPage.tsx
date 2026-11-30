@@ -6,12 +6,14 @@ import GoogleButton from '../components/GoogleButton';
 import Icon from '../components/Icon';
 import { ErrorMessage, Loading } from '../components/Status';
 import { useAuth } from '../hooks/useAuth';
+import { useCart } from '../hooks/useCart';
 import type { AuthSession } from '../types';
 import { rememberGuest, safeNextPath } from '../utils/session';
 import styles from './LoginPage.module.css';
 
 export default function LoginPage() {
   const { status, config, user, signIn } = useAuth();
+  const { itemCount } = useCart();
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const [registering, setRegistering] = useState(false);
@@ -47,9 +49,13 @@ export default function LoginPage() {
     );
   }
 
+  /** Skips sign-in and goes where a guest can actually continue. */
   function continueAsGuest() {
     rememberGuest();
-    navigate(next);
+    // The account page needs an account: sending a guest there would bounce back here.
+    const asked = next === '/account' ? '/' : next;
+    // With products waiting in the cart, go straight on with the order.
+    navigate(asked === '/' && itemCount > 0 ? '/checkout' : asked);
   }
 
   return (

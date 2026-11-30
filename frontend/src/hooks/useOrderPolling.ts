@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ApiError } from '../api/errors';
 import { getOrder } from '../api/orders';
 import type { Order } from '../types';
+import { readCartId } from '../utils/cartStorage';
 
 export const POLL_INTERVAL_MS = 2000;
 export const MAX_ATTEMPTS = 30;
@@ -41,7 +42,7 @@ export function useOrderPolling(orderId: string, expectSuccess: boolean) {
       let order: Order | undefined;
       let error: unknown;
       try {
-        order = await getOrder(orderId);
+        order = await getOrder(orderId, readCartId() ?? undefined);
       } catch (reason) {
         error = reason;
       }

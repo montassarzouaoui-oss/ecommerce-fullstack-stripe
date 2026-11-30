@@ -92,6 +92,19 @@ describe('login page', () => {
     expect(auth.login).not.toHaveBeenCalled();
   });
 
+  it.each(['/login', '/login?next=/account'])(
+    'takes a guest with a full cart from %s to the order, without asking again',
+    async (path) => {
+      renderApp(path);
+      await screen.findByRole('link', { name: 'Panier, 1 article(s)' });
+
+      await userEvent.click(button('Continuer en tant qu’invité'));
+
+      expect(location()).toBe('/checkout');
+      expect(await screen.findByLabelText('Nom complet')).toBeInTheDocument();
+    },
+  );
+
   it('offers only the guest option when accounts are unavailable', async () => {
     auth.getAuthConfig.mockRejectedValue(new ApiError('NETWORK_ERROR'));
     renderApp('/login');
@@ -150,7 +163,8 @@ describe('checkout', () => {
 
     await userEvent.click(button('Continuer en tant qu’invité'));
 
-    await waitFor(() => expect(checkoutApi.createPaymentIntent).toHaveBeenCalledWith('cart-1'));
+    expect(screen.getByRole('heading', { name: 'Vos coordonnées' })).toBeInTheDocument();
+    expect(localStorage.getItem('continueAsGuest')).toBe('yes');
   });
 
   it('goes straight to payment for a signed-in user', async () => {
@@ -158,7 +172,8 @@ describe('checkout', () => {
     auth.getMe.mockResolvedValue(user);
     renderApp('/checkout');
 
-    await waitFor(() => expect(checkoutApi.createPaymentIntent).toHaveBeenCalled());
+    expect(await screen.findByLabelText('Nom complet')).toHaveValue('Amina');
+    expect(screen.getByLabelText('Adresse e-mail')).toHaveValue('amina@example.com');
     expect(screen.queryByText(/Comment souhaitez-vous commander/)).not.toBeInTheDocument();
   });
 });

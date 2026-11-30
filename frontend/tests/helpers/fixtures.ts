@@ -49,3 +49,13 @@ export function makeOrder(overrides: Partial<Order> = {}): Order {
     ...overrides,
   };
 }
+
+export const DETAILS = {
+  fullName: 'Amina Ben Ali',
+  email: 'amina@example.com',
+  phone: '+216 20 123 456',
+  address: '12 rue des Jasmins',
+  city: 'Tunis',
+  postalCode: '1002',
+  country: 'Tunisie',
+};
