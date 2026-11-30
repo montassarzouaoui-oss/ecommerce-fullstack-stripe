@@ -1,0 +1,28 @@
+# Render Blueprint: describes the backend service. Secrets are typed in the Render
+# dashboard when the service is created (sync: false) and are never stored here.
+services:
+  - type: web
+    name: ecommerce-fullstack-stripe-api
+    runtime: node
+    plan: free
+    region: frankfurt # close to the Atlas cluster
+    branch: main
+    # The root is used because the single package-lock.json lives there.
+    buildCommand: npm ci --omit=dev --workspace backend --include-workspace-root=false
+    startCommand: node backend/src/server.js
+    healthCheckPath: /api/health
+    # Deployments are triggered by GitHub Actions, after the tests pass.
+    autoDeployTrigger: 'off'
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: NODE_ENV
+        value: production
+      - key: CLIENT_URL
+        value: https://ecommerce-fullstack-stripe.vercel.app
+      - key: MONGODB_URI
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false

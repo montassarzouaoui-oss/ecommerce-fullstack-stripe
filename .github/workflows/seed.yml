@@ -1,0 +1,29 @@
+# Fills the production database with the sample catalog. Started by hand only.
+# It runs here because some networks block the MongoDB port.
+# Running it again resets the catalog fields (including stock); orders are untouched.
+name: Seed production database
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --omit=dev --workspace backend --include-workspace-root=false
+      - name: Seed
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+        # Logs of a public repository are public: the cluster address is masked.
+        run: |
+          set -o pipefail
+          node backend/src/utils/seed.js 2>&1 | sed -E 's/[A-Za-z0-9.-]+\.mongodb\.net/<cluster>/g'
