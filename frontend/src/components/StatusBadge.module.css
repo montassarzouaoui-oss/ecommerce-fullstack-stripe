@@ -1,0 +1,24 @@
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border: 1px solid currentcolor;
+  border-radius: 1rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.pending {
+  color: #92400e;
+}
+
+.paid {
+  color: var(--success);
+}
+
+.failed {
+  color: var(--danger);
+}
+
+.cancelled {
+  color: var(--muted);
+}

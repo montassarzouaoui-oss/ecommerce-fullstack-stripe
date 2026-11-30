@@ -10,6 +10,7 @@ export default function Header({ cartItemCount }: { cartItemCount: number }) {
         <NavLink to="/" end>
           Catalogue
         </NavLink>
+        <NavLink to="/orders">Mes commandes</NavLink>
         <NavLink to="/cart" aria-label={`Panier, ${cartItemCount} article(s)`}>
           Panier <span className="badge">{cartItemCount}</span>
         </NavLink>

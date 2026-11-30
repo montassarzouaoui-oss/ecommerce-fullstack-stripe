@@ -5,6 +5,31 @@ const { useDatabase, createProduct } = require('./helpers/db');
 
 useDatabase();
 
+describe('GET /api/orders', () => {
+  const CART = '3f2b8c1e-9d4a-4c7b-8e21-5a6f0b9d1c34';
+  const item = { product: '0123456789abcdef01234567', name: 'Souris', price: 100, quantity: 1 };
+  const make = (fields) =>
+    Order.create({ cartId: CART, items: [item], totalAmount: 100, ...fields });
+
+  it('lists the orders of a cart, newest first, without cancelled ones', async () => {
+    const older = await make({ status: 'paid' });
+    const newer = await make({ status: 'failed' });
+    await make({ status: 'cancelled' });
+    await make({ cartId: 'another-cart' });
+
+    const response = await request(app).get(`/api/orders?cartId=${CART}`);
+
+    expect(response.status).toBe(200);
+    expect(response.headers['cache-control']).toBe('no-store');
+    expect(response.body.data.map((order) => order.id)).toEqual([newer.id, older.id]);
+    expect(response.body.data[0]).not.toHaveProperty('cartId');
+  });
+
+  it.each(['', '?cartId=abc'])('refuses to list orders for %p', async (query) => {
+    expect((await request(app).get(`/api/orders${query}`)).status).toBe(400);
+  });
+});
+
 describe('GET /api/orders/:id', () => {
   it('returns the status and items without internal identifiers', async () => {
     const product = await createProduct();

@@ -5,6 +5,7 @@ import CatalogPage from './pages/CatalogPage';
 import CheckoutPage from './pages/CheckoutPage';
 import ConfirmationPage from './pages/ConfirmationPage';
 import NotFoundPage from './pages/NotFoundPage';
+import OrdersPage from './pages/OrdersPage';
 import ProductPage from './pages/ProductPage';
 
 /** Route table. The router itself is provided by the caller (browser or tests). */
@@ -17,6 +18,7 @@ export default function App() {
         <Route path="cart" element={<CartPage />} />
         <Route path="checkout" element={<CheckoutPage />} />
         <Route path="order/:id/confirmation" element={<ConfirmationPage />} />
+        <Route path="orders" element={<OrdersPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

@@ -1,0 +1,22 @@
+.list {
+  padding: 0;
+  list-style: none;
+}
+
+.order {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+}
+
+.items {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--muted);
+}

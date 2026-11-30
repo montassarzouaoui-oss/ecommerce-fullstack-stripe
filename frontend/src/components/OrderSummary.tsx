@@ -1,13 +1,7 @@
-import type { Order, OrderStatus } from '../types';
+import type { Order } from '../types';
 import { formatPrice } from '../utils/format';
 import styles from './OrderSummary.module.css';
-
-const STATUS_LABELS: Record<OrderStatus, string> = {
-  pending: 'En attente',
-  paid: 'Payée',
-  failed: 'Paiement échoué',
-  cancelled: 'Annulée',
-};
+import { ORDER_STATUS_LABELS } from '../utils/orderStatus';
 
 export default function OrderSummary({ order }: { order: Order }) {
   return (
@@ -16,7 +10,7 @@ export default function OrderSummary({ order }: { order: Order }) {
       <p>
         Référence : <code>{order.id}</code>
         <br />
-        Statut : <strong>{STATUS_LABELS[order.status]}</strong>
+        Statut : <strong>{ORDER_STATUS_LABELS[order.status]}</strong>
       </p>
       <table className={styles.table}>
         <thead>
