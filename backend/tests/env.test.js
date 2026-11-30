@@ -17,6 +17,12 @@ describe('environment variables', () => {
     expect(loadEnv).not.toThrow('sk_live_example');
   });
 
+  it('removes a trailing slash from the frontend address', () => {
+    process.env.CLIENT_URL = 'https://shop.example/';
+
+    expect(loadEnv().clientUrl).toBe('https://shop.example');
+  });
+
   it('refuses an invalid port', () => {
     process.env.PORT = 'abc';
 

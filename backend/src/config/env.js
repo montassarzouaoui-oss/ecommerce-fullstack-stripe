@@ -12,7 +12,11 @@ const testModeOnly = z
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(5000),
-  CLIENT_URL: z.url().default('http://localhost:5173'),
+  // Compared with the browser's Origin header, which never ends with a slash.
+  CLIENT_URL: z
+    .url()
+    .default('http://localhost:5173')
+    .transform((url) => url.replace(/\/+$/, '')),
   // Required at startup by server.js. Optional here: tests set only what they use.
   MONGODB_URI: z.string().optional(),
   STRIPE_SECRET_KEY: testModeOnly,
