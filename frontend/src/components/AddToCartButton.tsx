@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { errorMessage } from '../api/errors';
 import { useCart } from '../hooks/useCart';
+import Icon from './Icon';
 import type { Product } from '../types';
 import styles from './AddToCartButton.module.css';
 
@@ -34,7 +35,7 @@ export default function AddToCartButton({ product }: { product: Product }) {
   else if (adding) label = 'Ajout…';
 
   return (
-    <div>
+    <div className={styles.wrapper}>
       <button
         type="button"
         className="button primary"
@@ -43,6 +44,7 @@ export default function AddToCartButton({ product }: { product: Product }) {
         // Names the product for screen readers, since the grid repeats this button.
         aria-label={`${label} : ${product.name}`}
       >
+        {!outOfStock && !maxReached && <Icon name="cart" size={16} />}
         {label}
       </button>
       {/* Always present, so that screen readers announce new messages. */}

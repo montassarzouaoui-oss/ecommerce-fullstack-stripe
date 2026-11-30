@@ -3,14 +3,18 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 1rem;
-  padding: 1rem 0;
-  border-bottom: 1px solid var(--border);
+  padding: 0.85rem 1rem;
+}
+
+.line + .line {
+  border-top: 1px solid var(--border);
 }
 
 .image {
   width: 6rem;
-  border-radius: 0.5rem;
-  background: var(--border);
+  height: 4rem;
+  border-radius: var(--radius);
+  object-fit: cover;
 }
 
 .info {
@@ -19,18 +23,41 @@
   flex-direction: column;
 }
 
+.info a {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.info a:hover {
+  color: var(--accent-text);
+  text-decoration: underline;
+}
+
+.unit {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
 .notice {
   color: var(--danger);
-  font-size: 0.9rem;
+  font-size: 0.85rem;
 }
 
 .quantity {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.quantity span {
+  min-width: 2rem;
+  font-weight: 600;
+  text-align: center;
 }
 
 .total {
-  min-width: 7rem;
+  min-width: 6.5rem;
   text-align: right;
 }

@@ -1,0 +1,33 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 1rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge::before {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: currentcolor;
+  content: '';
+}
+
+.available {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.low {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.none {
+  background: var(--danger-soft);
+  color: var(--danger);
+}

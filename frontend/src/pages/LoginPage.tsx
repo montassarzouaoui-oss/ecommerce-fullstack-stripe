@@ -3,6 +3,7 @@ import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import * as authApi from '../api/auth';
 import { errorMessage } from '../api/errors';
 import GoogleButton from '../components/GoogleButton';
+import Icon from '../components/Icon';
 import { ErrorMessage, Loading } from '../components/Status';
 import { useAuth } from '../hooks/useAuth';
 import type { AuthSession } from '../types';
@@ -52,7 +53,10 @@ export default function LoginPage() {
   }
 
   return (
-    <div className={styles.page}>
+    <div className={`card ${styles.page}`}>
+      <span className={styles.logo}>
+        <Icon name="box" size={28} />
+      </span>
       <h1>{registering ? 'Créer un compte' : 'Se connecter'}</h1>
 
       {!config.enabled && <p>La connexion à un compte n’est pas disponible pour le moment.</p>}

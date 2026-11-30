@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { errorMessage } from '../api/errors';
 import { listOrders } from '../api/orders';
+import Icon from '../components/Icon';
 import StatusBadge from '../components/StatusBadge';
 import { EmptyState, ErrorMessage, Loading } from '../components/Status';
 import { useApiData } from '../hooks/useApiData';
@@ -28,7 +29,7 @@ function OrderList({ user }: { user: User | null }) {
       {!!error && <ErrorMessage message={errorMessage(error)} onRetry={reload} />}
 
       {data?.length === 0 && (
-        <EmptyState title="Aucune commande pour le moment.">
+        <EmptyState title="Aucune commande pour le moment." icon="orders">
           <Link to="/">Parcourir le catalogue</Link>
         </EmptyState>
       )}
@@ -36,7 +37,10 @@ function OrderList({ user }: { user: User | null }) {
       {data && data.length > 0 && (
         <ul className={styles.list}>
           {data.map((order) => (
-            <li key={order.id} className={styles.order}>
+            <li key={order.id} className={`card ${styles.order}`}>
+              <span className={styles.icon}>
+                <Icon name="box" />
+              </span>
               <Link to={`/order/${order.id}/confirmation`}>
                 Commande du {date.format(new Date(order.createdAt))}
               </Link>
@@ -58,7 +62,9 @@ export default function OrdersPage() {
 
   return (
     <>
-      <h1>Mes commandes</h1>
+      <div className="page-header">
+        <h1>Mes commandes</h1>
+      </div>
       {status === 'loading' ? (
         <Loading />
       ) : (

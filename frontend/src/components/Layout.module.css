@@ -1,0 +1,22 @@
+.body {
+  display: grid;
+  grid-template-columns: var(--rail-width) minmax(0, 1fr);
+}
+
+.content {
+  width: 100%;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 1.5rem 2rem 3rem;
+}
+
+@media (max-width: 40rem) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .content {
+    /* Leaves room for the bottom navigation bar. */
+    padding: 1rem 1rem 6rem;
+  }
+}

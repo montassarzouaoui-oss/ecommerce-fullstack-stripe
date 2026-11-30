@@ -1,0 +1,98 @@
+.rail {
+  position: sticky;
+  top: var(--titlebar-height);
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  gap: 0.25rem;
+  height: calc(100vh - var(--titlebar-height));
+  padding: 0.5rem 0.25rem;
+  border-right: 1px solid var(--border);
+  background: var(--rail);
+}
+
+.item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.55rem 0.15rem;
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-size: 0.7rem;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+}
+
+.item:hover {
+  background: var(--surface);
+  color: var(--accent-text);
+}
+
+.active {
+  background: var(--surface);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+/* The violet marker of the current section */
+.active::before {
+  position: absolute;
+  top: 25%;
+  bottom: 25%;
+  left: -0.25rem;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent-text);
+  content: '';
+}
+
+.icon {
+  position: relative;
+  display: flex;
+}
+
+.badge {
+  position: absolute;
+  top: -0.4rem;
+  right: -0.7rem;
+  min-width: 1.15rem;
+  padding: 0 0.25rem;
+  border-radius: 1rem;
+  background: #c4314b;
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1.15rem;
+}
+
+@media (max-width: 40rem) {
+  .rail {
+    position: fixed;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 20;
+    flex-direction: row;
+    justify-content: space-around;
+    height: auto;
+    border-top: 1px solid var(--border);
+    border-right: 0;
+  }
+
+  .item {
+    flex: 1;
+  }
+
+  .active::before {
+    top: -0.5rem;
+    right: 30%;
+    bottom: auto;
+    left: 30%;
+    width: auto;
+    height: 3px;
+  }
+}

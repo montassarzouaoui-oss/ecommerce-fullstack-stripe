@@ -1,0 +1,94 @@
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, 32rem) 1fr;
+  align-items: center;
+  gap: 1rem;
+  height: var(--titlebar-height);
+  padding: 0 1rem;
+  background: var(--titlebar);
+  color: var(--titlebar-text);
+}
+
+.bar :focus-visible {
+  outline-color: var(--titlebar-text);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  justify-self: start;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.logo {
+  display: grid;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: var(--radius);
+  background: rgb(255 255 255 / 18%);
+  place-items: center;
+}
+
+.middle {
+  display: flex;
+  justify-content: center;
+}
+
+.account {
+  justify-self: end;
+}
+
+.user,
+.signIn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius);
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.user:hover,
+.signIn:hover {
+  background: rgb(255 255 255 / 14%);
+}
+
+.avatar {
+  display: grid;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background: #e8ebfa;
+  color: #383966;
+  font-size: 0.75rem;
+  font-weight: 700;
+  place-items: center;
+}
+
+@media (max-width: 40rem) {
+  .bar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    padding: 0 0.5rem;
+  }
+
+  /* Kept for screen readers, hidden to make room for the search field. */
+  .name,
+  .userName,
+  .signInText {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

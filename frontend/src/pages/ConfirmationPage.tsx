@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { errorMessage } from '../api/errors';
+import Icon from '../components/Icon';
 import OrderSummary from '../components/OrderSummary';
+import Steps from '../components/Steps';
 import { EmptyState, ErrorMessage, Loading } from '../components/Status';
 import { useCart } from '../hooks/useCart';
 import { useOrderPolling } from '../hooks/useOrderPolling';
@@ -24,7 +26,10 @@ export default function ConfirmationPage() {
 
   return (
     <>
-      <h1>Confirmation de commande</h1>
+      <Steps current={isPaid ? 3 : 2} />
+      <div className="page-header">
+        <h1>Confirmation de commande</h1>
+      </div>
 
       {notFound && <EmptyState title="Cette commande n’existe pas." />}
 
@@ -46,6 +51,9 @@ export default function ConfirmationPage() {
 
       {!waiting && !gaveUp && isPaid && (
         <p role="status" className={styles.success}>
+          <span className={styles.successIcon}>
+            <Icon name="check" size={28} />
+          </span>
           Paiement confirmé. Merci pour votre commande !
         </p>
       )}
@@ -67,9 +75,10 @@ export default function ConfirmationPage() {
 
       {order && <OrderSummary order={order} />}
 
-      <p>
-        <Link to="/">Retour au catalogue</Link>
-      </p>
+      <Link to="/" className={`button subtle ${styles.back}`}>
+        <Icon name="back" size={16} />
+        Retour au catalogue
+      </Link>
     </>
   );
 }

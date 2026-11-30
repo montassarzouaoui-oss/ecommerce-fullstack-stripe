@@ -1,0 +1,22 @@
+.search {
+  position: relative;
+  width: 100%;
+  max-width: 32rem;
+}
+
+.icon {
+  position: absolute;
+  top: 50%;
+  left: 0.65rem;
+  display: flex;
+  color: var(--muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.search input {
+  width: 100%;
+  min-height: 2rem;
+  padding-left: 2.2rem;
+  border-color: transparent;
+}

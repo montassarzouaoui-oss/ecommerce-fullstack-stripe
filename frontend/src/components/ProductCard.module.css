@@ -1,34 +1,70 @@
 .card {
+  position: relative;
   display: flex;
+  overflow: hidden;
   flex-direction: column;
-  padding: 1rem;
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
+  transition:
+    box-shadow 0.15s,
+    transform 0.15s;
 }
 
-.image {
+.card:hover {
+  box-shadow: var(--shadow-raised);
+  transform: translateY(-2px);
+}
+
+.media {
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+
+.media img {
+  display: block;
   width: 100%;
+  height: auto;
   aspect-ratio: 3 / 2;
-  border-radius: 0.5rem;
-  background: var(--border);
   object-fit: cover;
 }
 
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 0.85rem 1rem 0.5rem;
+}
+
 .category {
-  margin: 0.75rem 0 0;
+  margin: 0;
   color: var(--muted);
-  font-size: 0.8rem;
-  text-transform: uppercase;
+  font-size: 0.75rem;
 }
 
 .name {
   flex: 1;
-  margin: 0.25rem 0;
-  font-size: 1.05rem;
+  margin: 0.1rem 0 0.6rem;
+  font-size: 1rem;
+}
+
+.name a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.name a:hover {
+  color: var(--accent-text);
+  text-decoration: underline;
+}
+
+.facts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
 }
 
 .price {
-  margin: 0.25rem 0 0.75rem;
-  font-size: 1.25rem;
+  margin: 0;
+  font-size: 1.2rem;
   font-weight: 700;
 }

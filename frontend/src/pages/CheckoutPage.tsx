@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { createPaymentIntent } from '../api/checkout';
 import { ApiError, errorMessage } from '../api/errors';
+import Icon from '../components/Icon';
+import Steps from '../components/Steps';
 import PaymentForm from '../components/PaymentForm';
 import { EmptyState, ErrorMessage, Loading } from '../components/Status';
 import { useApiData } from '../hooks/useApiData';
@@ -12,6 +14,7 @@ import type { Cart } from '../types';
 import { formatPrice } from '../utils/format';
 import { choseGuest, rememberGuest } from '../utils/session';
 import { getStripePromise } from '../utils/stripe';
+import { stripeAppearance } from '../utils/stripeAppearance';
 import styles from './CheckoutPage.module.css';
 
 /** The order id of a payment that was already sent for this cart, if that is the error. */
@@ -40,29 +43,36 @@ function Payment({ cart }: { cart: Cart }) {
 
   return (
     <div className={styles.payment}>
-      <section aria-labelledby="summary">
+      <section aria-labelledby="summary" className={`card ${styles.panel}`}>
         <h2 id="summary">Récapitulatif</h2>
-        <ul>
+        <ul className={styles.lines}>
           {cart.items.map((item) => (
             <li key={item.product.id}>
               {item.quantity} × {item.product.name} : {formatPrice(item.lineTotal)}
             </li>
           ))}
         </ul>
-        <p>
+        <p className={styles.amount}>
           Total à payer : <strong>{formatPrice(data.amount)}</strong>
         </p>
         <Link to="/cart">Modifier le panier</Link>
       </section>
 
-      <section aria-labelledby="card">
+      <section aria-labelledby="card" className={`card ${styles.panel}`}>
         <h2 id="card">Carte bancaire</h2>
-        <p className={styles.testMode}>Mode test : aucune somme n’est débitée.</p>
+        <p className={styles.testMode}>
+          <Icon name="info" size={16} />
+          Mode test : aucune somme n’est débitée.
+        </p>
         {/* key: Elements cannot change its clientSecret once mounted. */}
         <Elements
           key={data.clientSecret}
           stripe={getStripePromise()}
-          options={{ clientSecret: data.clientSecret, locale: 'fr' }}
+          options={{
+            clientSecret: data.clientSecret,
+            locale: 'fr',
+            appearance: stripeAppearance(),
+          }}
         >
           <PaymentForm orderId={data.orderId} amount={data.amount} />
         </Elements>
@@ -74,7 +84,10 @@ function Payment({ cart }: { cart: Cart }) {
 /** Asked before paying: sign in, or go on without an account. */
 function GuestChoice({ onGuest }: { onGuest: () => void }) {
   return (
-    <section aria-labelledby="choice" className={styles.choice}>
+    <section aria-labelledby="choice" className={`card ${styles.choice}`}>
+      <span className={styles.choiceIcon}>
+        <Icon name="person" size={28} />
+      </span>
       <h2 id="choice">Comment souhaitez-vous commander ?</h2>
       <p>Un compte permet de retrouver vos commandes sur tous vos appareils.</p>
       <Link to="/login?next=/checkout" className="button primary">
@@ -99,7 +112,7 @@ export default function CheckoutPage() {
     content = <ErrorMessage message={error ?? ''} onRetry={() => void refresh()} />;
   } else if (!cart || cart.items.length === 0) {
     content = (
-      <EmptyState title="Votre panier est vide.">
+      <EmptyState title="Votre panier est vide." icon="cart">
         <Link to="/">Parcourir le catalogue</Link>
       </EmptyState>
     );
@@ -120,7 +133,10 @@ export default function CheckoutPage() {
 
   return (
     <>
-      <h1>Paiement</h1>
+      <Steps current={1} />
+      <div className="page-header">
+        <h1>Paiement</h1>
+      </div>
       {content}
     </>
   );

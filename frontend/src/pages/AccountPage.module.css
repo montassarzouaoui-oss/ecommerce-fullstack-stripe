@@ -1,0 +1,40 @@
+.profile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.5rem;
+}
+
+.avatar {
+  display: grid;
+  width: 5rem;
+  height: 5rem;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 1.6rem;
+  font-weight: 700;
+  place-items: center;
+}
+
+.profile dl {
+  flex: 1 1 14rem;
+  margin: 0;
+}
+
+.profile dt {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.profile dd {
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

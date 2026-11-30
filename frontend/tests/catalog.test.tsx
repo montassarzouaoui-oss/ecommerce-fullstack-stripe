@@ -100,7 +100,11 @@ describe('filters and pagination', () => {
     await user.type(screen.getByRole('searchbox'), '  clavier {Enter}');
     expect(location()).toBe('/?search=clavier');
 
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Catégorie' }), 'peripherals');
+    await user.click(screen.getByRole('button', { name: 'Périphériques' }));
+    expect(screen.getByRole('button', { name: 'Périphériques' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     expect(location()).toBe('/?search=clavier&category=peripherals');
   });
 
@@ -112,7 +116,7 @@ describe('filters and pagination', () => {
     await user.click(await screen.findByRole('button', { name: 'Suivant' }));
     expect(location()).toBe('/?page=2');
 
-    await user.selectOptions(screen.getByRole('combobox'), 'monitors');
+    await user.click(screen.getByRole('button', { name: 'Écrans' }));
     expect(location()).toBe('/?category=monitors');
   });
 });
@@ -182,5 +186,15 @@ describe('product page', () => {
     renderApp('/products/p1');
 
     expect(await screen.findByRole('button', { name: 'Réessayer' })).toBeInTheDocument();
+  });
+});
+
+describe('search from another page', () => {
+  it('opens the catalog with the query', async () => {
+    renderApp('/cart');
+
+    await userEvent.type(screen.getByRole('searchbox'), 'souris{Enter}');
+
+    expect(location()).toBe('/?search=souris');
   });
 });

@@ -5,7 +5,7 @@ import { ORDER_STATUS_LABELS } from '../utils/orderStatus';
 
 export default function OrderSummary({ order }: { order: Order }) {
   return (
-    <section aria-labelledby="order">
+    <section aria-labelledby="order" className={`card ${styles.summary}`}>
       <h2 id="order">Votre commande</h2>
       <p>
         Référence : <code>{order.id}</code>

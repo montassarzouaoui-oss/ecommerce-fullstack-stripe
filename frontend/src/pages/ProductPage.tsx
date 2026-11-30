@@ -2,7 +2,9 @@ import { Link, useParams } from 'react-router-dom';
 import { ApiError, errorMessage } from '../api/errors';
 import { getProduct } from '../api/products';
 import AddToCartButton from '../components/AddToCartButton';
+import Icon from '../components/Icon';
 import { EmptyState, ErrorMessage, Loading } from '../components/Status';
+import StockBadge from '../components/StockBadge';
 import { useApiData } from '../hooks/useApiData';
 import { CATEGORY_LABELS, formatPrice } from '../utils/format';
 import styles from './ProductPage.module.css';
@@ -17,9 +19,10 @@ export default function ProductPage() {
 
   return (
     <>
-      <p>
-        <Link to="/">← Retour au catalogue</Link>
-      </p>
+      <Link to="/" className={`button subtle ${styles.back}`}>
+        <Icon name="back" size={16} />
+        Retour au catalogue
+      </Link>
 
       {loading && <Loading label="Chargement du produit…" />}
       {isMissing(error) && <EmptyState title="Ce produit n’existe pas." />}
@@ -28,15 +31,22 @@ export default function ProductPage() {
       )}
 
       {product && (
-        <article className={styles.product}>
-          <img src={product.imageUrl} alt="" className={styles.image} />
-          <div>
+        <article className={`card ${styles.product}`}>
+          <img src={product.imageUrl} alt="" width="600" height="400" className={styles.image} />
+          <div className={styles.details}>
             <p className={styles.category}>{CATEGORY_LABELS[product.category]}</p>
             <h1>{product.name}</h1>
+            <StockBadge stock={product.stock} />
             <p>{product.description}</p>
             <p className={styles.price}>{formatPrice(product.price)}</p>
-            <p>{product.stock > 0 ? `En stock : ${product.stock}` : 'Rupture de stock'}</p>
+            <p className={styles.stock}>
+              {product.stock > 0 ? `En stock : ${product.stock}` : 'Rupture de stock'}
+            </p>
             <AddToCartButton key={product.id} product={product} />
+            <p className={styles.secure}>
+              <Icon name="lock" size={16} />
+              Paiement sécurisé par Stripe (mode test)
+            </p>
           </div>
         </article>
       )}

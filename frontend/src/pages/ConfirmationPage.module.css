@@ -1,9 +1,29 @@
 .success {
-  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  padding: 1.75rem 1rem;
   border: 1px solid var(--success);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-large);
+  background: var(--success-soft);
   color: var(--success);
-  font-size: 1.2rem;
-  font-weight: 700;
+  font-size: 1.15rem;
+  font-weight: 600;
   text-align: center;
+}
+
+.successIcon {
+  display: grid;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+  background: #107c10;
+  color: #fff;
+  place-items: center;
+}
+
+.back {
+  margin-top: 1rem;
 }

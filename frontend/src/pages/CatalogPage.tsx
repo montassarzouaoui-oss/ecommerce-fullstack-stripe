@@ -1,4 +1,3 @@
-import type { FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { errorMessage } from '../api/errors';
 import { listProducts } from '../api/products';
@@ -8,8 +7,11 @@ import { useApiData } from '../hooks/useApiData';
 import { CATEGORY_LABELS, isCategory } from '../utils/format';
 import styles from './CatalogPage.module.css';
 
+const FILTERS = [['', 'Tout'], ...Object.entries(CATEGORY_LABELS)];
+
 export default function CatalogPage() {
   // Filters live in the URL: they survive a reload and the back button.
+  // The search field is in the title bar.
   const [params, setParams] = useSearchParams();
   const rawCategory = params.get('category');
   const category = isCategory(rawCategory) ? rawCategory : undefined;
@@ -31,61 +33,49 @@ export default function CatalogPage() {
     setParams(next);
   }
 
-  function submitSearch(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const value = new FormData(event.currentTarget).get('search');
-    setFilters({ search: String(value ?? '').trim() });
-  }
-
   const totalPages = data?.pagination.totalPages ?? 0;
 
   return (
     <>
-      <h1>Catalogue</h1>
+      <div className="page-header">
+        <h1>Catalogue</h1>
+        <p>
+          {search
+            ? `Résultats pour « ${search} »`
+            : 'Ordinateurs, écrans, composants et accessoires'}
+          {data && data.data.length > 0 && ` · ${data.pagination.total} produit(s)`}
+        </p>
+      </div>
 
-      <div className={styles.filters}>
-        <form role="search" onSubmit={submitSearch} className={styles.search}>
-          <label htmlFor="search">Rechercher</label>
-          {/* The key resets the field when the URL changes, e.g. with the back button. */}
-          <input key={search} id="search" name="search" type="search" defaultValue={search} />
-          <button type="submit" className="button">
-            Chercher
-          </button>
-        </form>
-
-        <label className={styles.category}>
-          Catégorie
-          <select
-            value={category ?? ''}
-            onChange={(event) => setFilters({ category: event.target.value })}
-          >
-            <option value="">Toutes les catégories</option>
-            {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
+      <div role="group" aria-label="Catégorie" className={styles.filters}>
+        {FILTERS.map(([value, label]) => {
+          const selected = value === (category ?? '');
+          return (
+            <button
+              key={value}
+              type="button"
+              className={selected ? `${styles.chip} ${styles.selected}` : styles.chip}
+              aria-pressed={selected}
+              onClick={() => setFilters({ category: value })}
+            >
+              {label}
+            </button>
+          );
+        })}
       </div>
 
       {loading && <Loading label="Chargement des produits…" />}
       {!!error && <ErrorMessage message={errorMessage(error)} onRetry={reload} />}
 
       {data && data.data.length === 0 && (
-        <EmptyState title="Aucun produit trouvé.">
+        <EmptyState title="Aucun produit trouvé." icon="search">
           <button type="button" className="button" onClick={() => setParams({})}>
             Voir tout le catalogue
           </button>
         </EmptyState>
       )}
 
-      {data && data.data.length > 0 && (
-        <>
-          <p>{data.pagination.total} produit(s)</p>
-          <ProductList products={data.data} />
-        </>
-      )}
+      {data && data.data.length > 0 && <ProductList products={data.data} />}
 
       {totalPages > 1 && (
         <nav aria-label="Pagination" className={styles.pagination}>
