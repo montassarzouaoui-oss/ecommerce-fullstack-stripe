@@ -4,6 +4,9 @@
 
 Application e-commerce de produits informatiques : React, Node.js, MongoDB et Stripe (mode test).
 
+- Site : <https://ecommerce-fullstack-stripe.vercel.app>
+- API : <https://ecommerce-fullstack-stripe-api.onrender.com/api/health> (hébergement gratuit : le premier appel peut prendre une minute)
+
 > La documentation complète (architecture, déploiement, variables) arrive en fin de projet.
 
 ## Démarrage rapide
