@@ -1,8 +1,24 @@
+import { Route, Routes } from 'react-router-dom';
+import Layout from './components/Layout';
+import CartPage from './pages/CartPage';
+import CatalogPage from './pages/CatalogPage';
+import CheckoutPage from './pages/CheckoutPage';
+import ConfirmationPage from './pages/ConfirmationPage';
+import NotFoundPage from './pages/NotFoundPage';
+import ProductPage from './pages/ProductPage';
+
+/** Route table. The router itself is provided by the caller (browser or tests). */
 export default function App() {
   return (
-    <main>
-      <h1>Boutique informatique</h1>
-      <p>Le catalogue arrive bientôt.</p>
-    </main>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<CatalogPage />} />
+        <Route path="products/:id" element={<ProductPage />} />
+        <Route path="cart" element={<CartPage />} />
+        <Route path="checkout" element={<CheckoutPage />} />
+        <Route path="order/:id/confirmation" element={<ConfirmationPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
   );
 }

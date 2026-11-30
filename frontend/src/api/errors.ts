@@ -1,0 +1,46 @@
+import { isAxiosError } from 'axios';
+
+// Messages shown to the customer, by API error code.
+const MESSAGES: Record<string, string> = {
+  NOT_FOUND: 'Élément introuvable.',
+  VALIDATION_ERROR: 'La demande est invalide.',
+  INSUFFICIENT_STOCK: 'Stock insuffisant pour ce produit.',
+  CONFLICT: 'Votre panier a changé entre-temps. Veuillez réessayer.',
+  EMPTY_CART: 'Votre panier est vide.',
+  PRODUCT_UNAVAILABLE: 'Un produit de votre panier n’est plus disponible.',
+  AMOUNT_TOO_SMALL: 'Le montant est inférieur au minimum de paiement par carte.',
+  PAYMENT_ALREADY_SUBMITTED: 'Un paiement a déjà été envoyé pour ce panier.',
+  PAYMENT_PROVIDER_ERROR: 'Le service de paiement est indisponible. Réessayez plus tard.',
+  NETWORK_ERROR: 'Impossible de joindre le serveur. Vérifiez votre connexion.',
+};
+
+const DEFAULT_MESSAGE = 'Une erreur est survenue. Veuillez réessayer.';
+
+interface ErrorBody {
+  error?: { code?: string; details?: unknown };
+}
+
+/** The single error type thrown by every API call. */
+export class ApiError extends Error {
+  readonly status: number | undefined;
+  readonly code: string;
+  readonly details: unknown;
+
+  constructor(code: string, status?: number, details?: unknown) {
+    super(MESSAGES[code] ?? DEFAULT_MESSAGE);
+    this.name = 'ApiError';
+    this.code = code;
+    this.status = status;
+    this.details = details;
+  }
+}
+
+export function toApiError(error: unknown): ApiError {
+  if (!isAxiosError<ErrorBody>(error)) return new ApiError('UNKNOWN');
+
+  // No response at all: server down, network cut or timeout.
+  if (!error.response) return new ApiError('NETWORK_ERROR');
+
+  const { status, data } = error.response;
+  return new ApiError(data?.error?.code ?? 'UNKNOWN', status, data?.error?.details);
+}

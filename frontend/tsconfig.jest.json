@@ -1,12 +1,9 @@
 {
-  "extends": "./tsconfig.app.json",
+  // Used by ts-jest only: Jest runs CommonJS. Type checking uses tsconfig.test.json.
+  "extends": "./tsconfig.test.json",
   "compilerOptions": {
-    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.jest.tsbuildinfo",
-    "rootDir": ".",
     "module": "commonjs",
     "verbatimModuleSyntax": false,
-    "esModuleInterop": true,
-    "types": ["jest", "vite/client"]
-  },
-  "include": ["src", "tests"]
+    "esModuleInterop": true
+  }
 }

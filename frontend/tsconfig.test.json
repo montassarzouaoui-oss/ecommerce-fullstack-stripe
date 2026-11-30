@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.test.tsbuildinfo",
+    "rootDir": ".",
+    "types": ["jest", "node", "vite/client"]
+  },
+  "include": ["src", "tests"]
+}

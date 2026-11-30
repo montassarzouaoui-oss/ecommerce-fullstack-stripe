@@ -1,9 +1,60 @@
 :root {
+  --text: #1c2430;
+  --accent: #1d4ed8;
+  --border: #dde2ea;
+  color: var(--text);
   font-family: system-ui, sans-serif;
   line-height: 1.5;
 }
 
 body {
   margin: 0;
-  padding: 2rem;
+}
+
+a {
+  color: var(--accent);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.header nav {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.header a {
+  text-decoration: none;
+}
+
+.header a.active {
+  font-weight: 700;
+}
+
+.brand {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.badge {
+  display: inline-block;
+  min-width: 1.5em;
+  border-radius: 1em;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.content {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.5rem;
 }
