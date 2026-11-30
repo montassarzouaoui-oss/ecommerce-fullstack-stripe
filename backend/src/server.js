@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const app = require('./app');
 const { connectDatabase } = require('./config/db');
 const env = require('./config/env');
@@ -17,14 +18,27 @@ function assertConfigured() {
   }
 }
 
+/** Docker and Render send SIGTERM before stopping: finish current requests first. */
+function shutDownOnSignal(server) {
+  for (const signal of ['SIGTERM', 'SIGINT']) {
+    process.once(signal, () => {
+      server.close(async () => {
+        await mongoose.disconnect();
+        process.exit(0);
+      });
+    });
+  }
+}
+
 async function start() {
   assertConfigured();
   await connectDatabase(env.mongodbUri);
 
-  app.listen(env.port, (error) => {
+  const server = app.listen(env.port, (error) => {
     if (error) throw error;
     process.stdout.write(`API listening on http://localhost:${env.port}\n`);
   });
+  shutDownOnSignal(server);
 }
 
 start().catch((error) => {
