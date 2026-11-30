@@ -1,0 +1,97 @@
+const request = require('supertest');
+const app = require('../src/app');
+const Product = require('../src/models/product.model');
+const { seedProducts } = require('../src/utils/seed');
+const seedData = require('../src/utils/seed-data');
+const { useDatabase, createProduct } = require('./helpers/db');
+
+useDatabase();
+
+const list = async (query = '') => (await request(app).get(`/api/products${query}`)).body;
+const names = (body) => body.data.map((product) => product.name);
+
+describe('GET /api/products', () => {
+  beforeEach(async () => {
+    await createProduct({ name: 'Écran incurvé', category: 'monitors' });
+    await createProduct({ name: 'Clavier', category: 'peripherals', description: 'Pour écran' });
+    await createProduct({ name: 'Souris', category: 'peripherals' });
+  });
+
+  it('lists products alphabetically with pagination details', async () => {
+    const response = await request(app).get('/api/products');
+
+    expect(response.status).toBe(200);
+    expect(names(response.body)).toEqual(['Clavier', 'Souris', 'Écran incurvé']);
+    expect(response.body.pagination).toEqual({ page: 1, limit: 12, total: 3, totalPages: 1 });
+  });
+
+  it('exposes an id and no database internals', async () => {
+    const [product] = (await list()).data;
+
+    expect(product.id).toMatch(/^[a-f\d]{24}$/);
+    expect(product).not.toHaveProperty('_id');
+    expect(product).not.toHaveProperty('__v');
+  });
+
+  it('paginates', async () => {
+    const body = await list('?page=2&limit=2');
+
+    expect(names(body)).toEqual(['Écran incurvé']);
+    expect(body.pagination).toMatchObject({ page: 2, total: 3, totalPages: 2 });
+  });
+
+  it('filters by category', async () => {
+    expect(names(await list('?category=peripherals'))).toEqual(['Clavier', 'Souris']);
+  });
+
+  it('searches without accents and ranks name matches first', async () => {
+    expect(names(await list('?search=ecran'))).toEqual(['Écran incurvé', 'Clavier']);
+  });
+
+  it('combines search and category', async () => {
+    expect(names(await list('?search=ecran&category=peripherals'))).toEqual(['Clavier']);
+  });
+
+  it('returns an empty list when nothing matches', async () => {
+    const body = await list('?search=imprimante');
+
+    expect(body).toMatchObject({ data: [], pagination: { total: 0, totalPages: 0 } });
+  });
+});
+
+describe('GET /api/products/:id', () => {
+  it('returns one product', async () => {
+    const product = await createProduct({ name: 'Webcam', price: 3990 });
+
+    const response = await request(app).get(`/api/products/${product.id}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({ id: product.id, name: 'Webcam', price: 3990 });
+  });
+
+  it('returns 404 for an unknown id', async () => {
+    const response = await request(app).get('/api/products/0123456789abcdef01234567');
+
+    expect(response.status).toBe(404);
+    expect(response.body.error.code).toBe('NOT_FOUND');
+  });
+});
+
+describe('seedProducts', () => {
+  it('can run twice without duplicates or new ids', async () => {
+    const first = await seedProducts();
+    const ids = (await Product.find().sort({ slug: 1 })).map((p) => p.id);
+    const second = await seedProducts();
+
+    expect(first).toEqual({ created: seedData.length, matched: 0 });
+    expect(second).toEqual({ created: 0, matched: seedData.length });
+    expect((await Product.find().sort({ slug: 1 })).map((p) => p.id)).toEqual(ids);
+  });
+
+  it('writes nothing if one product is invalid', async () => {
+    const invalid = { ...seedData[1], price: 9.99 };
+
+    await expect(seedProducts([seedData[0], invalid])).rejects.toThrow('price');
+    expect(await Product.countDocuments()).toBe(0);
+  });
+});
