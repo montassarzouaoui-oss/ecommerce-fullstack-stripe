@@ -43,8 +43,9 @@ const orderSchema = new mongoose.Schema(
     // Set after the PaymentIntent is created, so it is absent on a brand new order.
     stripePaymentIntentId: { type: String },
     status: { type: String, required: true, enum: ORDER_STATUSES, default: 'pending' },
-    // Set once the paid order's cart has been emptied, so it happens only once.
-    cartClearedAt: { type: Date },
+    paidAt: { type: Date },
+    // Products that ran out between checkout and payment: to restock or refund.
+    stockShortages: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Product' }],
   },
   { timestamps: true },
 );

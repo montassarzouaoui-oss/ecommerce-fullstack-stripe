@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
-const Cart = require('../models/cart.model');
 const Order = require('../models/order.model');
 const env = require('../config/env');
+const { fulfillOrder } = require('./fulfillment.service');
 
 function log(message) {
   if (env.nodeEnv !== 'test') process.stderr.write(`Stripe webhook: ${message}\n`);
@@ -22,25 +22,16 @@ async function findOrder(intent) {
   );
 }
 
-async function emptyCartOnce(orderId) {
-  const order = await Order.findOne({ _id: orderId, status: 'paid', cartClearedAt: null });
-  if (!order) return;
-
-  // $inc on the version makes a cart change that is in progress fail instead of restoring items.
-  await Cart.updateOne({ cartId: order.cartId }, { $set: { items: [] }, $inc: { __v: 1 } });
-  await Order.updateOne({ _id: orderId }, { cartClearedAt: new Date() });
-}
-
 async function handleSucceeded(order, intent) {
   if (intent.amount_received !== order.totalAmount || intent.currency !== order.currency) {
     log(`amount mismatch for order ${order.id}: left unpaid, check it in the Dashboard`);
     return;
   }
 
-  // Changes nothing if the order is already paid, so a repeated event is harmless.
-  await Order.updateOne({ _id: order._id, status: { $ne: 'paid' } }, { status: 'paid' });
-  // Separate step: a retried event finishes it if the first attempt stopped halfway.
-  await emptyCartOnce(order._id);
+  const shortages = await fulfillOrder(order._id);
+  if (shortages.length > 0) {
+    log(`order ${order.id} paid but out of stock for product(s) ${shortages.join(', ')}`);
+  }
 }
 
 async function handleFailed(order) {

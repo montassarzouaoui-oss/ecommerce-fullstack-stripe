@@ -4,12 +4,20 @@
 services:
   mongo:
     image: mongo:8.0
+    # A one-member replica set: MongoDB transactions require it (Atlas has one too).
+    command: ['--replSet', 'rs0', '--bind_ip_all']
     ports:
       - '127.0.0.1:27017:27017' # reachable from this machine only
     volumes:
       - mongo-data:/data/db
     healthcheck:
-      test: ['CMD', 'mongosh', '--quiet', '--eval', "db.adminCommand('ping').ok"]
+      # Starts the replica set on first launch, then reports whether this member is primary.
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - "try { rs.status() } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongo:27017' }] }) }; if (!db.hello().isWritablePrimary) quit(1)"
       interval: 5s
       timeout: 5s
       retries: 20
@@ -25,7 +33,7 @@ services:
     environment:
       NODE_ENV: development
       PORT: 5000
-      MONGODB_URI: mongodb://mongo:27017/ecommerce
+      MONGODB_URI: mongodb://mongo:27017/ecommerce?replicaSet=rs0
       CLIENT_URL: http://localhost:5173
     ports:
       - '127.0.0.1:5000:5000'

@@ -6,6 +6,7 @@ const stripe = require('stripe');
 const app = require('../src/app');
 const Cart = require('../src/models/cart.model');
 const Order = require('../src/models/order.model');
+const Product = require('../src/models/product.model');
 const { useDatabase, createProduct, createCart } = require('./helpers/db');
 
 useDatabase();
@@ -49,6 +50,7 @@ async function pendingPayment(orderFields = { stripePaymentIntentId: 'pi_1' }) {
 
 const reload = (order) => Order.findById(order._id);
 const itemsIn = async (cart) => (await Cart.findById(cart._id)).items.length;
+const stockOf = async (product) => (await Product.findById(product._id)).stock;
 
 describe('signature verification', () => {
   const payload = JSON.stringify({ id: 'evt_1', type: 'customer.created', data: { object: {} } });
@@ -151,18 +153,63 @@ describe('payment_intent.succeeded', () => {
     expect(response.status).toBe(200);
   });
 
-  it('answers 500 on a failure, and the retried event completes the work', async () => {
-    const { cart, order, intent } = await pendingPayment();
+  it('answers 500 and changes nothing on a failure, then the retry does it all', async () => {
+    const { product, cart, order, intent } = await pendingPayment();
     jest.spyOn(Cart, 'updateOne').mockRejectedValueOnce(new Error('database unavailable'));
 
     const failed = await succeed(intent);
     expect(failed.status).toBe(500);
+    // The transaction was rolled back, including the stock.
+    expect((await reload(order)).status).toBe('pending');
+    expect(await stockOf(product)).toBe(10);
     expect(await itemsIn(cart)).toBe(1);
 
     const retried = await succeed(intent);
     expect(retried.status).toBe(200);
     expect((await reload(order)).status).toBe('paid');
     expect(await itemsIn(cart)).toBe(0);
+    expect(await stockOf(product)).toBe(8);
+  });
+});
+
+describe('stock after payment', () => {
+  it('goes down by the quantity bought', async () => {
+    const { product, order, intent } = await pendingPayment();
+
+    await succeed(intent);
+
+    expect(await stockOf(product)).toBe(8);
+    expect((await reload(order)).paidAt).toBeInstanceOf(Date);
+  });
+
+  it('goes down once even when the event is delivered several times at once', async () => {
+    const { product, intent } = await pendingPayment();
+
+    const responses = await Promise.all([succeed(intent), succeed(intent), succeed(intent)]);
+
+    expect(responses.map((response) => response.status)).toEqual([200, 200, 200]);
+    expect(await stockOf(product)).toBe(8);
+  });
+
+  it('never goes below zero, and the shortage is recorded on the paid order', async () => {
+    const { product, order, intent } = await pendingPayment();
+    await Product.updateOne({ _id: product._id }, { stock: 1 });
+
+    const response = await succeed(intent);
+
+    expect(response.status).toBe(200);
+    expect(await stockOf(product)).toBe(1);
+    const paid = await reload(order);
+    expect(paid.status).toBe('paid');
+    expect(paid.stockShortages.map(String)).toEqual([product.id]);
+  });
+
+  it('does not change when a payment fails', async () => {
+    const { product, intent } = await pendingPayment();
+
+    await fail(intent);
+
+    expect(await stockOf(product)).toBe(10);
   });
 });
 
