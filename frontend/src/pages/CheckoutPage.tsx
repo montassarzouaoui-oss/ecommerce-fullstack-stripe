@@ -1,13 +1,16 @@
 import { Elements } from '@stripe/react-stripe-js';
+import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { createPaymentIntent } from '../api/checkout';
 import { ApiError, errorMessage } from '../api/errors';
 import PaymentForm from '../components/PaymentForm';
 import { EmptyState, ErrorMessage, Loading } from '../components/Status';
 import { useApiData } from '../hooks/useApiData';
+import { useAuth } from '../hooks/useAuth';
 import { useCart } from '../hooks/useCart';
 import type { Cart } from '../types';
 import { formatPrice } from '../utils/format';
+import { choseGuest, rememberGuest } from '../utils/session';
 import { getStripePromise } from '../utils/stripe';
 import styles from './CheckoutPage.module.css';
 
@@ -68,7 +71,25 @@ function Payment({ cart }: { cart: Cart }) {
   );
 }
 
+/** Asked before paying: sign in, or go on without an account. */
+function GuestChoice({ onGuest }: { onGuest: () => void }) {
+  return (
+    <section aria-labelledby="choice" className={styles.choice}>
+      <h2 id="choice">Comment souhaitez-vous commander ?</h2>
+      <p>Un compte permet de retrouver vos commandes sur tous vos appareils.</p>
+      <Link to="/login?next=/checkout" className="button primary">
+        Se connecter ou créer un compte
+      </Link>
+      <button type="button" className="button" onClick={onGuest}>
+        Continuer en tant qu’invité
+      </button>
+    </section>
+  );
+}
+
 export default function CheckoutPage() {
+  const auth = useAuth();
+  const [guest, setGuest] = useState(choseGuest);
   const { cart, status, error, refresh } = useCart();
 
   let content;
@@ -81,6 +102,17 @@ export default function CheckoutPage() {
       <EmptyState title="Votre panier est vide.">
         <Link to="/">Parcourir le catalogue</Link>
       </EmptyState>
+    );
+  } else if (auth.status === 'loading') {
+    content = <Loading />;
+  } else if (auth.config.enabled && !auth.user && !guest) {
+    content = (
+      <GuestChoice
+        onGuest={() => {
+          rememberGuest();
+          setGuest(true);
+        }}
+      />
     );
   } else {
     content = <Payment cart={cart} />;

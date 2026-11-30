@@ -5,6 +5,7 @@ import * as cartApi from '../src/api/cart';
 import * as ordersApi from '../src/api/orders';
 import { ApiError } from '../src/api/errors';
 import * as productsApi from '../src/api/products';
+import AuthProvider from '../src/context/AuthProvider';
 import CartProvider from '../src/context/CartProvider';
 import type { Cart } from '../src/types';
 
@@ -26,7 +27,9 @@ const renderAt = (path: string) =>
   render(
     <MemoryRouter initialEntries={[path]}>
       <CartProvider>
-        <App />
+        <AuthProvider>
+          <App />
+        </AuthProvider>
       </CartProvider>
     </MemoryRouter>,
   );

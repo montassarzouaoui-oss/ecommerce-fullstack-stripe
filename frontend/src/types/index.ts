@@ -64,3 +64,20 @@ export interface PaymentSession {
   amount: number;
   currency: 'eur';
 }
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  role: 'customer' | 'admin';
+}
+
+export interface AuthSession {
+  token: string;
+  user: User;
+}
+
+export interface AuthConfig {
+  enabled: boolean;
+  googleClientId: string | null;
+}

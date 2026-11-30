@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import App from '../../src/App';
+import AuthProvider from '../../src/context/AuthProvider';
 import CartProvider from '../../src/context/CartProvider';
 
 /** Shows the current URL, so tests can check navigation. */
@@ -15,8 +16,10 @@ export const renderApp = (path: string) =>
   render(
     <MemoryRouter initialEntries={[path]}>
       <CartProvider>
-        <App />
-        <LocationProbe />
+        <AuthProvider>
+          <App />
+          <LocationProbe />
+        </AuthProvider>
       </CartProvider>
     </MemoryRouter>,
   );

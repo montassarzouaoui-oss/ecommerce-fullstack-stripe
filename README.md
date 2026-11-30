@@ -9,6 +9,8 @@ Application e-commerce de produits informatiques : React, Node.js, MongoDB et St
 
 > La documentation complète (architecture, déploiement, variables) arrive en fin de projet.
 
+Fonctionnalités : catalogue, panier, paiement Stripe, décrément du stock après paiement, suivi des commandes, comptes (e-mail ou Google) avec achat possible en tant qu'invité. Voir [docs/AUTH.md](docs/AUTH.md).
+
 ## Démarrage rapide
 
 Prérequis : Node.js 22, Docker, et les fichiers `backend/.env` et `frontend/.env` copiés depuis les fichiers `.env.example`.

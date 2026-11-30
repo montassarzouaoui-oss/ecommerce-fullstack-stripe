@@ -4,23 +4,26 @@ import { listOrders } from '../api/orders';
 import StatusBadge from '../components/StatusBadge';
 import { EmptyState, ErrorMessage, Loading } from '../components/Status';
 import { useApiData } from '../hooks/useApiData';
+import { useAuth } from '../hooks/useAuth';
+import type { Order, User } from '../types';
 import { readCartId } from '../utils/cartStorage';
 import { formatPrice } from '../utils/format';
 import styles from './OrdersPage.module.css';
 
 const date = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: 'short' });
 
-export default function OrdersPage() {
+/** The account's orders when signed in, otherwise those of the guest's cart. */
+function OrderList({ user }: { user: User | null }) {
   const cartId = readCartId() ?? undefined;
-  const { data, error, loading, reload } = useApiData(`orders|${cartId}`, async () =>
+  const key = user ? `orders|user|${user.id}` : `orders|cart|${cartId}`;
+  const { data, error, loading, reload } = useApiData(key, async (): Promise<Order[]> => {
+    if (user) return listOrders();
     // A visitor without a cart cannot have orders: nothing to ask.
-    cartId ? listOrders(cartId) : [],
-  );
+    return cartId ? listOrders(cartId) : [];
+  });
 
   return (
     <>
-      <h1>Mes commandes</h1>
-
       {loading && <Loading label="Chargement des commandes…" />}
       {!!error && <ErrorMessage message={errorMessage(error)} onRetry={reload} />}
 
@@ -45,6 +48,29 @@ export default function OrdersPage() {
             </li>
           ))}
         </ul>
+      )}
+    </>
+  );
+}
+
+export default function OrdersPage() {
+  const { status, config, user } = useAuth();
+
+  return (
+    <>
+      <h1>Mes commandes</h1>
+      {status === 'loading' ? (
+        <Loading />
+      ) : (
+        <>
+          {!user && config.enabled && (
+            <p>
+              Vous consultez les commandes passées en tant qu’invité.{' '}
+              <Link to="/login?next=/orders">Se connecter</Link>
+            </p>
+          )}
+          <OrderList user={user} />
+        </>
       )}
     </>
   );

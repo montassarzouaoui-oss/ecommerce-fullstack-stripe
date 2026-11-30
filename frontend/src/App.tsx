@@ -1,9 +1,12 @@
 import { Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
+import RequireAuth from './components/RequireAuth';
+import AccountPage from './pages/AccountPage';
 import CartPage from './pages/CartPage';
 import CatalogPage from './pages/CatalogPage';
 import CheckoutPage from './pages/CheckoutPage';
 import ConfirmationPage from './pages/ConfirmationPage';
+import LoginPage from './pages/LoginPage';
 import NotFoundPage from './pages/NotFoundPage';
 import OrdersPage from './pages/OrdersPage';
 import ProductPage from './pages/ProductPage';
@@ -19,6 +22,10 @@ export default function App() {
         <Route path="checkout" element={<CheckoutPage />} />
         <Route path="order/:id/confirmation" element={<ConfirmationPage />} />
         <Route path="orders" element={<OrdersPage />} />
+        <Route path="login" element={<LoginPage />} />
+        <Route element={<RequireAuth />}>
+          <Route path="account" element={<AccountPage />} />
+        </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

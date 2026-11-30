@@ -11,6 +11,14 @@ const MESSAGES: Record<string, string> = {
   AMOUNT_TOO_SMALL: 'Le montant est inférieur au minimum de paiement par carte.',
   PAYMENT_ALREADY_SUBMITTED: 'Un paiement a déjà été envoyé pour ce panier.',
   PAYMENT_PROVIDER_ERROR: 'Le service de paiement est indisponible. Réessayez plus tard.',
+  EMAIL_TAKEN: 'Un compte utilise déjà cette adresse e-mail.',
+  INVALID_CREDENTIALS: 'Adresse e-mail ou mot de passe incorrect.',
+  INVALID_TOKEN: 'Votre session a expiré. Reconnectez-vous.',
+  AUTH_REQUIRED: 'Connectez-vous pour continuer.',
+  AUTH_UNAVAILABLE: 'La connexion à un compte n’est pas disponible.',
+  GOOGLE_UNAVAILABLE: 'La connexion Google n’est pas disponible.',
+  INVALID_GOOGLE_TOKEN: 'La connexion avec Google n’a pas pu être vérifiée.',
+  TOO_MANY_REQUESTS: 'Trop de tentatives. Réessayez dans quelques minutes.',
   NETWORK_ERROR: 'Impossible de joindre le serveur. Vérifiez votre connexion.',
 };
 
