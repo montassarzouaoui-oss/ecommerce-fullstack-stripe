@@ -1,0 +1,57 @@
+const mongoose = require('mongoose');
+const { ORDER_STATUSES, CURRENCY } = require('../utils/constants');
+const { integerField, centsField } = require('./fields');
+
+// A copy of what was bought, frozen at purchase time.
+const orderItemSchema = new mongoose.Schema(
+  {
+    product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true },
+    name: { type: String, required: true },
+    price: centsField(),
+    quantity: integerField(1),
+  },
+  { _id: false },
+);
+
+function matchesItems(totalAmount) {
+  const sum = this.items.reduce((total, item) => total + item.price * item.quantity, 0);
+  return totalAmount === sum;
+}
+
+const orderSchema = new mongoose.Schema(
+  {
+    user: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    // The cart to empty once the payment is confirmed.
+    cartId: { type: String, required: true },
+    items: {
+      type: [orderItemSchema],
+      validate: {
+        validator: (items) => items.length > 0,
+        message: 'an order needs at least one item',
+      },
+    },
+    totalAmount: {
+      ...centsField(),
+      validate: [
+        centsField().validate,
+        { validator: matchesItems, message: 'totalAmount must equal the sum of the items' },
+      ],
+    },
+    currency: { type: String, required: true, enum: [CURRENCY], default: CURRENCY },
+    // Set after the PaymentIntent is created, so it is absent on a brand new order.
+    stripePaymentIntentId: { type: String },
+    status: { type: String, required: true, enum: ORDER_STATUSES, default: 'pending' },
+  },
+  { timestamps: true },
+);
+
+// Unique only when present: several orders may still have no PaymentIntent.
+orderSchema.index(
+  { stripePaymentIntentId: 1 },
+  { unique: true, partialFilterExpression: { stripePaymentIntentId: { $type: 'string' } } },
+);
+// "My orders", newest first (bonus order tracking).
+orderSchema.index({ user: 1, createdAt: -1 });
+orderSchema.index({ cartId: 1, createdAt: -1 });
+
+module.exports = mongoose.model('Order', orderSchema);
