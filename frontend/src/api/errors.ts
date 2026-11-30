@@ -44,3 +44,10 @@ export function toApiError(error: unknown): ApiError {
   const { status, data } = error.response;
   return new ApiError(data?.error?.code ?? 'UNKNOWN', status, data?.error?.details);
 }
+
+/** A message that is safe and useful to show, whatever was thrown. */
+export const errorMessage = (error: unknown): string =>
+  error instanceof ApiError ? error.message : DEFAULT_MESSAGE;
+
+export const isNotFound = (error: unknown): boolean =>
+  error instanceof ApiError && error.status === 404;

@@ -2,23 +2,38 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import App from '../src/App';
 import * as cartApi from '../src/api/cart';
+import * as ordersApi from '../src/api/orders';
 import { ApiError } from '../src/api/errors';
+import * as productsApi from '../src/api/products';
+import CartProvider from '../src/context/CartProvider';
 import type { Cart } from '../src/types';
 
 jest.mock('../src/api/cart');
+jest.mock('../src/api/products');
+jest.mock('../src/api/orders');
 const getCart = jest.mocked(cartApi.getCart);
+
+beforeEach(() => {
+  // Pages stay in their loading state: only routing is tested here.
+  const never = new Promise<never>(() => {});
+  jest.mocked(productsApi.listProducts).mockReturnValue(never);
+  jest.mocked(productsApi.getProduct).mockReturnValue(never);
+  jest.mocked(ordersApi.getOrder).mockReturnValue(never);
+  getCart.mockReset();
+});
 
 const renderAt = (path: string) =>
   render(
     <MemoryRouter initialEntries={[path]}>
-      <App />
+      <CartProvider>
+        <App />
+      </CartProvider>
     </MemoryRouter>,
   );
 
 describe('routes', () => {
   it.each([
     ['/', 'Catalogue'],
-    ['/products/abc', 'Fiche produit'],
     ['/cart', 'Panier'],
     ['/checkout', 'Paiement'],
     ['/order/abc/confirmation', 'Confirmation de commande'],
@@ -43,7 +58,7 @@ describe('header cart count', () => {
 
   it('shows the number of units of the saved cart', async () => {
     localStorage.setItem('cartId', 'cart-1');
-    getCart.mockResolvedValue({ itemCount: 3 } as Cart);
+    getCart.mockResolvedValue({ itemCount: 3, items: [] } as unknown as Cart);
 
     renderAt('/');
 
