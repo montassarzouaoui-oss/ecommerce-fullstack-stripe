@@ -1,0 +1,52 @@
+# Every API route. Works with the REST Client format (VS Code, JetBrains).
+# Start the API first: npm run dev (and docker compose up -d mongo).
+# Replace the two variables with values returned by the first requests.
+
+@api = http://localhost:5000/api
+@cartId = 00000000-0000-4000-8000-000000000000
+@productId = 000000000000000000000000
+
+### Health
+GET {{api}}/health
+
+### List products (page 1, 12 per page)
+GET {{api}}/products
+
+### Filter by category, search, paginate
+GET {{api}}/products?category=monitors&search=ecran&page=1&limit=2
+
+### One product
+GET {{api}}/products/{{productId}}
+
+### Create a cart: copy "cartId" from the response
+POST {{api}}/cart
+
+### Read the cart
+GET {{api}}/cart/{{cartId}}
+
+### Add a product
+POST {{api}}/cart/{{cartId}}/items
+Content-Type: application/json
+
+{ "productId": "{{productId}}", "quantity": 2 }
+
+### Change its quantity
+PATCH {{api}}/cart/{{cartId}}/items/{{productId}}
+Content-Type: application/json
+
+{ "quantity": 3 }
+
+### Remove it
+DELETE {{api}}/cart/{{cartId}}/items/{{productId}}
+
+### Empty the cart
+DELETE {{api}}/cart/{{cartId}}
+
+# curl equivalents (bash):
+#   curl "http://localhost:5000/api/products?category=laptops"
+#   curl -X POST http://localhost:5000/api/cart
+#   curl -X POST http://localhost:5000/api/cart/<cartId>/items \
+#     -H "Content-Type: application/json" -d '{"productId":"<id>","quantity":1}'
+#   curl -X PATCH http://localhost:5000/api/cart/<cartId>/items/<id> \
+#     -H "Content-Type: application/json" -d '{"quantity":2}'
+#   curl -X DELETE http://localhost:5000/api/cart/<cartId>

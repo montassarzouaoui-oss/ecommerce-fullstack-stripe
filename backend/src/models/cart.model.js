@@ -30,7 +30,9 @@ const cartSchema = new mongoose.Schema(
     },
     expiresAt: { type: Date, required: true, default: () => new Date(Date.now() + CART_TTL_MS) },
   },
-  { timestamps: true },
+  // optimisticConcurrency: saving a cart that changed since it was read fails,
+  // so two simultaneous requests cannot overwrite each other.
+  { timestamps: true, optimisticConcurrency: true },
 );
 
 // TTL index: MongoDB deletes the cart once expiresAt has passed.

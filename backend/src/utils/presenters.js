@@ -1,0 +1,39 @@
+// Shapes database documents into API responses.
+const { CURRENCY } = require('./constants');
+
+function presentProduct(product) {
+  return {
+    id: String(product._id),
+    name: product.name,
+    slug: product.slug,
+    description: product.description,
+    price: product.price,
+    category: product.category,
+    stock: product.stock,
+    imageUrl: product.imageUrl,
+  };
+}
+
+/** Expects items.product to be populated. Amounts use current product prices. */
+function presentCart(cart) {
+  const items = cart.items
+    // A product deleted from the catalog is no longer shown.
+    .filter((item) => item.product)
+    .map((item) => ({
+      product: presentProduct(item.product),
+      quantity: item.quantity,
+      priceAtAdd: item.priceAtAdd,
+      lineTotal: item.product.price * item.quantity,
+    }));
+
+  return {
+    cartId: cart.cartId,
+    items,
+    itemCount: items.reduce((count, item) => count + item.quantity, 0),
+    total: items.reduce((total, item) => total + item.lineTotal, 0),
+    currency: CURRENCY,
+    expiresAt: cart.expiresAt,
+  };
+}
+
+module.exports = { presentProduct, presentCart };
