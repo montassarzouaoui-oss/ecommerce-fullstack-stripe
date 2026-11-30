@@ -1,0 +1,41 @@
+# Temporary Phase 0 check: proves the Atlas connection from a network that allows port 27017.
+name: Atlas connection check
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-audit --no-fund mongodb@6
+      - name: Connect, ping, disconnect
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+        run: |
+          cat > ping.cjs <<'JS'
+          const { MongoClient } = require('mongodb');
+          (async () => {
+            let client;
+            try {
+              client = new MongoClient(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 15000 });
+              await client.connect();
+              const db = client.db();
+              const result = await db.command({ ping: 1 });
+              console.log(`ping ok=${result.ok} db=${db.databaseName}`);
+            } catch (error) {
+              // Logs are public: print the error type only, never the connection string.
+              console.error(`connection failed: ${error.name} ${error.codeName ?? ''}`);
+              process.exitCode = 1;
+            } finally {
+              await client?.close();
+            }
+          })();
+          JS
+          node ping.cjs
