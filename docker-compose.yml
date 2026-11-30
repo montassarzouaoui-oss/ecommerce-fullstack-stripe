@@ -1,4 +1,6 @@
-# Local development database. Backend and frontend services are added in Phase 9.
+# Local stack.
+#   Database only (for `npm run dev`):  docker compose up -d mongo
+#   Everything in containers:           npm run docker:up
 services:
   mongo:
     image: mongo:8.0
@@ -11,6 +13,39 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file:
+      # Stripe keys. Not required just to start the database.
+      - path: backend/.env
+        required: false
+    environment:
+      NODE_ENV: development
+      PORT: 5000
+      MONGODB_URI: mongodb://mongo:27017/ecommerce
+      CLIENT_URL: http://localhost:5173
+    ports:
+      - '127.0.0.1:5000:5000'
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        # The address the browser uses, not the one inside the Docker network.
+        VITE_API_URL: http://localhost:5000/api
+        VITE_STRIPE_PUBLISHABLE_KEY: ${VITE_STRIPE_PUBLISHABLE_KEY:-}
+    ports:
+      - '127.0.0.1:5173:80'
+    depends_on:
+      backend:
+        condition: service_healthy
 
 volumes:
   mongo-data:

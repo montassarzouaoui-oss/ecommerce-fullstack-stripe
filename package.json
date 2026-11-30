@@ -21,7 +21,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "seed": "npm run seed -w backend",
-    "stripe:listen": "stripe listen --events payment_intent.succeeded,payment_intent.payment_failed --forward-to localhost:5000/api/webhooks/stripe"
+    "stripe:listen": "stripe listen --events payment_intent.succeeded,payment_intent.payment_failed --forward-to localhost:5000/api/webhooks/stripe",
+    "docker:up": "docker compose --env-file frontend/.env up --build",
+    "docker:down": "docker compose down"
   },
   "devDependencies": {
     "concurrently": "^10.0.7"

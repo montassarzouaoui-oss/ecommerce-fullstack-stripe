@@ -1,0 +1,14 @@
+# Both images are built from the repository root, so this file covers both.
+**/node_modules
+**/dist
+**/coverage
+**/*.log
+# Secrets never enter an image
+**/.env
+**/.env.*
+.git
+.github
+docs
+*.md
+**/.mongodb-binaries
+.vercel
