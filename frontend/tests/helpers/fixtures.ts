@@ -1,0 +1,51 @@
+import type { Cart, Order, Paginated, Product } from '../../src/types';
+
+export function makeProduct(overrides: Partial<Product> = {}): Product {
+  return {
+    id: 'p1',
+    name: 'Clavier',
+    slug: 'clavier',
+    description: 'Un clavier mécanique.',
+    price: 4990,
+    category: 'peripherals',
+    stock: 5,
+    imageUrl: 'https://img.test/clavier.png',
+    ...overrides,
+  };
+}
+
+/** A cart as the API would return it for these [product, quantity] lines. */
+export function makeCart(lines: [Product, number][] = [], cartId = 'cart-1'): Cart {
+  const items = lines.map(([product, quantity]) => ({
+    product,
+    quantity,
+    priceAtAdd: product.price,
+    lineTotal: product.price * quantity,
+  }));
+
+  return {
+    cartId,
+    items,
+    itemCount: items.reduce((count, item) => count + item.quantity, 0),
+    total: items.reduce((total, item) => total + item.lineTotal, 0),
+    currency: 'eur',
+    expiresAt: '2030-01-01T00:00:00.000Z',
+  };
+}
+
+export const makePage = (products: Product[], page = 1, totalPages = 1): Paginated<Product> => ({
+  data: products,
+  pagination: { page, limit: 12, total: products.length, totalPages },
+});
+
+export function makeOrder(overrides: Partial<Order> = {}): Order {
+  return {
+    id: 'order-1',
+    status: 'pending',
+    items: [{ productId: 'p1', name: 'Clavier', price: 4990, quantity: 2, lineTotal: 9980 }],
+    totalAmount: 9980,
+    currency: 'eur',
+    createdAt: '2026-01-01T00:00:00.000Z',
+    ...overrides,
+  };
+}

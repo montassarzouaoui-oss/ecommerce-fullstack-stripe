@@ -20,6 +20,14 @@ export default defineConfig([
     rules: { 'no-console': 'error' },
   },
   {
+    files: ['tests/**/*.{ts,tsx}'],
+    rules: {
+      // jest.mock factories must use require(), and test helpers are never hot reloaded.
+      '@typescript-eslint/no-require-imports': 'off',
+      'react-refresh/only-export-components': 'off',
+    },
+  },
+  {
     files: ['**/*.cjs'],
     extends: [js.configs.recommended],
     languageOptions: { sourceType: 'commonjs', globals: globals.node },
