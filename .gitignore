@@ -18,3 +18,6 @@ coverage/
 Thumbs.db
 desktop.ini
 
+# CI cache and Vercel link
+.mongodb-binaries/
+.vercel/
