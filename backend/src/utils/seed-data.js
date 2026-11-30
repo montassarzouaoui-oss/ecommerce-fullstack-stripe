@@ -1,6 +1,7 @@
 // Sample catalog. Prices are in cents (euros).
 
-const image = (label) => `https://placehold.co/600x400?text=${encodeURIComponent(label)}`;
+// Illustrations served by the frontend (scripts/generate-product-images.js).
+const image = (slug) => `/products/${slug}.svg`;
 
 const product = (category, slug, name, price, stock, description) => ({
   category,
@@ -9,7 +10,7 @@ const product = (category, slug, name, price, stock, description) => ({
   price,
   stock,
   description,
-  imageUrl: image(name),
+  imageUrl: image(slug),
 });
 
 module.exports = [
