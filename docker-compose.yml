@@ -3,11 +3,11 @@ services:
   mongo:
     image: mongo:8.0
     ports:
-      - "127.0.0.1:27017:27017" # reachable from this machine only
+      - '127.0.0.1:27017:27017' # reachable from this machine only
     volumes:
       - mongo-data:/data/db
     healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      test: ['CMD', 'mongosh', '--quiet', '--eval', "db.adminCommand('ping').ok"]
       interval: 5s
       timeout: 5s
       retries: 20
