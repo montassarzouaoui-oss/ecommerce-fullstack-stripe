@@ -19,11 +19,12 @@ const keyboard = makeProduct();
 const session = {
   clientSecret: 'pi_1_secret',
   orderId: 'order-1',
-  amount: 9980,
-  currency: 'eur' as const,
+  amount: 99800,
+  currency: 'tnd' as const,
+  charge: { amount: 2935, currency: 'eur' as const },
 };
 
-const payButton = () => screen.findByRole('button', { name: /Payer 99,80/ });
+const payButton = () => screen.findByRole('button', { name: /Payer 99,800/ });
 
 /** The button once Stripe's form reported it is ready. */
 async function readyPayButton() {
@@ -56,6 +57,8 @@ describe('checkout page', () => {
     expect(createPaymentIntent).toHaveBeenCalledWith('cart-1', DETAILS);
     expect(screen.getByTestId('elements')).toHaveAttribute('data-secret', 'pi_1_secret');
     expect(screen.getByText(/2 × Clavier/)).toBeInTheDocument();
+    // The shop shows dinars and says what the card is charged.
+    expect(screen.getByText(/29,35\s€/)).toBeInTheDocument();
   });
 
   it('does not start a payment for an empty cart', () => {

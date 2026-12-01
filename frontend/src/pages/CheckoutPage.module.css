@@ -80,3 +80,8 @@
   color: var(--muted);
   font-style: normal;
 }
+
+.charge {
+  color: var(--muted);
+  font-size: 0.85rem;
+}

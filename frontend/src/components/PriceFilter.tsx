@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import styles from './PriceFilter.module.css';
 
 interface PriceFilterProps {
-  /** Current limits in euros, as written in the address. */
+  /** Current limits in dinars, as written in the address. */
   min: string;
   max: string;
   onApply: (min: string, max: string) => void;
@@ -10,15 +10,15 @@ interface PriceFilterProps {
 
 // Frequent ranges, one click away.
 const RANGES = [
-  { label: 'Moins de 100 €', min: '', max: '100' },
-  { label: '100 à 500 €', min: '100', max: '500' },
-  { label: '500 à 1000 €', min: '500', max: '1000' },
-  { label: 'Plus de 1000 €', min: '1000', max: '' },
+  { label: 'Moins de 300 DT', min: '', max: '300' },
+  { label: '300 à 1500 DT', min: '300', max: '1500' },
+  { label: '1500 à 3000 DT', min: '1500', max: '3000' },
+  { label: 'Plus de 3000 DT', min: '3000', max: '' },
 ];
 
-const digits = (value: string) => value.replace(/\D/g, '').slice(0, 6);
+const digits = (value: string) => value.replace(/\D/g, '').slice(0, 5);
 
-/** Price range in whole euros: ready-made ranges or two free limits. */
+/** Price range in whole dinars: ready-made ranges or two free limits. */
 export default function PriceFilter({ min, max, onApply }: PriceFilterProps) {
   const [low, setLow] = useState(min);
   const [high, setHigh] = useState(max);

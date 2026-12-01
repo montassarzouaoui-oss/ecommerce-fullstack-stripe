@@ -60,7 +60,7 @@
   top: 50%;
   right: 0.55rem;
   color: var(--muted);
-  content: '€';
+  content: 'DT';
   font-size: 0.8rem;
   pointer-events: none;
   transform: translateY(-50%);
@@ -68,7 +68,7 @@
 
 .amount input {
   width: 100%;
-  padding-right: 1.4rem;
+  padding-right: 1.9rem;
 }
 
 .amount input[aria-invalid='true'] {

@@ -1,9 +1,18 @@
-import type { Category } from '../types';
+import type { Category, Currency } from '../types';
 
 const euros = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
+// Dinars are written with their three decimals (millimes), followed by "DT".
+const dinars = new Intl.NumberFormat('fr-FR', {
+  minimumFractionDigits: 3,
+  maximumFractionDigits: 3,
+});
 
-/** Formats an amount in cents, e.g. 1999 → "19,99 €". */
-export const formatPrice = (cents: number): string => euros.format(cents / 100);
+/**
+ * Formats an amount given in the smallest unit of its currency:
+ * 19990 millimes → "19,990 DT", 1999 euro cents → "19,99 €".
+ */
+export const formatPrice = (amount: number, currency: Currency = 'tnd'): string =>
+  currency === 'eur' ? euros.format(amount / 100) : `${dinars.format(amount / 1000)}\u00a0DT`;
 
 export const CATEGORY_LABELS: Record<Category, string> = {
   laptops: 'Ordinateurs portables',

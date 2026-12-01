@@ -45,7 +45,7 @@ function OrderList({ user }: { user: User | null }) {
                 Commande du {date.format(new Date(order.createdAt))}
               </Link>
               <StatusBadge status={order.status} />
-              <strong>{formatPrice(order.totalAmount)}</strong>
+              <strong>{formatPrice(order.totalAmount, order.currency)}</strong>
               <p className={styles.items}>
                 {order.items.map((item) => `${item.quantity} × ${item.name}`).join(', ')}
               </p>

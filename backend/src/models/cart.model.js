@@ -1,14 +1,14 @@
 const { randomUUID } = require('node:crypto');
 const mongoose = require('mongoose');
 const { CART_TTL_MS } = require('../utils/constants');
-const { integerField, centsField } = require('./fields');
+const { integerField, amountField } = require('./fields');
 
 const cartItemSchema = new mongoose.Schema(
   {
     product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true },
     quantity: integerField(1),
     // For display only: checkout recomputes the total from current product prices.
-    priceAtAdd: centsField(),
+    priceAtAdd: amountField(),
   },
   { _id: false },
 );

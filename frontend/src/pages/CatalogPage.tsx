@@ -25,8 +25,9 @@ const SORTS: { value: ProductSort | ''; label: string; icon: IconName }[] = [
 const isSort = (value: string | null): value is ProductSort =>
   SORTS.some((sort) => sort.value !== '' && sort.value === value);
 
-/** A price in whole euros from the address, converted to cents. */
-const toCents = (euros: string) => (/^\d{1,6}$/.test(euros) ? Number(euros) * 100 : undefined);
+/** A price in whole dinars from the address, converted to millimes. */
+const toMillimes = (dinars: string) =>
+  /^\d{1,5}$/.test(dinars) ? Number(dinars) * 1000 : undefined;
 
 export default function CatalogPage() {
   // Filters live in the URL: they survive a reload and the back button.
@@ -45,8 +46,8 @@ export default function CatalogPage() {
     category,
     search: search || undefined,
     sort,
-    minPrice: toCents(min),
-    maxPrice: toCents(max),
+    minPrice: toMillimes(min),
+    maxPrice: toMillimes(max),
     inStock: inStock || undefined,
     page,
   };
@@ -74,9 +75,9 @@ export default function CatalogPage() {
   if (category) active.push({ label: CATEGORY_LABELS[category], clear: { category: '' } });
   if (search) active.push({ label: `« ${search} »`, clear: { search: '' } });
   if (query.minPrice !== undefined || query.maxPrice !== undefined) {
-    let label = `${min} € à ${max} €`;
-    if (query.minPrice === undefined) label = `Jusqu’à ${max} €`;
-    if (query.maxPrice === undefined) label = `À partir de ${min} €`;
+    let label = `${min} DT à ${max} DT`;
+    if (query.minPrice === undefined) label = `Jusqu’à ${max} DT`;
+    if (query.maxPrice === undefined) label = `À partir de ${min} DT`;
     active.push({ label, clear: { min: '', max: '' } });
   }
   if (inStock) active.push({ label: 'En stock', clear: { inStock: '' } });

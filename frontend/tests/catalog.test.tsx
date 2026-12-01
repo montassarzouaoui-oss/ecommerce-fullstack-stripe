@@ -13,7 +13,7 @@ const listProducts = jest.mocked(productsApi.listProducts);
 const getProduct = jest.mocked(productsApi.getProduct);
 
 const keyboard = makeProduct();
-const screen27 = makeProduct({ id: 'p2', name: 'Écran 27"', price: 26990, category: 'monitors' });
+const screen27 = makeProduct({ id: 'p2', name: 'Écran 27"', price: 269900, category: 'monitors' });
 const soldOut = makeProduct({ id: 'p3', name: 'Tapis', stock: 0 });
 
 const addButton = (name: string) => screen.getByRole('button', { name: new RegExp(`: ${name}`) });
@@ -34,7 +34,7 @@ describe('product list', () => {
       'href',
       '/products/p1',
     );
-    expect(screen.getByText(/269,90\s€/)).toBeInTheDocument();
+    expect(screen.getByText(/269,900\sDT/)).toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 

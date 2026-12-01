@@ -21,7 +21,7 @@ describe('cart creation and reading', () => {
     const response = await api().post('/api/cart');
 
     expect(response.status).toBe(201);
-    expect(response.body).toMatchObject({ items: [], itemCount: 0, total: 0, currency: 'eur' });
+    expect(response.body).toMatchObject({ items: [], itemCount: 0, total: 0, currency: 'tnd' });
     expect(response.headers.location).toBe(urlOf(response.body));
     expect((await api().get(response.headers.location)).status).toBe(200);
   });

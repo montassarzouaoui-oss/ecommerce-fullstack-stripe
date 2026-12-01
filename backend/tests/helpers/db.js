@@ -37,7 +37,8 @@ function createProduct(overrides = {}) {
   return Product.create({
     name: `Produit ${counter}`,
     slug: `produit-${counter}`,
-    price: 1000,
+    // 10,000 DT: above the card minimum.
+    price: 10000,
     stock: 10,
     category: 'accessories',
     ...overrides,

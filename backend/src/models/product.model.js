@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 const { PRODUCT_CATEGORIES } = require('../utils/constants');
-const { integerField, centsField } = require('./fields');
+const { integerField, amountField } = require('./fields');
 
 const productSchema = new mongoose.Schema(
   {
@@ -15,7 +15,7 @@ const productSchema = new mongoose.Schema(
       match: [/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'slug may only contain a-z, 0-9 and single hyphens'],
     },
     description: { type: String, trim: true, maxlength: 2000, default: '' },
-    price: centsField(),
+    price: amountField(),
     category: { type: String, required: true, enum: PRODUCT_CATEGORIES },
     stock: integerField(0, { default: 0 }),
     imageUrl: { type: String, trim: true, default: '' },

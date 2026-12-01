@@ -7,7 +7,7 @@ const GENERIC_ERROR = 'Le paiement n’a pas abouti. Veuillez réessayer.';
 
 interface PaymentFormProps {
   orderId: string;
-  /** Computed by the server, in cents. */
+  /** Computed by the server, in millimes. */
   amount: number;
 }
 

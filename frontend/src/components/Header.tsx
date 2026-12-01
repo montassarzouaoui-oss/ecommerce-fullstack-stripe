@@ -2,7 +2,6 @@ import { Link, NavLink, useLocation, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useCart } from '../hooks/useCart';
 import { categoryOptions } from '../utils/categories';
-import { initials } from '../utils/initials';
 import Icon from './Icon';
 import Logo from './Logo';
 import SearchBox from './SearchBox';
@@ -51,65 +50,47 @@ export default function Header() {
 
   return (
     <header className={styles.header}>
-      <div className={styles.bar}>
-        <Link to="/" className={styles.brand}>
-          <Logo size={44} />
-          <span className={styles.name}>
-            Boutique <span>informatique</span>
-          </span>
-        </Link>
+      <div className={styles.topbar}>
+        <div className={styles.bar}>
+          <Link to="/" className={styles.brand}>
+            <Logo size={22} mono />
+            <span className={styles.name}>Boutique informatique</span>
+          </Link>
 
-        <div className={styles.search}>
-          <SearchBox />
-        </div>
+          <div className={styles.search}>
+            <SearchBox />
+          </div>
 
-        <nav aria-label="Navigation principale" className={styles.links}>
-          {user && (
-            <NavLink to="/account" className={styles.link} aria-label={`Bonjour ${user.name}`}>
-              <span className={styles.bubble} aria-hidden="true">
-                {initials(user.name)}
-              </span>
-              <span className={styles.text}>
-                <span className={styles.small}>Bonjour {user.name}</span>
-                <span className={styles.strong}>Mon compte</span>
-              </span>
+          <nav aria-label="Navigation principale" className={styles.links}>
+            {user && (
+              <NavLink to="/account" className={styles.link} aria-label={`Bonjour ${user.name}`}>
+                <Icon name="person" size={18} />
+                <span className={styles.text}>{user.name}</span>
+              </NavLink>
+            )}
+            {!user && config.enabled && (
+              <NavLink to="/login" className={styles.link} aria-label="Se connecter">
+                <Icon name="person" size={18} />
+                <span className={styles.text}>Se connecter</span>
+              </NavLink>
+            )}
+            <NavLink to="/orders" className={styles.link} aria-label="Mes commandes">
+              <Icon name="orders" size={18} />
+              <span className={styles.text}>Mes commandes</span>
             </NavLink>
-          )}
-          {!user && config.enabled && (
-            <NavLink to="/login" className={styles.link} aria-label="Se connecter">
-              <span className={styles.bubble}>
-                <Icon name="person" size={20} />
-              </span>
-              <span className={styles.text}>
-                <span className={styles.small}>Identifiez-vous</span>
-                <span className={styles.strong}>Compte</span>
-              </span>
-            </NavLink>
-          )}
-          <NavLink to="/orders" className={styles.link} aria-label="Mes commandes">
-            <span className={styles.bubble}>
-              <Icon name="orders" size={20} />
-            </span>
-            <span className={styles.text}>
-              <span className={styles.small}>Suivi</span>
-              <span className={styles.strong}>Mes commandes</span>
-            </span>
-          </NavLink>
-          <NavLink
-            to="/cart"
-            className={`${styles.link} ${styles.cart}`}
-            aria-label={`Panier, ${itemCount} article(s)`}
-          >
-            <span className={styles.cartIcon}>
-              <Icon name="cart" size={24} />
+            <NavLink
+              to="/cart"
+              className={`${styles.link} ${styles.cart}`}
+              aria-label={`Panier, ${itemCount} article(s)`}
+            >
+              <Icon name="bag" size={20} />
               {/* The key replays the animation each time the number changes. */}
               <span key={itemCount} className={styles.count}>
                 {itemCount > 99 ? '99+' : itemCount}
               </span>
-            </span>
-            <span className={styles.cartLabel}>Panier</span>
-          </NavLink>
-        </nav>
+            </NavLink>
+          </nav>
+        </div>
       </div>
 
       <CategoryBar />

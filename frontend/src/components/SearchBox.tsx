@@ -87,7 +87,7 @@ function SearchForm({ initial, initialCategory }: { initial: string; initialCate
         }}
       />
       <button type="submit" className={styles.go} aria-label="Chercher">
-        <Icon name="search" size={20} />
+        <Icon name="search" size={16} />
       </button>
 
       {suggestions.length > 0 && (

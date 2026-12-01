@@ -16,8 +16,13 @@ const OPEN_ORDER_STATUSES = Object.freeze(['pending', 'failed']);
 
 const USER_ROLES = Object.freeze(['customer', 'admin']);
 
-// Stripe expects lowercase ISO currency codes.
-const CURRENCY = 'eur';
+// Prices are in Tunisian dinars, stored as integer millimes (1 DT = 1000 millimes).
+// Lowercase ISO currency codes, as Stripe writes them.
+const CURRENCY = 'tnd';
+// Stripe cannot charge dinars for this account: the card is charged in euros.
+const CHARGE_CURRENCY = 'eur';
+// Fixed rate of the shop: 1 € = 3,400 DT.
+const MILLIMES_PER_EURO = 3400;
 
 // Stripe refuses euro charges below 0.50 €.
 const MIN_CHARGE_CENTS = 50;
@@ -32,6 +37,8 @@ module.exports = {
   OPEN_ORDER_STATUSES,
   USER_ROLES,
   CURRENCY,
+  CHARGE_CURRENCY,
+  MILLIMES_PER_EURO,
   MIN_CHARGE_CENTS,
   CART_TTL_MS,
 };

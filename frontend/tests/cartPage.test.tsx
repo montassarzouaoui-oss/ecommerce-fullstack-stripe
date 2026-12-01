@@ -8,7 +8,7 @@ import { renderApp } from './helpers/renderApp';
 jest.mock('../src/api/cart');
 
 const keyboard = makeProduct({ stock: 3 });
-const mouse = makeProduct({ id: 'p2', name: 'Souris', price: 2000 });
+const mouse = makeProduct({ id: 'p2', name: 'Souris', price: 20000 });
 
 const button = (name: string) => screen.getByRole('button', { name });
 const increase = () => button('Augmenter la quantité de Clavier');
@@ -38,7 +38,7 @@ describe('cart page', () => {
       [mouse, 1],
     ]);
 
-    expect(await total(/Total \(3 article\(s\)\) : 119,80\s€/)).toBeInTheDocument();
+    expect(await total(/Total \(3 article\(s\)\) : 119,800\sDT/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Passer au paiement' })).toHaveAttribute(
       'href',
       '/checkout',
@@ -47,15 +47,15 @@ describe('cart page', () => {
 
   it('changes quantities within the limits', async () => {
     await renderCartPage([[keyboard, 2]]);
-    await total(/99,80\s€/);
+    await total(/99,800\sDT/);
 
     await userEvent.click(increase());
-    expect(await total(/149,70\s€/)).toBeInTheDocument();
+    expect(await total(/149,700\sDT/)).toBeInTheDocument();
     expect(increase()).toBeDisabled(); // stock of 3 reached
 
     await userEvent.click(decrease());
     await userEvent.click(decrease());
-    expect(await total(/49,90\s€/)).toBeInTheDocument();
+    expect(await total(/49,900\sDT/)).toBeInTheDocument();
     expect(decrease()).toBeDisabled();
     expect(api.updateCartItem).toHaveBeenLastCalledWith('cart-1', 'p1', 1);
   });
@@ -65,17 +65,17 @@ describe('cart page', () => {
       [keyboard, 1],
       [mouse, 1],
     ]);
-    await total(/69,90\s€/);
+    await total(/69,900\sDT/);
 
     await userEvent.click(button('Retirer Souris du panier'));
 
-    expect(await total(/49,90\s€/)).toBeInTheDocument();
+    expect(await total(/49,900\sDT/)).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Souris' })).not.toBeInTheDocument();
   });
 
   it('empties the cart', async () => {
     await renderCartPage([[keyboard, 1]]);
-    await total(/49,90\s€/);
+    await total(/49,900\sDT/);
 
     await userEvent.click(button('Vider le panier'));
 
@@ -85,7 +85,7 @@ describe('cart page', () => {
 
   it('shows why a change was refused', async () => {
     await renderCartPage([[keyboard, 1]]);
-    await total(/49,90\s€/);
+    await total(/49,900\sDT/);
     api.updateCartItem.mockRejectedValue(new ApiError('INSUFFICIENT_STOCK', 409));
 
     await userEvent.click(increase());
@@ -117,6 +117,6 @@ describe('cart page', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Réessayer' }));
 
-    expect(await total(/49,90\s€/)).toBeInTheDocument();
+    expect(await total(/49,900\sDT/)).toBeInTheDocument();
   });
 });

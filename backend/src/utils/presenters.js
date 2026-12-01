@@ -52,6 +52,9 @@ function presentOrder(order, { withCustomer = false } = {}) {
     })),
     totalAmount: order.totalAmount,
     currency: order.currency,
+    charge: order.charge
+      ? { amount: order.charge.amount, currency: order.charge.currency }
+      : undefined,
     createdAt: order.createdAt,
   };
 }

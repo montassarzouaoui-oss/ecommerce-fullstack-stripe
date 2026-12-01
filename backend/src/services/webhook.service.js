@@ -23,7 +23,9 @@ async function findOrder(intent) {
 }
 
 async function handleSucceeded(order, intent) {
-  if (intent.amount_received !== order.totalAmount || intent.currency !== order.currency) {
+  // Orders from before the switch to dinars were charged their own total.
+  const expected = order.charge ?? { amount: order.totalAmount, currency: order.currency };
+  if (intent.amount_received !== expected.amount || intent.currency !== expected.currency) {
     log(`amount mismatch for order ${order.id}: left unpaid, check it in the Dashboard`);
     return;
   }

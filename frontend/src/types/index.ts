@@ -1,4 +1,12 @@
-// Shapes of the API responses. All amounts are integers in cents.
+// Shapes of the API responses. Amounts are integers: millimes for dinars, cents for euros.
+
+export type Currency = 'tnd' | 'eur';
+
+/** What the card is charged: always euros. */
+export interface Charge {
+  amount: number;
+  currency: 'eur';
+}
 
 export type Category = 'laptops' | 'monitors' | 'peripherals' | 'components' | 'accessories';
 
@@ -35,7 +43,7 @@ export interface Cart {
   items: CartItem[];
   itemCount: number;
   total: number;
-  currency: 'eur';
+  currency: Currency;
   expiresAt: string;
 }
 
@@ -67,7 +75,9 @@ export interface Order {
   status: OrderStatus;
   items: OrderItem[];
   totalAmount: number;
-  currency: 'eur';
+  currency: Currency;
+  /** Absent on orders placed before the switch to dinars. */
+  charge?: Charge;
   createdAt: string;
 }
 
@@ -75,7 +85,8 @@ export interface PaymentSession {
   clientSecret: string;
   orderId: string;
   amount: number;
-  currency: 'eur';
+  currency: Currency;
+  charge: Charge;
 }
 
 export interface User {

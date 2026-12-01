@@ -2,7 +2,13 @@ const { createHash } = require('node:crypto');
 const { getStripe } = require('../config/stripe');
 const Order = require('../models/order.model');
 const { ApiError } = require('../utils/api-error');
-const { CURRENCY, MIN_CHARGE_CENTS, OPEN_ORDER_STATUSES } = require('../utils/constants');
+const {
+  CHARGE_CURRENCY,
+  MILLIMES_PER_EURO,
+  MIN_CHARGE_CENTS,
+  OPEN_ORDER_STATUSES,
+} = require('../utils/constants');
+const { toChargeCents } = require('../utils/money');
 const { findCart, assertInStock } = require('./cart.service');
 
 // The customer has already paid, or the bank is processing the payment.
@@ -37,7 +43,7 @@ async function buildItems(cartId, userId) {
 function fingerprint(cartId, items) {
   const lines = items.map((item) => `${item.product}:${item.price}:${item.quantity}`).sort();
   return createHash('sha256')
-    .update([cartId, ...lines].join('|'))
+    .update([cartId, MILLIMES_PER_EURO, ...lines].join('|'))
     .digest('hex');
 }
 
@@ -66,7 +72,8 @@ async function findOrCreateOrder({ cartId, userId, customer, checkoutKey, items 
   if (existing) return { order: existing, created: false };
 
   const totalAmount = items.reduce((total, item) => total + item.price * item.quantity, 0);
-  if (totalAmount < MIN_CHARGE_CENTS) {
+  const charge = { amount: toChargeCents(totalAmount), currency: CHARGE_CURRENCY };
+  if (charge.amount < MIN_CHARGE_CENTS) {
     throw new ApiError(409, 'AMOUNT_TOO_SMALL', 'The total is below the minimum card payment');
   }
 
@@ -78,6 +85,7 @@ async function findOrCreateOrder({ cartId, userId, customer, checkoutKey, items 
       checkoutKey,
       items,
       totalAmount,
+      charge,
     });
     return { order, created: true };
   } catch (error) {
@@ -92,8 +100,8 @@ function createIntent(order) {
 
   return getStripe().paymentIntents.create(
     {
-      amount: order.totalAmount,
-      currency: CURRENCY,
+      amount: order.charge.amount,
+      currency: order.charge.currency,
       automatic_payment_methods: { enabled: true },
       metadata: { orderId },
     },
@@ -149,6 +157,7 @@ async function createPaymentIntent(cartId, { userId, customer, retry = true } = 
       orderId: String(order._id),
       amount: order.totalAmount,
       currency: order.currency,
+      charge: { amount: order.charge.amount, currency: order.charge.currency },
     },
   };
 }

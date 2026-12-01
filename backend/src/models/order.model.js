@@ -1,13 +1,18 @@
 const mongoose = require('mongoose');
-const { ORDER_STATUSES, OPEN_ORDER_STATUSES, CURRENCY } = require('../utils/constants');
-const { integerField, centsField } = require('./fields');
+const {
+  ORDER_STATUSES,
+  OPEN_ORDER_STATUSES,
+  CURRENCY,
+  CHARGE_CURRENCY,
+} = require('../utils/constants');
+const { integerField, amountField } = require('./fields');
 
 // A copy of what was bought, frozen at purchase time.
 const orderItemSchema = new mongoose.Schema(
   {
     product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true },
     name: { type: String, required: true },
-    price: centsField(),
+    price: amountField(),
     quantity: integerField(1),
   },
   { _id: false },
@@ -23,6 +28,15 @@ const customerSchema = new mongoose.Schema(
     city: { type: String, required: true },
     postalCode: { type: String, required: true },
     country: { type: String, required: true },
+  },
+  { _id: false },
+);
+
+// What the card is charged, frozen with the order: a later rate change cannot alter it.
+const chargeSchema = new mongoose.Schema(
+  {
+    amount: amountField(),
+    currency: { type: String, required: true, enum: [CHARGE_CURRENCY] },
   },
   { _id: false },
 );
@@ -48,13 +62,20 @@ const orderSchema = new mongoose.Schema(
       },
     },
     totalAmount: {
-      ...centsField(),
+      ...amountField(),
       validate: [
-        centsField().validate,
+        amountField().validate,
         { validator: matchesItems, message: 'totalAmount must equal the sum of the items' },
       ],
     },
-    currency: { type: String, required: true, enum: [CURRENCY], default: CURRENCY },
+    // Orders placed before the switch to dinars are in euros and have no "charge".
+    currency: {
+      type: String,
+      required: true,
+      enum: [CURRENCY, CHARGE_CURRENCY],
+      default: CURRENCY,
+    },
+    charge: { type: chargeSchema },
     // Set after the PaymentIntent is created, so it is absent on a brand new order.
     stripePaymentIntentId: { type: String },
     status: { type: String, required: true, enum: ORDER_STATUSES, default: 'pending' },

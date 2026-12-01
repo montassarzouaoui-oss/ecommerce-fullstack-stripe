@@ -4,7 +4,7 @@ import type { CartState } from './cartReducer';
 export interface CartContextValue extends CartState {
   /** Units in the cart. */
   itemCount: number;
-  /** Total in cents, computed by the API. */
+  /** Total in millimes, computed by the API. */
   total: number;
   isUpdating: boolean;
   /** The change functions reject with an ApiError if the API refuses. */

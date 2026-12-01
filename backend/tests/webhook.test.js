@@ -36,11 +36,12 @@ async function pendingPayment(orderFields = { stripePaymentIntentId: 'pi_1' }) {
     cartId: cart.cartId,
     items: [{ product: product._id, name: product.name, price: 1500, quantity: 2 }],
     totalAmount: 3000,
+    charge: { amount: 88, currency: 'eur' },
     ...orderFields,
   });
   const intent = {
     id: 'pi_1',
-    amount_received: 3000,
+    amount_received: 88,
     currency: 'eur',
     metadata: { orderId: order.id },
   };
@@ -51,6 +52,20 @@ async function pendingPayment(orderFields = { stripePaymentIntentId: 'pi_1' }) {
 const reload = (order) => Order.findById(order._id);
 const itemsIn = async (cart) => (await Cart.findById(cart._id)).items.length;
 const stockOf = async (product) => (await Product.findById(product._id)).stock;
+
+describe('orders placed before the switch to dinars', () => {
+  it('are confirmed against their own total in euros', async () => {
+    const { order, intent } = await pendingPayment({
+      stripePaymentIntentId: 'pi_1',
+      currency: 'eur',
+      charge: undefined,
+    });
+
+    await succeed({ ...intent, amount_received: 3000 });
+
+    expect((await reload(order)).status).toBe('paid');
+  });
+});
 
 describe('signature verification', () => {
   const payload = JSON.stringify({ id: 'evt_1', type: 'customer.created', data: { object: {} } });

@@ -137,27 +137,28 @@
 }
 
 .search .control {
-  max-width: 14rem;
+  max-width: 13rem;
+  min-height: 0;
   border: 0;
   border-radius: 999px;
-  background: #f0f2f3;
-  color: #0f1111;
-  font-size: 0.85rem;
+  background: transparent;
+  color: #f5f5f7;
+  font-size: 0.8rem;
 }
 
-.search .control:hover {
-  background: #e6e8e8;
+.search .control:hover,
+.search .control[aria-expanded='true'] {
+  background: rgb(255 255 255 / 12%);
 }
 
 .search .control:focus-visible,
 .search .control[aria-expanded='true'] {
-  background: #e6e8e8;
-  outline: 2px solid var(--link);
+  outline: 2px solid #0a84ff;
   outline-offset: -2px;
 }
 
 .search .chevron {
-  color: #565959;
+  color: #a1a1a6;
 }
 
 @keyframes open {

@@ -5,7 +5,7 @@ export type ProductSort = 'name' | 'price_asc' | 'price_desc';
 
 export interface ProductQuery {
   sort?: ProductSort;
-  /** In cents. */
+  /** In millimes. */
   minPrice?: number;
   maxPrice?: number;
   inStock?: boolean;

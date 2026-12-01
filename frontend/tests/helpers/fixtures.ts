@@ -6,7 +6,7 @@ export function makeProduct(overrides: Partial<Product> = {}): Product {
     name: 'Clavier',
     slug: 'clavier',
     description: 'Un clavier mécanique.',
-    price: 4990,
+    price: 49900,
     category: 'peripherals',
     stock: 5,
     imageUrl: 'https://img.test/clavier.png',
@@ -28,7 +28,7 @@ export function makeCart(lines: [Product, number][] = [], cartId = 'cart-1'): Ca
     items,
     itemCount: items.reduce((count, item) => count + item.quantity, 0),
     total: items.reduce((total, item) => total + item.lineTotal, 0),
-    currency: 'eur',
+    currency: 'tnd',
     expiresAt: '2030-01-01T00:00:00.000Z',
   };
 }
@@ -42,9 +42,9 @@ export function makeOrder(overrides: Partial<Order> = {}): Order {
   return {
     id: 'order-1',
     status: 'pending',
-    items: [{ productId: 'p1', name: 'Clavier', price: 4990, quantity: 2, lineTotal: 9980 }],
-    totalAmount: 9980,
-    currency: 'eur',
+    items: [{ productId: 'p1', name: 'Clavier', price: 49900, quantity: 2, lineTotal: 99800 }],
+    totalAmount: 99800,
+    currency: 'tnd',
     createdAt: '2026-01-01T00:00:00.000Z',
     ...overrides,
   };

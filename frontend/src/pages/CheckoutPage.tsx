@@ -67,6 +67,11 @@ function Payment({ cart, details, onEdit }: PaymentProps) {
         <p className={styles.amount}>
           Total à payer : <strong>{formatPrice(data.amount)}</strong>
         </p>
+        <p className={styles.charge}>
+          Montant débité sur la carte : <strong>{formatPrice(data.charge.amount, 'eur')}</strong>
+          <br />
+          Le paiement par carte se fait en euros, au taux fixe de la boutique.
+        </p>
         <Link to="/cart">Modifier le panier</Link>
 
         <h3>Livraison</h3>

@@ -148,7 +148,7 @@ describe('category bar', () => {
 });
 
 describe('catalog filters', () => {
-  it('sorts and limits the price, sending cents to the API', async () => {
+  it('sorts and limits the price, sending millimes to the API', async () => {
     renderApp('/?inStock=true');
     const user = userEvent.setup();
 
@@ -159,8 +159,8 @@ describe('catalog filters', () => {
     await waitFor(() =>
       expect(listProducts).toHaveBeenLastCalledWith({
         sort: 'price_desc',
-        minPrice: 1000,
-        maxPrice: 20000,
+        minPrice: 10000,
+        maxPrice: 200000,
         inStock: true,
         page: 1,
       }),
@@ -170,20 +170,20 @@ describe('catalog filters', () => {
   it('applies a ready-made price range, shown as a removable filter', async () => {
     renderApp('/');
 
-    await userEvent.click(button('100 à 500 €'));
-    expect(location()).toBe('/?min=100&max=500');
-    expect(button('100 à 500 €')).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(button('300 à 1500 DT'));
+    expect(location()).toBe('/?min=300&max=1500');
+    expect(button('300 à 1500 DT')).toHaveAttribute('aria-pressed', 'true');
 
-    await userEvent.click(button('Retirer le filtre 100 € à 500 €'));
+    await userEvent.click(button('Retirer le filtre 300 DT à 1500 DT'));
     expect(location()).toBe('/');
   });
 
   it('describes an open price range and removes it by clicking it again', async () => {
-    renderApp('/?min=1000&inStock=true&category=laptops');
+    renderApp('/?min=3000&inStock=true&category=laptops');
 
-    expect(button('Retirer le filtre À partir de 1000 €')).toBeInTheDocument();
+    expect(button('Retirer le filtre À partir de 3000 DT')).toBeInTheDocument();
     expect(button('Retirer le filtre En stock')).toBeInTheDocument();
-    await userEvent.click(button('Plus de 1000 €'));
+    await userEvent.click(button('Plus de 3000 DT'));
 
     expect(location()).toBe('/?inStock=true&category=laptops');
   });

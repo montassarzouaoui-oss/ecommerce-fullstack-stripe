@@ -15,10 +15,10 @@ const checkout = (cart, extra = {}) =>
     .post('/api/checkout/create-payment-intent')
     .send({ cartId: cart.cartId, customer: CUSTOMER, ...extra });
 
-/** A cart worth 2 × 25,00 € + 1 × 9,99 € = 59,99 €. */
+/** A cart worth 2 × 25,000 DT + 1 × 9,990 DT = 59,990 DT, charged 17,64 €. */
 async function filledCart() {
-  const keyboard = await createProduct({ name: 'Clavier', price: 2500 });
-  const cable = await createProduct({ name: 'Câble', price: 999 });
+  const keyboard = await createProduct({ name: 'Clavier', price: 25000 });
+  const cable = await createProduct({ name: 'Câble', price: 9990 });
   const cart = await createCart([keyboard, 2], [cable, 1]);
 
   return { cart, keyboard, cable };
@@ -31,7 +31,11 @@ describe('creating a payment', () => {
     const response = await checkout(cart, { amount: 1, totalAmount: 1 });
 
     expect(response.status).toBe(201);
-    expect(response.body).toMatchObject({ amount: 5999, currency: 'eur' });
+    expect(response.body).toMatchObject({
+      amount: 59990,
+      currency: 'tnd',
+      charge: { amount: 1764, currency: 'eur' },
+    });
     expect(response.body.clientSecret).toMatch(/_secret$/);
   });
 
@@ -41,10 +45,10 @@ describe('creating a payment', () => {
     const { body } = await checkout(cart);
 
     const order = await Order.findById(body.orderId).lean();
-    expect(order).toMatchObject({ status: 'pending', totalAmount: 5999, cartId: cart.cartId });
+    expect(order).toMatchObject({ status: 'pending', totalAmount: 59990, cartId: cart.cartId });
     expect(order.items.map(({ name, price, quantity }) => [name, price, quantity])).toEqual([
-      ['Clavier', 2500, 2],
-      ['Câble', 999, 1],
+      ['Clavier', 25000, 2],
+      ['Câble', 9990, 1],
     ]);
     expect(order.stripePaymentIntentId).toMatch(/^pi_/);
   });
@@ -56,7 +60,7 @@ describe('creating a payment', () => {
 
     expect(stripe.paymentIntents.create).toHaveBeenCalledWith(
       {
-        amount: 5999,
+        amount: 1764,
         currency: 'eur',
         automatic_payment_methods: { enabled: true },
         metadata: { orderId: body.orderId },
@@ -67,9 +71,9 @@ describe('creating a payment', () => {
 
   it('uses current prices, not the prices stored in the cart', async () => {
     const { cart, cable } = await filledCart();
-    await Product.updateOne({ _id: cable._id }, { price: 1500 });
+    await Product.updateOne({ _id: cable._id }, { price: 15000 });
 
-    expect((await checkout(cart)).body.amount).toBe(6500);
+    expect((await checkout(cart)).body.amount).toBe(65000);
   });
 });
 

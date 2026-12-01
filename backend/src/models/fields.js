@@ -11,7 +11,7 @@ function integerField(min, extra = {}) {
   };
 }
 
-/** An amount of money in cents: 19,99 € is stored as 1999. */
-const centsField = () => integerField(0);
+/** An amount of money as an integer in the smallest unit: 19,990 DT is 19990. */
+const amountField = () => integerField(0);
 
-module.exports = { integerField, centsField };
+module.exports = { integerField, amountField };

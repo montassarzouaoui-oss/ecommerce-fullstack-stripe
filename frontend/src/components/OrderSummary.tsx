@@ -33,7 +33,7 @@ export default function OrderSummary({ order }: { order: Order }) {
             <tr key={item.productId}>
               <td>{item.name}</td>
               <td>{item.quantity}</td>
-              <td>{formatPrice(item.lineTotal)}</td>
+              <td>{formatPrice(item.lineTotal, order.currency)}</td>
             </tr>
           ))}
         </tbody>
@@ -43,11 +43,14 @@ export default function OrderSummary({ order }: { order: Order }) {
               Total
             </th>
             <td>
-              <strong>{formatPrice(order.totalAmount)}</strong>
+              <strong>{formatPrice(order.totalAmount, order.currency)}</strong>
             </td>
           </tr>
         </tfoot>
       </table>
+      {order.charge && (
+        <p>Montant débité sur la carte : {formatPrice(order.charge.amount, 'eur')}</p>
+      )}
     </section>
   );
 }

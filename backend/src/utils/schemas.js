@@ -10,15 +10,15 @@ const quantity = z.number().int().min(1).max(999);
 
 const productParams = z.object({ id: objectId });
 
-// An amount in cents, received as text in the query string.
-const cents = z.coerce.number().int().min(0).max(100_000_000);
+// An amount in millimes, received as text in the query string.
+const amount = z.coerce.number().int().min(0).max(100_000_000);
 
 const productQuery = z.object({
   category: z.enum(PRODUCT_CATEGORIES).optional(),
   search: z.string().trim().max(100).optional(),
   sort: z.enum(PRODUCT_SORTS).optional(),
-  minPrice: cents.optional(),
-  maxPrice: cents.optional(),
+  minPrice: amount.optional(),
+  maxPrice: amount.optional(),
   inStock: z.enum(['true', 'false']).optional(),
   // Query string values are text, hence the coercion.
   page: z.coerce.number().int().min(1).max(10000).default(1),

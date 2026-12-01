@@ -79,7 +79,7 @@ describe('Order', () => {
     const order = new Order(valid);
 
     expect(await errorsOf(order)).toEqual([]);
-    expect(order).toMatchObject({ status: 'pending', currency: 'eur' });
+    expect(order).toMatchObject({ status: 'pending', currency: 'tnd' });
   });
 
   it('rejects a total that does not match the items', async () => {

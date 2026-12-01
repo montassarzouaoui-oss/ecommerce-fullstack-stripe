@@ -28,7 +28,7 @@ describe('CartProvider', () => {
     await act(() => result.current.addItem('p1'));
 
     expect(localStorage.getItem('cartId')).toBe('new-1');
-    expect(result.current).toMatchObject({ itemCount: 1, total: 4990, isUpdating: false });
+    expect(result.current).toMatchObject({ itemCount: 1, total: 49900, isUpdating: false });
   });
 
   it('replaces an expired cart when adding a product', async () => {

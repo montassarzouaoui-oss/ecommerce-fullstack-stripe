@@ -1,20 +1,24 @@
-/* A white pill holding the category, the text field and a round button. */
+/* A quiet capsule on the dark bar: the category, the text field and the button. */
 .search {
   position: relative;
   display: flex;
   align-items: center;
   width: 100%;
-  padding: 3px;
+  padding: 2px;
   border-radius: 999px;
-  background: #fff;
-  box-shadow: 0 2px 10px rgb(0 0 0 / 25%);
-  transition: box-shadow 0.15s;
+  background: rgb(255 255 255 / 11%);
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
+}
+
+.search:hover {
+  background: rgb(255 255 255 / 15%);
 }
 
 .search:focus-within {
-  box-shadow:
-    0 0 0 3px rgb(254 189 105 / 55%),
-    0 4px 16px rgb(0 0 0 / 30%);
+  background: rgb(255 255 255 / 15%);
+  box-shadow: 0 0 0 3px rgb(10 132 255 / 55%);
 }
 
 .scope {
@@ -24,20 +28,28 @@
 
 .scope button {
   height: 100%;
-  border-right: 0;
-  border-radius: 999px;
-  padding-left: 1rem;
+  padding-left: 0.85rem;
 }
 
 .search input {
   flex: 1;
   min-width: 0;
-  min-height: 2.5rem;
-  padding: 0 0.9rem;
+  min-height: 2rem;
+  padding: 0 0.75rem;
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: #0f1111;
+  color: #f5f5f7;
+  font-size: 0.85rem;
+}
+
+.search input::placeholder {
+  color: #a1a1a6;
+}
+
+/* The browser's clear cross, readable on a dark background. */
+.search input::-webkit-search-cancel-button {
+  filter: invert(1) grayscale(1);
 }
 
 .search input:focus {
@@ -47,19 +59,22 @@
 .go {
   display: grid;
   flex-shrink: 0;
-  width: 3.4rem;
-  height: 2.5rem;
+  width: 2rem;
+  height: 2rem;
   border: 0;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #ffd75e, #ff9a2e);
-  color: #131921;
+  border-radius: 50%;
+  background: transparent;
+  color: #f5f5f7;
   cursor: pointer;
   place-items: center;
-  transition: filter 0.15s;
 }
 
 .go:hover {
-  filter: brightness(1.08) saturate(1.15);
+  background: rgb(255 255 255 / 14%);
+}
+
+.go:focus-visible {
+  outline: 2px solid #0a84ff;
 }
 
 .suggestions {
@@ -78,7 +93,9 @@
   list-style: none;
 }
 
-.suggestions a {
+/* Two classes: this must win over the link colours of the header around it. */
+.search .suggestions a {
+  opacity: 1;
   display: flex;
   align-items: center;
   gap: 0.75rem;
