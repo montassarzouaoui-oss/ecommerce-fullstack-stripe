@@ -21,6 +21,7 @@ function CategoryBar() {
   const category = params.get('category') ?? '';
   const promo = params.get('promo') === 'true';
   const incoming = params.get('incoming') === 'true';
+  const listingAll = params.get('view') === 'all';
   const current = (selected: boolean) => (onCatalog && selected ? 'page' : undefined);
 
   return (
@@ -33,7 +34,8 @@ function CategoryBar() {
           aria-current={
             value === 'digital' && onDigital
               ? 'page'
-              : current(value === category && !(value === '' && (promo || incoming)))
+              : // The home entry is not current on a list of products.
+                current(value === category && !(value === '' && (promo || incoming || listingAll)))
           }
         >
           <Icon name={icon} size={17} />

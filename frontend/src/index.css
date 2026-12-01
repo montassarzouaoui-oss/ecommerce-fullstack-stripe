@@ -88,6 +88,45 @@ body {
   background: var(--bg);
 }
 
+/* Scrollbars: a rounded handle floating on a quiet track, without arrow buttons. */
+::-webkit-scrollbar {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  min-height: 3rem;
+  /* The transparent border keeps the handle away from the edges. */
+  border: 3px solid transparent;
+  border-radius: 1rem;
+  background: var(--stroke);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--link);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+html::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+/* Firefox only: elsewhere these properties would replace the style above. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-color: var(--stroke) transparent;
+    scrollbar-width: thin;
+  }
+}
+
 a {
   color: var(--link);
 }

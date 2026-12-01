@@ -73,7 +73,33 @@
   padding: 0 0 0.75rem;
   list-style: none;
   scroll-snap-type: x mandatory;
-  scrollbar-width: thin;
+}
+
+/* Under a row, a slim line: a faint track and a handle that stands out on hover. */
+.row::-webkit-scrollbar {
+  height: 0.45rem;
+}
+
+.row::-webkit-scrollbar-track {
+  /* Narrower than the row, centred under it. */
+  margin: 0 30%;
+  border-radius: 1rem;
+  background: var(--border);
+}
+
+.row::-webkit-scrollbar-thumb {
+  border: 0;
+  background: var(--subheader);
+}
+
+.row::-webkit-scrollbar-thumb:hover {
+  background: var(--link);
+}
+
+@media (prefers-color-scheme: dark) {
+  .row::-webkit-scrollbar-thumb {
+    background: var(--stroke);
+  }
 }
 
 .row li {

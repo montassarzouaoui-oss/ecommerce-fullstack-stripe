@@ -212,7 +212,7 @@ describe('catalog filters', () => {
 
     await userEvent.click(button('Retirer le filtre 300 DT à 1500 DT'));
 
-    expect(location()).toBe('/');
+    expect(location()).toBe('/?view=all');
     expect(slider('Prix minimum')).toHaveValue('0');
     expect(slider('Prix maximum')).toHaveValue(String(PRICE_STEPS.length - 1));
   });
@@ -281,8 +281,39 @@ describe('results header', () => {
 
     await userEvent.click(button('Tout effacer'));
 
-    expect(location()).toBe('/');
+    expect(location()).toBe('/?view=all');
     expect(title()).toBe('Catalogue');
+  });
+});
+
+describe('the "Tout" filter', () => {
+  const categories = () => screen.getByRole('group', { name: 'Catégorie' });
+  const choose = (name: string) =>
+    userEvent.click(within(categories()).getByRole('button', { name }));
+  const home = () => screen.queryByRole('region', { name: 'Bienvenue' });
+
+  it('lists everything on the same page instead of going home', async () => {
+    renderApp('/?category=monitors');
+
+    await choose('Tout');
+
+    expect(location()).toBe('/?view=all');
+    expect(home()).not.toBeInTheDocument();
+    const bar = screen.getByRole('navigation', { name: 'Rayons' });
+    expect(within(bar).getByRole('link', { name: 'Accueil' })).not.toHaveAttribute('aria-current');
+    await waitFor(() => expect(listProducts).toHaveBeenLastCalledWith({ page: 1 }));
+  });
+
+  it('leaves the home page for the list, then narrows it', async () => {
+    renderApp('/');
+    expect(home()).toBeInTheDocument();
+
+    await choose('Tout');
+    expect(home()).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Effacer les filtres' })).not.toBeInTheDocument();
+
+    await choose('Écrans');
+    expect(location()).toBe('/?category=monitors');
   });
 });
 
@@ -327,7 +358,7 @@ describe('products on their way', () => {
     expect(location()).toBe('/?incoming=true');
     await waitFor(() => expect(listProducts).toHaveBeenLastCalledWith({ incoming: true, page: 1 }));
     await userEvent.click(button('Retirer le filtre En arrivage'));
-    expect(location()).toBe('/');
+    expect(location()).toBe('/?view=all');
   });
 
   it('have their own entry in the category bar', async () => {
@@ -379,7 +410,7 @@ describe('brands and specifications', () => {
     await userEvent.click(button('Retirer le filtre Orvex'));
     expect(location()).toBe('/?brand=Zelto');
     await userEvent.click(await box(/Zelto/));
-    expect(location()).toBe('/');
+    expect(location()).toBe('/?view=all');
   });
 
   it('filters by specification inside a category, and drops it with the category', async () => {
@@ -469,7 +500,7 @@ describe('promotions', () => {
     expect(location()).toBe('/?promo=true');
     await userEvent.click(button('Retirer le filtre En promotion'));
 
-    expect(location()).toBe('/');
+    expect(location()).toBe('/?view=all');
   });
 });
 

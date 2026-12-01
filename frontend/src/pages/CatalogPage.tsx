@@ -13,6 +13,7 @@ import { EmptyState, ErrorMessage } from '../components/Status';
 import { useApiData } from '../hooks/useApiData';
 import { categoryOptions } from '../utils/categories';
 import { CATEGORY_LABELS, isCategory } from '../utils/format';
+import { scrollToTop } from '../utils/scroll';
 import { parseSpecs, writeSpecs } from '../utils/specs';
 import styles from './CatalogPage.module.css';
 
@@ -99,7 +100,21 @@ export default function CatalogPage() {
       if (value) next.set(name, value);
       else next.delete(name);
     }
+    // Without any parameter the address is the home page: removing the last filter
+    // must leave the visitor on the list.
+    if ([...next.keys()].length === 0) next.set('view', 'all');
     setParams(next);
+  }
+
+  /** The whole catalog, listed without the home page's banners. */
+  const showEverything = () => setParams({ view: 'all' });
+
+  /** "Tout" shows every product here; another entry narrows the list to its category. */
+  function chooseCategory(value: string) {
+    if (value) setFilters({ category: value, specs: '', view: '' });
+    else setFilters({ category: '', specs: '', view: 'all' });
+    // The banners above may disappear: start from the top of the list.
+    scrollToTop();
   }
 
   const chooseSpec = (name: string, values: string[]) =>
@@ -189,7 +204,7 @@ export default function CatalogPage() {
                   type="button"
                   className={selected ? `${styles.option} ${styles.selected}` : styles.option}
                   aria-pressed={selected}
-                  onClick={() => setFilters({ category: value, specs: '' })}
+                  onClick={() => chooseCategory(value)}
                 >
                   <span className={styles.optionIcon}>
                     <Icon name={icon} size={18} />
@@ -258,8 +273,8 @@ export default function CatalogPage() {
             />
           </label>
 
-          {filtered && (
-            <button type="button" className="button" onClick={() => setParams({})}>
+          {active.length > 0 && (
+            <button type="button" className="button" onClick={showEverything}>
               Effacer les filtres
             </button>
           )}
@@ -312,7 +327,7 @@ export default function CatalogPage() {
                   ))}
                 </ul>
                 {active.length > 1 && (
-                  <button type="button" className={styles.clear} onClick={() => setParams({})}>
+                  <button type="button" className={styles.clear} onClick={showEverything}>
                     Tout effacer
                   </button>
                 )}
@@ -325,7 +340,7 @@ export default function CatalogPage() {
 
           {data && data.data.length === 0 && (
             <EmptyState title="Aucun produit trouvé." icon="search">
-              <button type="button" className="button" onClick={() => setParams({})}>
+              <button type="button" className="button" onClick={showEverything}>
                 Voir tout le catalogue
               </button>
             </EmptyState>

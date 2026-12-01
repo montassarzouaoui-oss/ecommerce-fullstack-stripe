@@ -54,7 +54,7 @@ describe('product list', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Voir tout le catalogue' }));
 
-    expect(location()).toBe('/');
+    expect(location()).toBe('/?view=all');
     expect(await screen.findByRole('link', { name: 'Clavier' })).toBeInTheDocument();
   });
 
