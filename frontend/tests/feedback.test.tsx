@@ -16,6 +16,10 @@ const auth = jest.mocked(authApi);
 const keyboard = makeProduct();
 const location = () => screen.getByTestId('location').textContent;
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
+async function choose(list: HTMLElement, option: string) {
+  await userEvent.click(list);
+  await userEvent.click(screen.getByRole('option', { name: option }));
+}
 const notifications = () => screen.getByRole('region', { name: 'Notifications' });
 
 beforeEach(() => {
@@ -78,7 +82,7 @@ describe('buy box', () => {
   it('adds the chosen quantity', async () => {
     renderApp('/products/p1');
 
-    await userEvent.selectOptions(await screen.findByLabelText('Quantité'), '3');
+    await choose(await screen.findByRole('combobox', { name: 'Quantité' }), '3');
     await userEvent.click(button(/Ajouter au panier : Clavier/));
 
     expect(await screen.findByRole('link', { name: 'Panier, 3 article(s)' })).toBeInTheDocument();
@@ -110,7 +114,7 @@ describe('search suggestions', () => {
   it('searches in the chosen category', async () => {
     renderApp('/cart');
 
-    await userEvent.selectOptions(screen.getByLabelText('Rayon de recherche'), 'monitors');
+    await choose(screen.getByRole('combobox', { name: 'Rayon de recherche' }), 'Écrans');
     await userEvent.type(screen.getByRole('searchbox'), 'oled{Enter}');
 
     expect(location()).toBe('/?search=oled&category=monitors');
@@ -122,7 +126,7 @@ describe('catalog filters', () => {
     renderApp('/?inStock=true');
     const user = userEvent.setup();
 
-    await user.selectOptions(screen.getByLabelText('Trier par'), 'price_desc');
+    await choose(screen.getByRole('combobox', { name: 'Trier par' }), 'Prix décroissant');
     await user.type(screen.getByLabelText('Prix minimum'), '10a');
     await user.type(screen.getByLabelText('Prix maximum'), '200{Enter}');
 
@@ -135,6 +139,27 @@ describe('catalog filters', () => {
         page: 1,
       }),
     );
+  });
+
+  it('applies a ready-made price range, shown as a removable filter', async () => {
+    renderApp('/');
+
+    await userEvent.click(button('100 à 500 €'));
+    expect(location()).toBe('/?min=100&max=500');
+    expect(button('100 à 500 €')).toHaveAttribute('aria-pressed', 'true');
+
+    await userEvent.click(button('Retirer le filtre 100 € à 500 €'));
+    expect(location()).toBe('/');
+  });
+
+  it('describes an open price range and removes it by clicking it again', async () => {
+    renderApp('/?min=1000&inStock=true&category=laptops');
+
+    expect(button('Retirer le filtre À partir de 1000 €')).toBeInTheDocument();
+    expect(button('Retirer le filtre En stock')).toBeInTheDocument();
+    await userEvent.click(button('Plus de 1000 €'));
+
+    expect(location()).toBe('/?inStock=true&category=laptops');
   });
 
   it('refuses a reversed price range', async () => {

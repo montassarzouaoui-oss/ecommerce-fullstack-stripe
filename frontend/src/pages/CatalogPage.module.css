@@ -8,24 +8,68 @@
 .sidebar {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1.1rem;
   padding: 1rem;
+  border-radius: 14px;
+}
+
+.sidebar > * + * {
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--border);
+}
+
+.sidebarTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sidebarTitle h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.sidebar > .categories {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.badge {
+  min-width: 1.4rem;
+  border-radius: 1rem;
+  background: var(--highlight);
+  color: #131921;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.4rem;
+  text-align: center;
 }
 
 .filterTitle {
-  margin: 0 0 0.25rem;
+  margin: 0 0 0.35rem;
+  color: var(--muted);
+  font-size: 0.75rem;
   font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .categories {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  gap: 0.15rem;
 }
 
 .option {
-  padding: 0.2rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.3rem 0.4rem;
   border: 0;
+  border-radius: 10px;
   background: none;
   color: var(--text);
   font: inherit;
@@ -35,31 +79,97 @@
 }
 
 .option:hover {
-  color: var(--link-hover);
+  background: var(--surface-alt);
 }
 
-.selected {
+.optionIcon {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  color: var(--muted);
+  place-items: center;
+}
+
+.selected,
+.selected:hover {
+  background: var(--accent-soft);
   font-weight: 700;
 }
 
-.selected::before {
-  content: '› ';
-  color: var(--link-hover);
+.selected .optionIcon {
+  background: var(--highlight);
+  color: #131921;
 }
 
+/* A checkbox drawn as a switch. */
 .check {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 0.5rem;
   font-size: 0.9rem;
   cursor: pointer;
 }
 
 .check input {
-  width: 1.05rem;
+  position: relative;
+  width: 2.6rem;
   min-height: 0;
-  height: 1.05rem;
-  accent-color: var(--link);
+  height: 1.45rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--stroke);
+  appearance: none;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.check input::after {
+  position: absolute;
+  top: 0.15rem;
+  left: 0.15rem;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 35%);
+  content: '';
+  transition: transform 0.15s;
+}
+
+.check input:checked {
+  background: var(--success);
+}
+
+.check input:checked::after {
+  transform: translateX(1.15rem);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.chips button {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.55rem 0.25rem 0.75rem;
+  border: 1px solid var(--link);
+  border-radius: 2rem;
+  background: var(--accent-soft);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
 }
 
 .toolbar {
@@ -108,7 +218,10 @@
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.25rem 0.9rem;
+  }
+
+  .option {
+    padding-right: 0.75rem;
   }
 
   .filterTitle {

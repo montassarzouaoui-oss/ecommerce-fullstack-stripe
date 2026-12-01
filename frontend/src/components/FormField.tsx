@@ -1,4 +1,5 @@
 import { useId, useState, type InputHTMLAttributes, type ReactNode } from 'react';
+import Dropdown from './Dropdown';
 import Icon from './Icon';
 import styles from './FormField.module.css';
 
@@ -30,6 +31,7 @@ export default function FormField({
   valid,
   hint,
   onChange,
+  onBlur,
   filter,
   options,
   type = 'text',
@@ -60,20 +62,21 @@ export default function FormField({
 
       <div className={styles.control}>
         {options ? (
-          <select
-            {...common}
+          <Dropdown
+            id={id}
             name={input.name}
-            onBlur={input.onBlur}
-            onChange={(event) => onChange(event.target.value)}
-          >
-            {options.map((option) => (
-              <option key={option}>{option}</option>
-            ))}
-          </select>
+            value={value}
+            options={options.map((option) => ({ value: option, label: option }))}
+            onChange={onChange}
+            onBlur={onBlur}
+            aria-describedby={common['aria-describedby']}
+            aria-invalid={common['aria-invalid']}
+          />
         ) : (
           <input
             {...input}
             {...common}
+            onBlur={onBlur}
             type={isPassword && revealed ? 'text' : type}
             onChange={(event) => {
               const typed = event.target.value;
@@ -88,9 +91,10 @@ export default function FormField({
             className={styles.reveal}
             aria-pressed={revealed}
             aria-label={revealed ? 'Masquer la saisie' : 'Afficher la saisie'}
+            title={revealed ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
             onClick={() => setRevealed(!revealed)}
           >
-            {revealed ? 'Masquer' : 'Afficher'}
+            <Icon name={revealed ? 'eyeOff' : 'eye'} size={20} />
           </button>
         )}
         {valid && !isPassword && !options && (

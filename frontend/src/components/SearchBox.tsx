@@ -2,8 +2,10 @@ import { useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { listProducts } from '../api/products';
 import type { Product } from '../types';
-import { CATEGORY_LABELS, formatPrice, isCategory } from '../utils/format';
+import { categoryOptions } from '../utils/categories';
+import { formatPrice, isCategory } from '../utils/format';
 import { suggest } from '../utils/search';
+import Dropdown from './Dropdown';
 import Icon from './Icon';
 import styles from './SearchBox.module.css';
 
@@ -59,19 +61,15 @@ function SearchForm({ initial, initialCategory }: { initial: string; initialCate
         if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}
     >
-      <select
-        aria-label="Rayon de recherche"
-        className={styles.scope}
-        value={category}
-        onChange={(event) => setCategory(event.target.value)}
-      >
-        <option value="">Tout</option>
-        {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
-          <option key={value} value={value}>
-            {label}
-          </option>
-        ))}
-      </select>
+      <div className={styles.scope}>
+        <Dropdown
+          variant="search"
+          aria-label="Rayon de recherche"
+          options={categoryOptions('Tout')}
+          value={category}
+          onChange={setCategory}
+        />
+      </div>
       <label htmlFor="search" className="visually-hidden">
         Rechercher
       </label>

@@ -1,26 +1,29 @@
 import { useSearchParams } from 'react-router-dom';
 import { errorMessage } from '../api/errors';
 import { listProducts, type ProductSort } from '../api/products';
+import Dropdown from '../components/Dropdown';
 import HomeBanner from '../components/HomeBanner';
+import Icon, { type IconName } from '../components/Icon';
 import PriceFilter from '../components/PriceFilter';
 import ProductGridSkeleton from '../components/ProductGridSkeleton';
 import ProductList from '../components/ProductList';
 import { EmptyState, ErrorMessage } from '../components/Status';
 import { useApiData } from '../hooks/useApiData';
+import { categoryOptions } from '../utils/categories';
 import { CATEGORY_LABELS, isCategory } from '../utils/format';
 import styles from './CatalogPage.module.css';
 
-const FILTERS = [['', 'Tout'], ...Object.entries(CATEGORY_LABELS)];
+const FILTERS = categoryOptions('Tout');
 
-const SORTS: [ProductSort | '', string][] = [
-  ['', 'Pertinence'],
-  ['price_asc', 'Prix croissant'],
-  ['price_desc', 'Prix décroissant'],
-  ['name', 'Nom (A à Z)'],
+const SORTS: { value: ProductSort | ''; label: string; icon: IconName }[] = [
+  { value: '', label: 'Pertinence', icon: 'sort' },
+  { value: 'price_asc', label: 'Prix croissant', icon: 'arrowUp' },
+  { value: 'price_desc', label: 'Prix décroissant', icon: 'arrowDown' },
+  { value: 'name', label: 'Nom (A à Z)', icon: 'letters' },
 ];
 
 const isSort = (value: string | null): value is ProductSort =>
-  SORTS.some(([sort]) => sort !== '' && sort === value);
+  SORTS.some((sort) => sort.value !== '' && sort.value === value);
 
 /** A price in whole euros from the address, converted to cents. */
 const toCents = (euros: string) => (/^\d{1,6}$/.test(euros) ? Number(euros) * 100 : undefined);
@@ -66,15 +69,35 @@ export default function CatalogPage() {
   const filtered = [...params.keys()].length > 0;
   const heading = category ? CATEGORY_LABELS[category] : 'Tous les produits';
 
+  // What currently narrows the list, each removable on its own.
+  const active: { label: string; clear: Record<string, string> }[] = [];
+  if (category) active.push({ label: CATEGORY_LABELS[category], clear: { category: '' } });
+  if (search) active.push({ label: `« ${search} »`, clear: { search: '' } });
+  if (query.minPrice !== undefined || query.maxPrice !== undefined) {
+    let label = `${min} € à ${max} €`;
+    if (query.minPrice === undefined) label = `Jusqu’à ${max} €`;
+    if (query.maxPrice === undefined) label = `À partir de ${min} €`;
+    active.push({ label, clear: { min: '', max: '' } });
+  }
+  if (inStock) active.push({ label: 'En stock', clear: { inStock: '' } });
+
   return (
     <>
       {!filtered && <HomeBanner />}
 
       <div className={styles.layout}>
         <aside className={`card ${styles.sidebar}`} aria-label="Filtres">
+          <div className={styles.sidebarTitle}>
+            <h2>
+              <Icon name="filter" size={18} />
+              Filtres
+            </h2>
+            {active.length > 0 && <span className={styles.badge}>{active.length}</span>}
+          </div>
+
           <div role="group" aria-label="Catégorie" className={styles.categories}>
             <p className={styles.filterTitle}>Rayon</p>
-            {FILTERS.map(([value, label]) => {
+            {FILTERS.map(({ value, label, icon }) => {
               const selected = value === (category ?? '');
               return (
                 <button
@@ -84,6 +107,9 @@ export default function CatalogPage() {
                   aria-pressed={selected}
                   onClick={() => setFilters({ category: value })}
                 >
+                  <span className={styles.optionIcon}>
+                    <Icon name={icon} size={18} />
+                  </span>
                   {label}
                 </button>
               );
@@ -98,16 +124,16 @@ export default function CatalogPage() {
           />
 
           <label className={styles.check}>
+            En stock uniquement
             <input
               type="checkbox"
               checked={inStock}
               onChange={(event) => setFilters({ inStock: event.target.checked ? 'true' : '' })}
             />
-            En stock uniquement
           </label>
 
           {filtered && (
-            <button type="button" className="button subtle" onClick={() => setParams({})}>
+            <button type="button" className="button" onClick={() => setParams({})}>
               Effacer les filtres
             </button>
           )}
@@ -123,20 +149,34 @@ export default function CatalogPage() {
                 {data && ` · ${data.pagination.total} produit(s)`}
               </p>
             </div>
-            <label className={styles.sort}>
-              Trier par
-              <select
+            <div className={styles.sort}>
+              <label htmlFor="sort">Trier par</label>
+              <Dropdown
+                id="sort"
+                variant="inline"
+                options={SORTS}
                 value={sort ?? ''}
-                onChange={(event) => setFilters({ sort: event.target.value })}
-              >
-                {SORTS.map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
+                onChange={(value) => setFilters({ sort: value })}
+              />
+            </div>
           </div>
+
+          {active.length > 0 && (
+            <ul className={styles.chips} aria-label="Filtres actifs">
+              {active.map(({ label, clear }) => (
+                <li key={label}>
+                  <button
+                    type="button"
+                    aria-label={`Retirer le filtre ${label}`}
+                    onClick={() => setFilters(clear)}
+                  >
+                    {label}
+                    <Icon name="close" size={14} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
 
           {loading && <ProductGridSkeleton label="Chargement des produits…" />}
           {!!error && <ErrorMessage message={errorMessage(error)} onRetry={reload} />}

@@ -6,10 +6,9 @@
 }
 
 .search:focus-within {
-  box-shadow: 0 0 0 3px var(--highlight);
+  box-shadow: 0 0 0 3px rgb(254 189 105 / 65%);
 }
 
-.search select,
 .search input {
   min-height: 2.5rem;
   border: 0;
@@ -18,12 +17,11 @@
 }
 
 .scope {
-  max-width: 9rem;
-  border-radius: var(--radius) 0 0 var(--radius) !important;
-  background: #e6e6e6 !important;
-  color: #0f1111 !important;
-  font-size: 0.8rem !important;
-  cursor: pointer;
+  display: flex;
+}
+
+.search input:focus {
+  outline: 0;
 }
 
 .search input {

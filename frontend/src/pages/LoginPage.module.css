@@ -14,14 +14,8 @@
 }
 
 .logo {
-  display: grid;
-  width: 3.25rem;
-  height: 3.25rem;
-  margin: 0 auto;
-  border-radius: var(--radius-large);
-  background: var(--cta);
-  color: var(--on-cta);
-  place-items: center;
+  display: flex;
+  justify-content: center;
 }
 
 .form {

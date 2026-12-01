@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ApiError, errorMessage } from '../api/errors';
 import { getProduct } from '../api/products';
 import AddToCartButton from '../components/AddToCartButton';
+import Dropdown from '../components/Dropdown';
 import Icon from '../components/Icon';
 import RelatedProducts from '../components/RelatedProducts';
 import { EmptyState, ErrorMessage, Loading } from '../components/Status';
@@ -36,14 +37,19 @@ function BuyBox({ product }: { product: Product }) {
       </p>
       {inCart > 0 && <p className={styles.note}>Déjà {inCart} dans votre panier.</p>}
       {available > 1 && (
-        <label className={styles.quantity}>
-          Quantité
-          <select value={quantity} onChange={(event) => setChosen(Number(event.target.value))}>
-            {Array.from({ length: available }, (_, index) => index + 1).map((value) => (
-              <option key={value}>{value}</option>
-            ))}
-          </select>
-        </label>
+        <div className={styles.quantity}>
+          <label htmlFor="quantity">Quantité</label>
+          <Dropdown
+            id="quantity"
+            variant="inline"
+            value={String(quantity)}
+            options={Array.from({ length: available }, (_, index) => ({
+              value: String(index + 1),
+              label: String(index + 1),
+            }))}
+            onChange={(value) => setChosen(Number(value))}
+          />
+        </div>
       )}
       <AddToCartButton product={product} quantity={quantity} buyNow />
       <p className={styles.note}>

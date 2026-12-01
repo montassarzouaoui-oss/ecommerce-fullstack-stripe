@@ -3,6 +3,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useCart } from '../hooks/useCart';
 import { CATEGORY_LABELS } from '../utils/format';
 import Icon from './Icon';
+import Logo from './Logo';
 import SearchBox from './SearchBox';
 import styles from './Header.module.css';
 
@@ -15,10 +16,10 @@ export default function Header() {
     <header className={styles.header}>
       <div className={styles.bar}>
         <Link to="/" className={styles.brand}>
-          <span className={styles.logo}>
-            <Icon name="box" size={20} />
+          <Logo size={42} />
+          <span className={styles.name}>
+            Boutique <span>informatique</span>
           </span>
-          <span className={styles.name}>Boutique informatique</span>
         </Link>
 
         <div className={styles.search}>

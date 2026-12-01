@@ -66,6 +66,11 @@
   font-size: 0.9rem;
 }
 
+.quantity > div {
+  flex: 1;
+  min-width: 0;
+}
+
 .note {
   display: flex;
   align-items: center;

@@ -11,41 +11,68 @@
 }
 
 .control {
+  position: relative;
   display: flex;
-  align-items: center;
-  gap: 0.4rem;
 }
 
-.control input,
-.control select {
+.control > input,
+.control > div {
   flex: 1;
   width: 100%;
   min-width: 0;
 }
 
-.invalid .control input,
-.invalid .control select {
+/* Room for the eye or the check mark inside the field. */
+.control > input[type='password'],
+.control > input:has(+ button),
+.valid .control > input {
+  padding-right: 2.75rem;
+}
+
+/* Edge adds its own eye: ours replaces it. */
+.control > input::-ms-reveal {
+  display: none;
+}
+
+.invalid .control > input {
   border-color: var(--danger);
   box-shadow: 0 0 0 3px var(--danger-soft);
 }
 
-.valid .control input,
-.valid .control select {
+.valid .control > input {
   border-color: var(--success);
 }
 
+.ok,
+.reveal {
+  position: absolute;
+  top: 50%;
+  right: 0.35rem;
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  transform: translateY(-50%);
+}
+
 .ok {
-  display: flex;
   color: var(--success);
+  pointer-events: none;
 }
 
 .reveal {
+  padding: 0;
   border: 0;
-  background: none;
-  color: var(--link);
-  font: inherit;
-  font-size: 0.8rem;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
   cursor: pointer;
+}
+
+.reveal:hover,
+.reveal[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--link);
 }
 
 .hint,

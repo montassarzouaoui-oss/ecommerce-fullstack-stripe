@@ -1,27 +1,100 @@
 .form fieldset {
+  min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
 
 .form legend {
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.5rem;
   padding: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ranges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.65rem;
+}
+
+.range {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 2rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.range:hover {
+  border-color: var(--link);
+}
+
+.range[aria-pressed='true'] {
+  border-color: var(--link);
+  background: var(--accent-soft);
   font-weight: 700;
 }
 
 .inputs {
   display: flex;
+  align-items: center;
   gap: 0.35rem;
 }
 
-.inputs input {
-  width: 100%;
+.amount {
+  position: relative;
+  flex: 1;
   min-width: 0;
 }
 
-.inputs input[aria-invalid='true'] {
+.amount::after {
+  position: absolute;
+  top: 50%;
+  right: 0.55rem;
+  color: var(--muted);
+  content: '€';
+  font-size: 0.8rem;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.amount input {
+  width: 100%;
+  padding-right: 1.4rem;
+}
+
+.amount input[aria-invalid='true'] {
   border-color: var(--danger);
+}
+
+.apply {
+  min-height: 2.35rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--subheader);
+  color: #fff;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.apply:hover {
+  background: #37475a;
+}
+
+.apply:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .error {

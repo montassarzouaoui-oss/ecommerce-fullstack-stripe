@@ -4,7 +4,7 @@ import * as authApi from '../api/auth';
 import { ApiError, errorMessage } from '../api/errors';
 import FormField from '../components/FormField';
 import GoogleButton from '../components/GoogleButton';
-import Icon from '../components/Icon';
+import Logo from '../components/Logo';
 import PasswordChecklist from '../components/PasswordChecklist';
 import { ErrorMessage, Loading } from '../components/Status';
 import { useAuth } from '../hooks/useAuth';
@@ -80,9 +80,9 @@ export default function LoginPage() {
 
   return (
     <div className={`card ${styles.page}`}>
-      <span className={styles.logo}>
-        <Icon name="box" size={28} />
-      </span>
+      <div className={styles.logo}>
+        <Logo size={68} />
+      </div>
       <h1>{registering ? 'Créer un compte' : 'Se connecter'}</h1>
 
       {!config.enabled && <p>La connexion à un compte n’est pas disponible pour le moment.</p>}
