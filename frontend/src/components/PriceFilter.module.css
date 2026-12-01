@@ -1,12 +1,15 @@
-.form fieldset {
+.filter {
   min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
 
-.form legend {
-  margin-bottom: 0.5rem;
+/* Floated, so that the legend behaves like any other title. */
+.filter legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 0.6rem;
   padding: 0;
   color: var(--muted);
   font-size: 0.75rem;
@@ -15,90 +18,114 @@
   text-transform: uppercase;
 }
 
-.ranges {
+.values {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  margin-bottom: 0.65rem;
-}
-
-.range {
-  padding: 0.3rem 0.7rem;
-  border: 1px solid var(--border);
-  border-radius: 2rem;
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.8rem;
-  cursor: pointer;
-}
-
-.range:hover {
-  border-color: var(--link);
-}
-
-.range[aria-pressed='true'] {
-  border-color: var(--link);
-  background: var(--accent-soft);
-  font-weight: 700;
-}
-
-.inputs {
-  display: flex;
+  clear: both;
   align-items: center;
-  gap: 0.35rem;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin: 0 0 0.5rem;
 }
 
-.amount {
+.values strong {
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.values span {
+  color: var(--muted);
+}
+
+/* Two range inputs on top of each other; only their handles catch the pointer. */
+.slider {
   position: relative;
-  flex: 1;
-  min-width: 0;
+  height: 1.8rem;
 }
 
-.amount::after {
+.slider::before {
   position: absolute;
   top: 50%;
-  right: 0.55rem;
-  color: var(--muted);
-  content: 'DT';
-  font-size: 0.8rem;
-  pointer-events: none;
+  right: 0;
+  left: 0;
+  height: 0.35rem;
+  border-radius: 1rem;
+  background: linear-gradient(
+    to right,
+    var(--border) var(--from),
+    var(--link) var(--from),
+    var(--link) var(--to),
+    var(--border) var(--to)
+  );
+  content: '';
   transform: translateY(-50%);
 }
 
-.amount input {
+.slider input {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  padding-right: 1.9rem;
-}
-
-.amount input[aria-invalid='true'] {
-  border-color: var(--danger);
-}
-
-.apply {
-  min-height: 2.35rem;
-  padding: 0 0.75rem;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
   border: 0;
-  border-radius: var(--radius);
-  background: var(--subheader);
-  color: #fff;
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 700;
-  cursor: pointer;
+  background: none;
+  appearance: none;
+  pointer-events: none;
 }
 
-.apply:hover {
-  background: #37475a;
+.lowOnTop input:first-child {
+  z-index: 1;
 }
 
-.apply:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+.slider input::-webkit-slider-thumb {
+  width: 1.3rem;
+  height: 1.3rem;
+  border: 3px solid var(--link);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 30%);
+  appearance: none;
+  cursor: grab;
+  pointer-events: auto;
+  transition: transform 0.12s;
 }
 
-.error {
-  margin: 0.25rem 0 0;
-  color: var(--danger);
-  font-size: 0.8rem;
+.slider input::-moz-range-thumb {
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 3px solid var(--link);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 30%);
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.slider input:hover::-webkit-slider-thumb {
+  transform: scale(1.1);
+}
+
+.slider input:active::-webkit-slider-thumb {
+  cursor: grabbing;
+}
+
+.slider input:focus-visible {
+  outline: none;
+}
+
+.slider input:focus-visible::-webkit-slider-thumb {
+  outline: 3px solid var(--highlight);
+  outline-offset: 2px;
+}
+
+.slider input:focus-visible::-moz-range-thumb {
+  outline: 3px solid var(--highlight);
+  outline-offset: 2px;
 }

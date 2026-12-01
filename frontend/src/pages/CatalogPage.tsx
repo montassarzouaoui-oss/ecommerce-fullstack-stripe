@@ -156,7 +156,6 @@ export default function CatalogPage() {
           </div>
 
           <PriceFilter
-            key={`${min}|${max}`}
             min={min}
             max={max}
             onApply={(low, high) => setFilters({ min: low, max: high })}

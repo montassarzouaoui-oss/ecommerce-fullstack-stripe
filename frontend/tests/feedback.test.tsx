@@ -1,10 +1,12 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as authApi from '../src/api/auth';
 import { ApiError } from '../src/api/errors';
 import * as productsApi from '../src/api/products';
+import { SHOW_AFTER } from '../src/components/BackToTop';
 import { TOAST_DURATION_MS } from '../src/context/ToastProvider';
 import { api as cartApi, installFakeCart } from './helpers/fakeCartApi';
+import { PRICE_STEPS } from '../src/utils/priceSteps';
 import { makePage, makeProduct } from './helpers/fixtures';
 import { renderApp } from './helpers/renderApp';
 
@@ -148,18 +150,24 @@ describe('category bar', () => {
 });
 
 describe('catalog filters', () => {
+  const slider = (name: string) => screen.getByRole('slider', { name });
+  const move = (name: string, dinars: number) =>
+    fireEvent.change(slider(name), { target: { value: String(PRICE_STEPS.indexOf(dinars)) } });
+  const release = (name: string) => fireEvent.pointerUp(slider(name));
+
   it('sorts and limits the price, sending millimes to the API', async () => {
     renderApp('/?inStock=true');
-    const user = userEvent.setup();
 
     await choose(screen.getByRole('combobox', { name: 'Trier par' }), 'Prix décroissant');
-    await user.type(screen.getByLabelText('Prix minimum'), '10a');
-    await user.type(screen.getByLabelText('Prix maximum'), '200{Enter}');
+    move('Prix minimum', 20);
+    release('Prix minimum');
+    move('Prix maximum', 200);
+    release('Prix maximum');
 
     await waitFor(() =>
       expect(listProducts).toHaveBeenLastCalledWith({
         sort: 'price_desc',
-        minPrice: 10000,
+        minPrice: 20000,
         maxPrice: 200000,
         inStock: true,
         page: 1,
@@ -167,36 +175,74 @@ describe('catalog filters', () => {
     );
   });
 
-  it('applies a ready-made price range, shown as a removable filter', async () => {
+  it('applies the price only when the handle is released', () => {
     renderApp('/');
 
-    await userEvent.click(button('300 à 1500 DT'));
-    expect(location()).toBe('/?min=300&max=1500');
-    expect(button('300 à 1500 DT')).toHaveAttribute('aria-pressed', 'true');
+    move('Prix minimum', 300);
+    expect(slider('Prix minimum')).toHaveAttribute('aria-valuetext', '300\u00a0DT');
+    expect(location()).toBe('/');
+
+    release('Prix minimum');
+    expect(location()).toBe('/?min=300');
+  });
+
+  it('works with the keyboard and keeps the focus on the handle', () => {
+    renderApp('/');
+    slider('Prix maximum').focus();
+
+    move('Prix maximum', 1500);
+    fireEvent.keyUp(slider('Prix maximum'), { key: 'ArrowLeft' });
+
+    expect(location()).toBe('/?max=1500');
+    expect(slider('Prix maximum')).toHaveFocus();
+  });
+
+  it('never lets the handles cross', () => {
+    renderApp('/?max=300');
+
+    move('Prix minimum', 3000);
+    release('Prix minimum');
+
+    expect(location()).toBe('/?max=300&min=250');
+  });
+
+  it('follows the address when the price filter is removed', async () => {
+    renderApp('/?min=300&max=1500');
+    expect(slider('Prix maximum')).toHaveValue(String(PRICE_STEPS.indexOf(1500)));
 
     await userEvent.click(button('Retirer le filtre 300 DT à 1500 DT'));
+
     expect(location()).toBe('/');
+    expect(slider('Prix minimum')).toHaveValue('0');
+    expect(slider('Prix maximum')).toHaveValue(String(PRICE_STEPS.length - 1));
   });
 
-  it('describes an open price range and removes it by clicking it again', async () => {
-    renderApp('/?min=3000&inStock=true&category=laptops');
+  it('places a hand-written limit on the closest position', () => {
+    renderApp('/?min=310&max=abc');
 
-    expect(button('Retirer le filtre À partir de 3000 DT')).toBeInTheDocument();
-    expect(button('Retirer le filtre En stock')).toBeInTheDocument();
-    await userEvent.click(button('Plus de 3000 DT'));
-
-    expect(location()).toBe('/?inStock=true&category=laptops');
+    expect(slider('Prix minimum')).toHaveAttribute('aria-valuetext', '300\u00a0DT');
+    expect(slider('Prix maximum').getAttribute('aria-valuetext')).toMatch(/et \+$/);
   });
+});
 
-  it('refuses a reversed price range', async () => {
-    renderApp('/');
-    const user = userEvent.setup();
+describe('back to top button', () => {
+  const scrollTo = (y: number) =>
+    act(() => {
+      Object.defineProperty(window, 'scrollY', { value: y, configurable: true });
+      window.dispatchEvent(new Event('scroll'));
+    });
 
-    await user.type(screen.getByLabelText('Prix minimum'), '500');
-    await user.type(screen.getByLabelText('Prix maximum'), '100');
+  it('appears once the page is scrolled and goes back up', async () => {
+    window.scrollTo = jest.fn();
+    renderApp('/cart');
+    expect(screen.queryByRole('button', { name: 'Retour en haut' })).not.toBeInTheDocument();
 
-    expect(screen.getByText('Le minimum dépasse le maximum.')).toBeInTheDocument();
-    expect(button('OK')).toBeDisabled();
+    scrollTo(SHOW_AFTER + 1);
+    await userEvent.click(button('Retour en haut'));
+
+    expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
+    scrollTo(0);
+    expect(screen.queryByRole('button', { name: 'Retour en haut' })).not.toBeInTheDocument();
   });
 });
 

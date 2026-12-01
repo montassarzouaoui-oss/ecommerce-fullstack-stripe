@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation } from 'react-router-dom';
 import ToastProvider from '../context/ToastProvider';
 import { categoryPath } from '../utils/categories';
 import { CATEGORY_LABELS } from '../utils/format';
+import BackToTop from './BackToTop';
 import Header from './Header';
 import styles from './Layout.module.css';
 import ServerStatus from './ServerStatus';
@@ -23,15 +24,8 @@ export default function Layout() {
         <Outlet />
       </main>
       <footer className={styles.footer}>
-        <button
-          type="button"
-          className={styles.top}
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        >
-          Retour en haut
-        </button>
         <div className={styles.columns}>
-          <div>
+          <div className={styles.shelves}>
             <h2>Rayons</h2>
             {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
               <Link key={value} to={categoryPath(value)}>
@@ -52,6 +46,7 @@ export default function Layout() {
         </div>
         <p className={styles.legal}>Boutique informatique · projet universitaire</p>
       </footer>
+      <BackToTop />
       <ServerStatus />
     </ToastProvider>
   );
