@@ -8,15 +8,7 @@
 
 /* Top bar: thin, translucent and monochrome, in the manner of Apple's menus. */
 .topbar {
-  /* Silver, as on a light Apple menu. The search field inside reuses these colours. */
-  --bar-bg: rgb(246 246 248 / 88%);
-  --bar-text: #1d1d1f;
-  --bar-muted: #6e6e73;
-  --bar-fill: rgb(0 0 0 / 6%);
-  --bar-fill-hover: rgb(0 0 0 / 9%);
-
-  background: var(--bar-bg);
-  color: var(--bar-text);
+  background: rgb(22 22 23 / 88%);
   backdrop-filter: saturate(180%) blur(20px);
   font-family:
     -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI Variable Text', 'Segoe UI',
@@ -39,12 +31,6 @@
 .header a:hover {
   color: var(--header-text);
   text-decoration: none;
-}
-
-/* After the header's link colour above, which these replace on this bar. */
-.topbar a,
-.topbar a:hover {
-  color: var(--bar-text);
 }
 
 .topbar a {
@@ -119,8 +105,8 @@
   min-width: 1.05rem;
   padding: 0 0.28rem;
   border-radius: 1rem;
-  background: var(--bar-text);
-  color: #fff;
+  background: #fff;
+  color: #1d1d1f;
   font-size: 0.65rem;
   font-weight: 600;
   line-height: 1.05rem;
@@ -189,20 +175,6 @@
 
 .categories .deals[aria-current='page'] {
   box-shadow: 0 0 0 2px #fff;
-}
-
-@media (prefers-color-scheme: dark) {
-  .topbar {
-    --bar-bg: rgb(38 50 69 / 92%);
-    --bar-text: #f5f5f7;
-    --bar-muted: #b3bac6;
-    --bar-fill: rgb(255 255 255 / 11%);
-    --bar-fill-hover: rgb(255 255 255 / 16%);
-  }
-
-  .count {
-    color: #1d1d1f;
-  }
 }
 
 @keyframes bump {
