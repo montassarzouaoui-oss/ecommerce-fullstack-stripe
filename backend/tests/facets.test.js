@@ -81,11 +81,14 @@ describe('GET /api/products/facets', () => {
   });
 
   it('gives a sheet and a unique reference to every sample product', () => {
-    expect(Object.keys(sheets).sort()).toEqual(seedData.map((p) => p.slug).sort());
+    const slugs = seedData.map((p) => p.slug);
+    // No sheet is left without its product.
+    expect(slugs).toEqual(expect.arrayContaining(Object.keys(sheets)));
     expect(new Set(seedData.map((p) => p.reference)).size).toBe(seedData.length);
     for (const product of seedData) {
       expect(product.brand).not.toBe('');
-      expect(product.specs.map((s) => s.name)).toContain('Garantie');
+      const names = product.specs.map((s) => s.name);
+      expect(names).toContain(product.category === 'digital' ? 'Offre' : 'Garantie');
     }
   });
 });

@@ -110,3 +110,43 @@
   background: var(--accent-soft);
   color: var(--text);
 }
+
+.digital {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-large);
+  background: linear-gradient(110deg, #2b1c52, #14507a);
+  color: #fff;
+  text-decoration: none;
+}
+
+.digital div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.digital strong {
+  font-size: 1.25rem;
+}
+
+.digital img {
+  width: 7.5rem;
+  height: auto;
+  border-radius: var(--radius);
+  transition: transform 0.2s;
+}
+
+.digital:hover img {
+  transform: translateY(-3px);
+}
+
+@media (max-width: 40rem) {
+  .digital img:not(:last-child) {
+    display: none;
+  }
+}

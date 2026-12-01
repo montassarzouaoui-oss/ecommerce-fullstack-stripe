@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import ToastProvider from '../context/ToastProvider';
+import { categoryPath } from '../utils/categories';
 import { CATEGORY_LABELS } from '../utils/format';
 import Header from './Header';
 import styles from './Layout.module.css';
@@ -33,7 +34,7 @@ export default function Layout() {
           <div>
             <h2>Rayons</h2>
             {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
-              <Link key={value} to={`/?category=${value}`}>
+              <Link key={value} to={categoryPath(value)}>
                 {label}
               </Link>
             ))}

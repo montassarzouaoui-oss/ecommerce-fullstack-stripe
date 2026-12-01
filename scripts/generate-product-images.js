@@ -13,6 +13,7 @@ const BACKGROUNDS = {
   peripherals: ['#ffffff', '#eef2f5'],
   components: ['#ffffff', '#eef2f5'],
   accessories: ['#ffffff', '#eef2f5'],
+  digital: ['#ffffff', '#eef2f5'],
 };
 
 const rect = (x, y, w, h, r, fill, extra = '') =>
@@ -502,7 +503,148 @@ const DRAWINGS = {
   'tapis-souris-xl': mousePad,
 };
 
-function illustration({ slug, category }) {
+const fan = () =>
+  shadow(300, 340, 150) +
+  rect(160, 60, 280, 276, 34, 'url(#dark)') +
+  circle(300, 198, 116, '#0b1520') +
+  repeat(
+    7,
+    (i) =>
+      `<path d="M300 198 Q364 160 336 98" fill="none" stroke="url(#screen)" stroke-width="30" stroke-linecap="round" transform="rotate(${i * 51.4} 300 198)"/>`,
+  ) +
+  circle(300, 198, 34, 'url(#metal)') +
+  [
+    [188, 88],
+    [412, 88],
+    [188, 308],
+    [412, 308],
+  ]
+    .map(([x, y]) => circle(x, y, 10, '#6d8fb0'))
+    .join('');
+
+// Products without a drawing of their own take the one of their family, found by the
+// start of their slug. The seed spreads sizes and colours so that they differ.
+const FAMILIES = [
+  ['portable-convertible', () => convertible()],
+  ['portable-gamer', (n) => laptop({ width: 340 + (n % 4) * 18, lid: 'url(#dark)' })],
+  ['portable-creation', () => laptop({ width: 370, lid: 'url(#dark)' })],
+  ['portable-station', () => laptop({ width: 400, lid: 'url(#dark)' })],
+  ['portable-', (n) => laptop({ width: 260 + (n % 5) * 22 })],
+  ['ecran-portable', () => portableScreen()],
+  ['ecran-29', () => monitor({ width: 450, height: 200 })],
+  ['ecran-34', () => monitor({ width: 480, height: 220, curved: true })],
+  ['ecran-27-incurve', () => monitor({ width: 380, height: 224, curved: true })],
+  ['ecran-', (n) => monitor({ width: 290 + (n % 5) * 30, height: 186 + (n % 5) * 14 })],
+  ['clavier-', (n) => keyboard({ keys: 9 + (n % 4), accent: accent(n) })],
+  ['souris-', (n) => mouse({ accent: accent(n), side: accent(n + 2) })],
+  ['casque-', () => headset()],
+  ['webcam-', () => webcam()],
+  ['microphone-', () => microphone()],
+  ['enceintes-', () => speakers()],
+  ['manette-', () => gamepad()],
+  ['imprimante-', () => printer()],
+  ['tablette-', () => drawingTablet()],
+  ['processeur-', () => processor()],
+  ['carte-graphique', () => graphicsCard()],
+  ['carte-mere', () => motherboard()],
+  ['ram-', () => memory()],
+  ['ssd-nvme', () => ssd()],
+  ['ssd-sata', () => sataDrive()],
+  ['disque-', () => sataDrive()],
+  ['alimentation-', () => powerSupply()],
+  ['boitier-', () => tower()],
+  ['ventirad-', () => cooler()],
+  ['ventilateur-', () => fan()],
+  ['station-', () => dock()],
+  ['sac-', () => bag()],
+  ['support-', () => stand()],
+  ['tapis-', () => mousePad()],
+  ['cle-usb', () => usbKey()],
+  ['routeur-', () => router()],
+  ['onduleur-', () => powerBackup()],
+  ['cable-', () => cable()],
+  ['adaptateur-', () => adapter()],
+  ['kit-nettoyage', () => cleaningKit()],
+];
+
+const ACCENTS = ['#47a0f0', '#ff9a2e', '#6fe3a5', '#ff4f8b', '#b48cff', '#ffd23f'];
+const accent = (n) => ACCENTS[n % ACCENTS.length];
+
+const SCREENS = [
+  ['#47a0f0', '#0f4c81'],
+  ['#7d6cf2', '#2b1c6b'],
+  ['#2fc4a8', '#0b5a55'],
+  ['#ff9a5a', '#8a2f4f'],
+  ['#5ad1ff', '#17356e'],
+  ['#e86ab5', '#4a1d6e'],
+];
+
+/** How many earlier products share a family drawing: neighbours then differ in colour. */
+const drawnInFamily = new Map();
+
+/** The family drawing with its blue details painted in the next colour. */
+function variation(start, draw, number) {
+  const rank = drawnInFamily.get(start) ?? 0;
+  drawnInFamily.set(start, rank + 1);
+  return draw(number).replace(/#47a0f0|#7cc0ff/g, accent(rank));
+}
+
+/** A stable number for a slug. */
+const seedOf = (slug) =>
+  [...slug].reduce((sum, letter) => sum * 31 + letter.charCodeAt(0), 7) >>> 0;
+
+// Colours chosen for these cards: no logo or official artwork is reproduced.
+const CARD_COLOURS = {
+  'Google Play': ['#1f9d8a', '#14507a'],
+  Google: ['#3f7de0', '#1c3f86'],
+  Apple: ['#5a5f6b', '#16181d'],
+  Amazon: ['#37475a', '#131921'],
+  Steam: ['#2a5f8f', '#0d1b2e'],
+  PlayStation: ['#2456c9', '#0a1f5c'],
+  Xbox: ['#2f9e44', '#0c4a1c'],
+  Nintendo: ['#e03131', '#7a0f0f'],
+  Roblox: ['#495057', '#212529'],
+  EA: ['#e8590c', '#7a2a05'],
+  Netflix: ['#b0151b', '#2a0507'],
+  Spotify: ['#1ea952', '#0b3d1f'],
+  YouTube: ['#e0242f', '#6e0b11'],
+  'Disney+': ['#1b6ca8', '#0b1d4d'],
+  Crunchyroll: ['#f08c00', '#8a4b00'],
+  Microsoft: ['#1c7ed6', '#0b3a6b'],
+  Adobe: ['#d6336c', '#5c0f2e'],
+  Canva: ['#15aabf', '#5f3dc4'],
+  Norton: ['#f2b705', '#8a6500'],
+  Kaspersky: ['#0b8f7a', '#06453b'],
+  NordVPN: ['#3b5bdb', '#17255e'],
+};
+
+const text = (x, y, size, content, extra = '') =>
+  `<text x="${x}" y="${y}" font-family="Segoe UI, Arial, sans-serif" font-size="${size}" fill="#ffffff" ${extra}>${content}</text>`;
+
+/** A gift card or subscription: the service's name and what it is worth, as plain text. */
+function voucher({ brand, specs }) {
+  const [from, to] = CARD_COLOURS[brand];
+  const value = (name) => specs.find((spec) => spec.name === name)?.value;
+  return (
+    `<linearGradient id="voucher" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient>` +
+    shadow(300, 348, 220) +
+    rect(70, 55, 460, 282, 26, 'url(#voucher)') +
+    circle(478, 98, 96, '#ffffff', 'opacity="0.1"') +
+    circle(520, 300, 130, '#ffffff', 'opacity="0.07"') +
+    text(106, 120, 40, brand, 'font-weight="700"') +
+    text(106, 238, 76, value('Valeur') ?? value('Durée'), 'font-weight="700"') +
+    text(106, 300, 26, value('Offre'), 'opacity="0.85"')
+  );
+}
+
+function illustration(product) {
+  const { slug, category } = product;
+  const number = seedOf(slug);
+  const own = DRAWINGS[slug];
+  const family = FAMILIES.find(([start]) => slug.startsWith(start));
+  if (category !== 'digital' && !own && !family) throw new Error(`No drawing for ${slug}`);
+  // The first drawings keep their blue screen.
+  const screen = own ? SCREENS[0] : SCREENS[number % SCREENS.length];
   const [top, bottom] = BACKGROUNDS[category];
   const gradient = (id, from, to) =>
     `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient>`;
@@ -513,19 +655,18 @@ function illustration({ slug, category }) {
     gradient('background', top, bottom),
     gradient('metal', '#e6ebf1', '#a8b6c6'),
     gradient('dark', '#3b5068', '#14202e'),
-    gradient('screen', '#47a0f0', '#0f4c81'),
+    gradient('screen', ...screen),
     '</defs>',
     rect(0, 0, 600, 400, 0, 'url(#background)'),
     circle(512, 70, 110, '#ffffff', 'opacity="0.35"'),
     circle(76, 356, 90, '#ffffff', 'opacity="0.3"'),
-    DRAWINGS[slug](),
+    category === 'digital' ? voucher(product) : own ? own() : variation(...family, number),
     '</svg>\n',
   ].join('');
 }
 
 fs.mkdirSync(OUTPUT, { recursive: true });
 for (const product of products) {
-  if (!DRAWINGS[product.slug]) throw new Error(`No drawing for ${product.slug}`);
   fs.writeFileSync(path.join(OUTPUT, `${product.slug}.svg`), illustration(product));
 }
 process.stdout.write(`${products.length} illustrations written to ${OUTPUT}\n`);

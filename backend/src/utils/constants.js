@@ -4,7 +4,11 @@ const PRODUCT_CATEGORIES = Object.freeze([
   'peripherals',
   'components',
   'accessories',
+  'digital',
 ]);
+
+// Gift cards and subscriptions have their own section: the general catalog leaves them out.
+const DIGITAL_CATEGORY = 'digital';
 
 // Specifications shoppers can filter on, in the order they are offered.
 const FILTERABLE_SPECS = Object.freeze([
@@ -46,6 +50,7 @@ const CART_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 module.exports = {
   PRODUCT_CATEGORIES,
+  DIGITAL_CATEGORY,
   PRODUCT_SORTS,
   FILTERABLE_SPECS,
   ORDER_STATUSES,

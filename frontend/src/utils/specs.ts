@@ -22,6 +22,9 @@ export const writeSpecs = (selection: Selection): string =>
 
 // The few details worth showing on a product card, in this order.
 const HIGHLIGHTS = [
+  'Offre',
+  'Valeur',
+  'Durée',
   'Processeur',
   'RAM',
   'Stockage',

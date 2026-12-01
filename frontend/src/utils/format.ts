@@ -20,6 +20,7 @@ export const CATEGORY_LABELS: Record<Category, string> = {
   peripherals: 'Périphériques',
   components: 'Composants',
   accessories: 'Accessoires',
+  digital: 'Cartes et abonnements',
 };
 
 export const isCategory = (value: string | null): value is Category =>

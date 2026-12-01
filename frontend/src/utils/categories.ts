@@ -8,6 +8,13 @@ const ICONS: Record<Category, IconName> = {
   peripherals: 'keyboard',
   components: 'chip',
   accessories: 'bag',
+  digital: 'gift',
+};
+
+/** Where a category is browsed: gift cards and subscriptions have their own page. */
+export const categoryPath = (category: string) => {
+  if (!category) return '/';
+  return category === 'digital' ? '/digital' : `/?category=${category}`;
 };
 
 /** "Everything" then each category, with its icon. The empty value means no filter. */

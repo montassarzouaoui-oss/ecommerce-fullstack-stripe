@@ -1,4 +1,4 @@
-import { useSearchParams } from 'react-router-dom';
+import { Navigate, useSearchParams } from 'react-router-dom';
 import { errorMessage } from '../api/errors';
 import { getFacets, listProducts, type ProductSort } from '../api/products';
 import Dropdown from '../components/Dropdown';
@@ -116,6 +116,9 @@ export default function CatalogPage() {
       });
     }
   }
+
+  // Gift cards have their own page; this one only searches among them.
+  if (category === 'digital' && !search) return <Navigate to="/digital" replace />;
 
   return (
     <>

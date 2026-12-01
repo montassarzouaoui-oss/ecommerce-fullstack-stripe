@@ -13,6 +13,7 @@ import StockBadge from '../components/StockBadge';
 import { useApiData } from '../hooks/useApiData';
 import { useCart } from '../hooks/useCart';
 import type { Product } from '../types';
+import { categoryPath } from '../utils/categories';
 import { CATEGORY_LABELS, formatPrice } from '../utils/format';
 import styles from './ProductPage.module.css';
 
@@ -39,7 +40,9 @@ function BuyBox({ product }: { product: Product }) {
           Vous économisez {formatPrice(product.oldPrice - product.price)}
         </p>
       )}
-      {product.incoming ? (
+      {product.category === 'digital' ? (
+        <p className={styles.note}>Boutique de démonstration : aucun code n’est délivré.</p>
+      ) : product.incoming ? (
         <p className={styles.incoming}>En arrivage : bientôt disponible</p>
       ) : (
         <p className={product.stock > 0 ? styles.inStock : styles.outOfStock}>
@@ -82,7 +85,7 @@ export default function ProductPage() {
         {product && (
           <>
             <span aria-hidden="true">›</span>
-            <Link to={`/?category=${product.category}`}>{CATEGORY_LABELS[product.category]}</Link>
+            <Link to={categoryPath(product.category)}>{CATEGORY_LABELS[product.category]}</Link>
           </>
         )}
       </nav>
@@ -111,7 +114,15 @@ export default function ProductPage() {
               {product.brand && (
                 <p className={styles.identity}>
                   Marque :{' '}
-                  <Link to={`/?brand=${encodeURIComponent(product.brand)}`}>{product.brand}</Link>
+                  <Link
+                    to={
+                      product.category === 'digital'
+                        ? `/digital?service=${encodeURIComponent(product.brand)}`
+                        : `/?brand=${encodeURIComponent(product.brand)}`
+                    }
+                  >
+                    {product.brand}
+                  </Link>
                   {product.reference && <> · Réf. {product.reference}</>}
                 </p>
               )}

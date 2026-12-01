@@ -1,6 +1,6 @@
 const Product = require('../models/product.model');
 const { notFound } = require('../utils/api-error');
-const { FILTERABLE_SPECS } = require('../utils/constants');
+const { DIGITAL_CATEGORY, FILTERABLE_SPECS } = require('../utils/constants');
 const { presentProduct } = require('../utils/presenters');
 
 // _id last keeps pages stable when two products are equal on the first criterion.
@@ -9,6 +9,9 @@ const SORTS = {
   price_asc: { price: 1, _id: 1 },
   price_desc: { price: -1, _id: 1 },
 };
+
+/** Without a category, only computer products: a search still looks everywhere. */
+const hardwareOnly = { $ne: DIGITAL_CATEGORY };
 
 /** Words of the search that name a brand narrow the results to it. */
 async function readSearch(search = '') {
@@ -28,6 +31,7 @@ function buildFilter(query, { text, named }) {
   const { category, minPrice, maxPrice, inStock, incoming, promo, brand, specs } = query;
   const filter = {};
   if (category) filter.category = category;
+  else if (!query.search) filter.category = hardwareOnly;
   // Compares two fields of the same product: a reduction is an old price above today's.
   if (promo === 'true') filter.$expr = { $gt: ['$oldPrice', '$price'] };
   if (text) filter.$text = { $search: text };
@@ -99,7 +103,7 @@ function compareValues(a, b) {
 /** The brands and specification values available in a category, with their counts. */
 async function listFacets({ category }) {
   const [result] = await Product.aggregate([
-    { $match: category ? { category } : {} },
+    { $match: { category: category ?? hardwareOnly } },
     {
       $facet: {
         brands: [

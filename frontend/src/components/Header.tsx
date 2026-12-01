@@ -1,7 +1,7 @@
 import { Link, NavLink, useLocation, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useCart } from '../hooks/useCart';
-import { categoryOptions } from '../utils/categories';
+import { categoryOptions, categoryPath } from '../utils/categories';
 import Icon from './Icon';
 import Logo from './Logo';
 import SearchBox from './SearchBox';
@@ -13,6 +13,7 @@ const CATEGORIES = categoryOptions('Tous les produits');
 function CategoryBar() {
   const { pathname } = useLocation();
   const [params] = useSearchParams();
+  const onDigital = pathname === '/digital';
   const onCatalog = pathname === '/';
   const category = params.get('category') ?? '';
   const promo = params.get('promo') === 'true';
@@ -24,9 +25,13 @@ function CategoryBar() {
       {CATEGORIES.map(({ value, label, icon }) => (
         <Link
           key={value}
-          to={value ? `/?category=${value}` : '/'}
+          to={categoryPath(value)}
           // "Everything" is not current while a special selection below is shown.
-          aria-current={current(value === category && !(value === '' && (promo || incoming)))}
+          aria-current={
+            value === 'digital' && onDigital
+              ? 'page'
+              : current(value === category && !(value === '' && (promo || incoming)))
+          }
         >
           <Icon name={icon} size={17} />
           {label}

@@ -8,7 +8,8 @@ export interface Charge {
   currency: 'eur';
 }
 
-export type Category = 'laptops' | 'monitors' | 'peripherals' | 'components' | 'accessories';
+export type Category =
+  'laptops' | 'monitors' | 'peripherals' | 'components' | 'accessories' | 'digital';
 
 export interface Spec {
   name: string;

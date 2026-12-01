@@ -15,6 +15,8 @@ const TILES: [Category, string][] = [
   ['accessories', 'sac-ordinateur-15'],
 ];
 
+const DIGITAL = ['carte-google-play-25', 'carte-apple-25', 'carte-steam-20'];
+
 /** Welcome area of the home page: a banner and shortcuts to the categories. */
 export default function HomeBanner() {
   return (
@@ -41,6 +43,16 @@ export default function HomeBanner() {
           </li>
         ))}
       </ul>
+
+      <Link to="/digital" className={styles.digital}>
+        <div>
+          <strong>Cartes cadeaux et abonnements</strong>
+          <span>Google Play, Apple, Steam, PlayStation, Netflix, Spotify et d’autres</span>
+        </div>
+        {DIGITAL.map((slug) => (
+          <img key={slug} src={`/products/${slug}.svg`} alt="" width="600" height="400" />
+        ))}
+      </Link>
 
       <nav aria-label="Marques" className={`card ${styles.brands}`}>
         <strong>Nos marques</strong>

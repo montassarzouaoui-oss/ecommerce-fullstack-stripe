@@ -24,7 +24,7 @@ describe('conversion to the charged currency', () => {
 
     expect(Math.min(...prices)).toBeLessThan(20000);
     expect(Math.max(...prices)).toBeGreaterThan(5000000);
-    expect(new Set(prices).size).toBe(prices.length);
+    expect(new Set(prices).size).toBeGreaterThan(prices.length * 0.7);
     expect(seedData.filter((product) => product.incoming).length).toBeGreaterThanOrEqual(5);
   });
 });

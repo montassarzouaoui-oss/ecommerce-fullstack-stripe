@@ -1,5 +1,7 @@
 // Sample catalog. Prices are written in dinars and stored in millimes.
 
+const digital = require('./seed-digital');
+const extra = require('./seed-extra');
 const sheets = require('./seed-specs');
 
 // Running promotions: slug -> price in dinars before the reduction.
@@ -16,6 +18,18 @@ const promotions = {
   'ram-ddr4-16-go': 179,
   'routeur-wifi-6': 389,
   'sac-ordinateur-15': 99,
+  'portable-bureautique-15': 1799,
+  'portable-gamer-15': 3990,
+  'ecran-27-full-hd': 579,
+  'ecran-32-qhd': 1290,
+  'casque-gaming-7-1': 199,
+  'souris-productivite': 189.9,
+  'enceintes-2-1': 279,
+  'ssd-nvme-2-to': 579,
+  'ram-ddr5-16-go': 249,
+  'alimentation-650w': 319,
+  'cle-usb-256-go': 89,
+  'support-ecran-bras': 179,
 };
 const newArrivals = [
   'portable-convertible-13',
@@ -26,6 +40,13 @@ const newArrivals = [
   'tablette-graphique',
   'carte-mere-atx',
   'adaptateur-usb-c-hdmi',
+  'portable-ultra-leger-13',
+  'ecran-34-incurve-175hz',
+  'webcam-4k',
+  'manette-pro',
+  'processeur-12-coeurs',
+  'ventirad-liquide-240',
+  'station-accueil-double-ecran',
 ];
 
 // Illustrations served by the frontend (scripts/generate-product-images.js).
@@ -40,7 +61,15 @@ const reference = (brand, slug) => {
   return `${brand.slice(0, 3)}-${code}`.toUpperCase();
 };
 
-const product = (category, slug, name, dinars, stock, description, { incoming = false } = {}) => ({
+const product = (
+  category,
+  slug,
+  name,
+  dinars,
+  stock,
+  description,
+  { incoming = false, sheet = sheets[slug] } = {},
+) => ({
   category,
   slug,
   name,
@@ -52,11 +81,27 @@ const product = (category, slug, name, dinars, stock, description, { incoming = 
   incoming,
   description,
   imageUrl: image(slug),
-  ...sheets[slug],
-  reference: reference(sheets[slug].brand, slug),
+  ...sheet,
+  reference: reference(sheet.brand, slug),
 });
 
-module.exports = [
+const more = extra.map(([category, slug, name, brand, dinars, stock, specs, description]) =>
+  product(category, slug, name, dinars, stock === 'incoming' ? 0 : stock, description, {
+    incoming: stock === 'incoming',
+    sheet: { brand, specs: Object.entries(specs).map(([key, value]) => ({ name: key, value })) },
+  }),
+);
+
+// A code is never out of stock.
+const DIGITAL_STOCK = 500;
+
+const codes = digital.map(({ slug, name, brand, dinars, specs, description }) =>
+  product('digital', slug, name, dinars, DIGITAL_STOCK, description, {
+    sheet: { brand, specs },
+  }),
+);
+
+const firstProducts = [
   product(
     'laptops',
     'portable-bureautique-14',
@@ -505,3 +550,15 @@ module.exports = [
     'Relie un ordinateur récent à un écran ou un projecteur.',
   ),
 ];
+
+/** Two slugs can share their initials: the later reference gets a number. */
+function withUniqueReferences(list) {
+  const seen = new Map();
+  return list.map((item) => {
+    const count = (seen.get(item.reference) ?? 0) + 1;
+    seen.set(item.reference, count);
+    return count === 1 ? item : { ...item, reference: `${item.reference}-${count}` };
+  });
+}
+
+module.exports = withUniqueReferences([...firstProducts, ...more, ...codes]);

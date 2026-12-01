@@ -149,6 +149,28 @@ describe('GET /api/products/:id', () => {
   });
 });
 
+describe('gift cards and subscriptions', () => {
+  beforeEach(async () => {
+    await createProduct({ name: 'Clavier', brand: 'Kordan', category: 'peripherals' });
+    await createProduct({ name: 'Carte cadeau Steam', brand: 'Steam', category: 'digital' });
+  });
+
+  it('are left out of the general catalog and of its filters', async () => {
+    const facets = await request(app).get('/api/products/facets');
+
+    expect(names(await list())).toEqual(['Clavier']);
+    expect(facets.body.brands.map((brand) => brand.value)).toEqual(['Kordan']);
+  });
+
+  it('are listed in their category', async () => {
+    expect(names(await list('?category=digital'))).toEqual(['Carte cadeau Steam']);
+  });
+
+  it('are found by a search', async () => {
+    expect(names(await list('?search=steam'))).toEqual(['Carte cadeau Steam']);
+  });
+});
+
 describe('seedProducts', () => {
   it('can run twice without duplicates or new ids', async () => {
     const first = await seedProducts();
