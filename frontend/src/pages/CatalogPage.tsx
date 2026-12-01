@@ -107,34 +107,56 @@ export default function CatalogPage() {
 
   const totalPages = data?.pagination.totalPages ?? 0;
   const filtered = [...params.keys()].length > 0;
-  let everything = 'Tous les produits';
-  if (incoming) everything = 'En arrivage';
-  if (promo) everything = 'Promotions';
-  const heading = category ? CATEGORY_LABELS[category] : everything;
+  // What is being browsed, with the icon that stands for it.
+  const categoryIcon = (value: string) =>
+    FILTERS.find((option) => option.value === value)?.icon ?? 'grid';
+  let shown: { eyebrow: string; title: string; icon: IconName } = {
+    eyebrow: 'Tous les produits',
+    title: 'Catalogue',
+    icon: 'grid',
+  };
+  if (incoming) shown = { eyebrow: 'Catalogue', title: 'En arrivage', icon: 'truck' };
+  if (promo) shown = { eyebrow: 'Catalogue', title: 'Promotions', icon: 'tag' };
+  if (category) {
+    shown = { eyebrow: 'Rayon', title: CATEGORY_LABELS[category], icon: categoryIcon(category) };
+  }
+  if (search) shown = { eyebrow: 'Recherche', title: `« ${search} »`, icon: 'search' };
+  const total = data?.pagination.total;
 
   // What currently narrows the list, each removable on its own.
-  const active: { label: string; clear: Record<string, string> }[] = [];
-  if (category) active.push({ label: CATEGORY_LABELS[category], clear: { category: '' } });
-  if (search) active.push({ label: `« ${search} »`, clear: { search: '' } });
+  const active: {
+    label: string;
+    icon: IconName;
+    clear: Record<string, string>;
+  }[] = [];
+  if (category) {
+    active.push({
+      label: CATEGORY_LABELS[category],
+      icon: categoryIcon(category),
+      clear: { category: '' },
+    });
+  }
+  if (search) active.push({ label: `« ${search} »`, icon: 'search', clear: { search: '' } });
   if (query.minPrice !== undefined || query.maxPrice !== undefined) {
     let label = `${min} DT à ${max} DT`;
     if (query.minPrice === undefined) label = `Jusqu’à ${max} DT`;
     if (query.maxPrice === undefined) label = `À partir de ${min} DT`;
-    active.push({ label, clear: { min: '', max: '' } });
+    active.push({ label, icon: 'filter', clear: { min: '', max: '' } });
   }
-  if (inStock) active.push({ label: 'En stock', clear: { inStock: '' } });
-  if (incoming) active.push({ label: 'En arrivage', clear: { incoming: '' } });
-  if (promo) active.push({ label: 'En promotion', clear: { promo: '' } });
+  if (inStock) active.push({ label: 'En stock', icon: 'check', clear: { inStock: '' } });
+  if (incoming) active.push({ label: 'En arrivage', icon: 'truck', clear: { incoming: '' } });
+  if (promo) active.push({ label: 'En promotion', icon: 'tag', clear: { promo: '' } });
 
   for (const brand of brands) {
     const others = brands.filter((other) => other !== brand);
-    active.push({ label: brand, clear: { brand: others.join(',') } });
+    active.push({ label: brand, icon: 'store', clear: { brand: others.join(',') } });
   }
   for (const [name, values] of Object.entries(specs)) {
     for (const value of values) {
       const others = values.filter((other) => other !== value);
       active.push({
         label: `${name} : ${value}`,
+        icon: 'chip',
         clear: { specs: writeSpecs({ ...specs, [name]: others }) },
       });
     }
@@ -245,42 +267,58 @@ export default function CatalogPage() {
 
         <section aria-labelledby="results">
           <div className={`card ${styles.toolbar}`}>
-            <div>
-              <h1 id="results">Catalogue</h1>
-              <p>
-                {heading}
-                {search && ` · résultats pour « ${search} »`}
-                {data && ` · ${data.pagination.total} produit(s)`}
-              </p>
+            <div className={styles.header}>
+              <span className={styles.headerIcon}>
+                <Icon name={shown.icon} size={26} />
+              </span>
+              <div className={styles.headerText}>
+                <p>{shown.eyebrow}</p>
+                <h1 id="results">{shown.title}</h1>
+              </div>
+              {total !== undefined && (
+                <p className={styles.total}>
+                  <strong>{total}</strong> {total > 1 ? 'produits' : 'produit'}
+                </p>
+              )}
+              <div className={styles.sort}>
+                <label htmlFor="sort">Trier par</label>
+                <Dropdown
+                  id="sort"
+                  variant="inline"
+                  options={SORTS}
+                  value={sort ?? ''}
+                  onChange={(value) => setFilters({ sort: value })}
+                />
+              </div>
             </div>
-            <div className={styles.sort}>
-              <label htmlFor="sort">Trier par</label>
-              <Dropdown
-                id="sort"
-                variant="inline"
-                options={SORTS}
-                value={sort ?? ''}
-                onChange={(value) => setFilters({ sort: value })}
-              />
-            </div>
-          </div>
 
-          {active.length > 0 && (
-            <ul className={styles.chips} aria-label="Filtres actifs">
-              {active.map(({ label, clear }) => (
-                <li key={label}>
-                  <button
-                    type="button"
-                    aria-label={`Retirer le filtre ${label}`}
-                    onClick={() => setFilters(clear)}
-                  >
-                    {label}
-                    <Icon name="close" size={14} />
+            {active.length > 0 && (
+              <div className={styles.filters}>
+                <ul className={styles.chips} aria-label="Filtres actifs">
+                  {active.map(({ label, icon, clear }) => (
+                    <li key={label}>
+                      <button
+                        type="button"
+                        aria-label={`Retirer le filtre ${label}`}
+                        onClick={() => setFilters(clear)}
+                      >
+                        <Icon name={icon} size={15} />
+                        {label}
+                        <span className={styles.remove}>
+                          <Icon name="close" size={12} />
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                {active.length > 1 && (
+                  <button type="button" className={styles.clear} onClick={() => setParams({})}>
+                    Tout effacer
                   </button>
-                </li>
-              ))}
-            </ul>
-          )}
+                )}
+              </div>
+            )}
+          </div>
 
           {loading && <ProductGridSkeleton label="Chargement des produits…" />}
           {!!error && <ErrorMessage message={errorMessage(error)} onRetry={reload} />}

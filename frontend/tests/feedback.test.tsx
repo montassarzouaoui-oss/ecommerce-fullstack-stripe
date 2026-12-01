@@ -262,6 +262,30 @@ describe('brands and categories', () => {
   });
 });
 
+describe('results header', () => {
+  const title = () => screen.getByRole('heading', { level: 1 }).textContent;
+
+  it('names what is being browsed and counts the products', async () => {
+    renderApp('/?category=monitors');
+
+    expect(title()).toBe('Écrans');
+    expect(await screen.findByText('produit', { exact: false, selector: 'p' })).toHaveTextContent(
+      '1 produit',
+    );
+    expect(screen.queryByRole('button', { name: 'Tout effacer' })).not.toBeInTheDocument();
+  });
+
+  it('removes every filter at once', async () => {
+    renderApp('/?search=clavier&inStock=true');
+    expect(title()).toBe('« clavier »');
+
+    await userEvent.click(button('Tout effacer'));
+
+    expect(location()).toBe('/');
+    expect(title()).toBe('Catalogue');
+  });
+});
+
 describe('back to top button', () => {
   const scrollTo = (y: number) =>
     act(() => {
