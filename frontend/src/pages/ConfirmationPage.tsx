@@ -7,6 +7,7 @@ import Steps from '../components/Steps';
 import { EmptyState, ErrorMessage, Loading } from '../components/Status';
 import { useCart } from '../hooks/useCart';
 import { useOrderPolling } from '../hooks/useOrderPolling';
+import { useToast } from '../hooks/useToast';
 import styles from './ConfirmationPage.module.css';
 
 export default function ConfirmationPage() {
@@ -16,13 +17,16 @@ export default function ConfirmationPage() {
   const expectSuccess = params.get('redirect_status') === 'succeeded';
   const { order, error, notFound, gaveUp, waiting, restart } = useOrderPolling(id, expectSuccess);
   const { refresh } = useCart();
+  const toast = useToast();
 
   const isPaid = order?.status === 'paid';
 
   // The server empties the cart once the order is paid: show that in the header.
   useEffect(() => {
-    if (isPaid) void refresh();
-  }, [isPaid, refresh]);
+    if (!isPaid) return;
+    void refresh();
+    toast({ message: 'Votre commande est payée.' });
+  }, [isPaid, refresh, toast]);
 
   return (
     <>

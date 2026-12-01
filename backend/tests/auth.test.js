@@ -13,7 +13,7 @@ const { useDatabase } = require('./helpers/db');
 useDatabase();
 beforeEach(() => verifyIdToken.mockReset());
 
-const account = { name: 'Amina', email: 'amina@example.com', password: 'correct horse' };
+const account = { name: 'Amina', email: 'amina@example.com', password: 'correct horse 1' };
 const register = (fields = {}) =>
   request(app)
     .post('/api/auth/register')
@@ -73,6 +73,9 @@ describe('registration', () => {
     [{ password: 'short' }, 'body.password'],
     [{ password: 'é'.repeat(40) }, 'body.password'],
     [{ name: '  ' }, 'body.name'],
+    [{ name: 'R2D2' }, 'body.name'],
+    [{ password: 'only letters here' }, 'body.password'],
+    [{ password: '1234567890' }, 'body.password'],
   ])('rejects %p', async (fields, field) => {
     const response = await register(fields);
 

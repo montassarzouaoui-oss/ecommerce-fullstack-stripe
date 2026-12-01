@@ -1,49 +1,13 @@
-import type { FormEvent, InputHTMLAttributes } from 'react';
+import { useForm } from '../hooks/useForm';
 import type { CustomerDetails, User } from '../types';
 import { readDetails } from '../utils/session';
+import { COUNTRIES, detailsErrors } from '../utils/validation';
+import FormField from './FormField';
 import styles from './DetailsForm.module.css';
 
-interface Field {
-  name: keyof CustomerDetails;
-  label: string;
-  /** Takes the whole width of the form. */
-  wide?: boolean;
-  input: InputHTMLAttributes<HTMLInputElement>;
-}
-
-// The browser checks these limits for quick feedback; the API checks them again.
-const FIELDS: Field[] = [
-  {
-    name: 'fullName',
-    label: 'Nom complet',
-    wide: true,
-    input: { autoComplete: 'name', minLength: 2, maxLength: 80 },
-  },
-  { name: 'email', label: 'Adresse e-mail', input: { type: 'email', autoComplete: 'email' } },
-  {
-    name: 'phone',
-    label: 'Téléphone',
-    input: { type: 'tel', autoComplete: 'tel', pattern: '\\+?[0-9 ().\\-]{6,20}' },
-  },
-  {
-    name: 'address',
-    label: 'Adresse',
-    wide: true,
-    input: { autoComplete: 'street-address', minLength: 3, maxLength: 120 },
-  },
-  { name: 'city', label: 'Ville', input: { autoComplete: 'address-level2', maxLength: 60 } },
-  {
-    name: 'postalCode',
-    label: 'Code postal',
-    input: { autoComplete: 'postal-code', pattern: '[A-Za-z0-9 \\-]{3,12}' },
-  },
-  {
-    name: 'country',
-    label: 'Pays',
-    wide: true,
-    input: { autoComplete: 'country-name', minLength: 2, maxLength: 60 },
-  },
-];
+// Characters that can never be valid are not accepted at all.
+const lettersOnly = (value: string) => value.replace(/[0-9_@#$%^&*()+=[\]{};:"\\|<>/?!]/g, '');
+const phoneOnly = (value: string) => value.replace(/[^0-9+ ().-]/g, '');
 
 interface DetailsFormProps {
   /** Pre-fills the name and email of a signed-in customer. */
@@ -52,22 +16,21 @@ interface DetailsFormProps {
 }
 
 export default function DetailsForm({ user, onSubmit }: DetailsFormProps) {
-  const initial: Partial<CustomerDetails> = {
-    fullName: user?.name,
-    email: user?.email,
-    country: 'Tunisie',
-    ...readDetails(),
-  };
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const details = Object.fromEntries(
-      FIELDS.map(({ name }) => [name, String(form.get(name) ?? '').trim()]),
-    ) as unknown as CustomerDetails;
-
-    onSubmit(details);
-  }
+  const saved = readDetails();
+  const { field, submit, values, errors, submitted } = useForm<CustomerDetails>(
+    {
+      fullName: saved.fullName ?? user?.name ?? '',
+      email: saved.email ?? user?.email ?? '',
+      phone: saved.phone ?? '',
+      address: saved.address ?? '',
+      city: saved.city ?? '',
+      postalCode: saved.postalCode ?? '',
+      country: saved.country ?? 'Tunisie',
+    },
+    detailsErrors,
+  );
+  const country = COUNTRIES[values.country];
+  const mistakes = Object.keys(errors).length;
 
   return (
     <section aria-labelledby="details" className={`card ${styles.panel}`}>
@@ -75,13 +38,63 @@ export default function DetailsForm({ user, onSubmit }: DetailsFormProps) {
       <p className={styles.hint}>
         Nécessaires pour la livraison. Tous les champs sont obligatoires.
       </p>
-      <form onSubmit={submit} className={styles.form}>
-        {FIELDS.map(({ name, label, wide, input }) => (
-          <label key={name} className={wide ? styles.wide : undefined}>
-            {label}
-            <input {...input} name={name} defaultValue={initial[name] ?? ''} required />
-          </label>
-        ))}
+
+      <form onSubmit={submit(onSubmit)} className={styles.form} noValidate>
+        {submitted && mistakes > 0 && (
+          <p role="alert" className={`${styles.wide} ${styles.summary}`}>
+            Veuillez corriger {mistakes} champ(s) avant de continuer.
+          </p>
+        )}
+        <FormField
+          {...field('fullName')}
+          label="Nom complet"
+          className={styles.wide}
+          autoComplete="name"
+          maxLength={80}
+          filter={lettersOnly}
+        />
+        <FormField
+          {...field('email')}
+          label="Adresse e-mail"
+          type="email"
+          autoComplete="email"
+          maxLength={120}
+        />
+        <FormField
+          {...field('phone')}
+          label="Téléphone"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          placeholder="+216 20 123 456"
+          maxLength={25}
+          filter={phoneOnly}
+        />
+        <FormField
+          {...field('address')}
+          label="Adresse"
+          className={styles.wide}
+          autoComplete="street-address"
+          placeholder="Numéro et nom de la rue"
+          maxLength={120}
+        />
+        <FormField {...field('country')} label="Pays" options={Object.keys(COUNTRIES)} />
+        <FormField
+          {...field('city')}
+          label="Ville"
+          autoComplete="address-level2"
+          maxLength={60}
+          filter={lettersOnly}
+        />
+        <FormField
+          {...field('postalCode')}
+          label="Code postal"
+          autoComplete="postal-code"
+          inputMode={country?.numeric ? 'numeric' : 'text'}
+          hint={country && `Exemple : ${country.example}`}
+          maxLength={country?.example.length ?? 12}
+          filter={country?.numeric ? (value) => value.replace(/\D/g, '') : undefined}
+        />
         <button type="submit" className={`button primary ${styles.wide}`}>
           Continuer vers le paiement
         </button>

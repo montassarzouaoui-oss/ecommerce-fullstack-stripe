@@ -1,6 +1,7 @@
 // zod schemas for incoming request data.
 const { z } = require('zod');
-const { PRODUCT_CATEGORIES } = require('./constants');
+const { PRODUCT_CATEGORIES, PRODUCT_SORTS } = require('./constants');
+const rules = require('./validation-rules');
 
 const objectId = z.string().regex(/^[a-f\d]{24}$/i, 'must be a 24 character identifier');
 const cartId = z.uuid('must be a cart identifier (UUID)');
@@ -9,9 +10,16 @@ const quantity = z.number().int().min(1).max(999);
 
 const productParams = z.object({ id: objectId });
 
+// An amount in cents, received as text in the query string.
+const cents = z.coerce.number().int().min(0).max(100_000_000);
+
 const productQuery = z.object({
   category: z.enum(PRODUCT_CATEGORIES).optional(),
   search: z.string().trim().max(100).optional(),
+  sort: z.enum(PRODUCT_SORTS).optional(),
+  minPrice: cents.optional(),
+  maxPrice: cents.optional(),
+  inStock: z.enum(['true', 'false']).optional(),
   // Query string values are text, hence the coercion.
   page: z.coerce.number().int().min(1).max(10000).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(12),
@@ -23,36 +31,44 @@ const cartItemParams = z.object({ cartId, productId: objectId });
 const addItemBody = z.object({ productId: objectId, quantity: quantity.default(1) });
 const updateItemBody = z.object({ quantity });
 
+const text = (min, max) => z.string().trim().min(min).max(max);
+const name = text(2, 80).regex(rules.NAME, 'may only contain letters, spaces, hyphens');
 const email = z.string().trim().toLowerCase().pipe(z.email('must be a valid email'));
-// bcrypt ignores everything after 72 bytes, so longer passwords are refused.
-const password = z
+
+// A new password. bcrypt ignores everything after 72 bytes, so longer ones are refused.
+const newPassword = z
   .string()
   .min(8, 'must have at least 8 characters')
-  .refine((value) => Buffer.byteLength(value) <= 72, 'is too long');
+  .refine((value) => Buffer.byteLength(value) <= 72, 'is too long')
+  .refine((value) => rules.HAS_LETTER.test(value), 'must contain a letter')
+  .refine((value) => rules.HAS_DIGIT.test(value), 'must contain a digit');
 
-const registerBody = z.object({ name: z.string().trim().min(1).max(80), email, password });
+const registerBody = z.object({ name, email, password: newPassword });
+// Signing in never re-checks the rules: they may have changed since registration.
 const loginBody = z.object({ email, password: z.string().min(1).max(200) });
 const googleBody = z.object({ credential: z.string().min(1).max(5000) });
 const mergeBody = z.object({ cartId: cartId.optional() });
 
-const text = (min, max) => z.string().trim().min(min).max(max);
-
 // Contact and delivery details typed before payment.
-const customer = z.object({
-  fullName: text(2, 80),
-  email,
-  phone: z
-    .string()
-    .trim()
-    .regex(/^\+?[0-9 ().-]{6,20}$/, 'must be a valid phone number'),
-  address: text(3, 120),
-  city: text(1, 60),
-  postalCode: z
-    .string()
-    .trim()
-    .regex(/^[A-Za-z0-9 -]{3,12}$/, 'must be a valid postal code'),
-  country: text(2, 60),
-});
+const customer = z
+  .object({
+    fullName: name,
+    email,
+    phone: z.string().trim().max(25).refine(rules.isPhone, 'must be a valid phone number'),
+    address: text(5, 120).regex(rules.HAS_LETTER, 'must include the street name'),
+    city: text(2, 60).regex(rules.NAME, 'may only contain letters, spaces, hyphens'),
+    postalCode: text(3, 12),
+    country: z.enum(rules.COUNTRIES, 'is not a country we deliver to'),
+  })
+  .superRefine(({ country, postalCode }, context) => {
+    if (!rules.POSTAL_CODES[country]?.test(postalCode)) {
+      context.addIssue({
+        code: 'custom',
+        path: ['postalCode'],
+        message: `is not a valid postal code for ${country}`,
+      });
+    }
+  });
 
 const checkoutBody = z.object({ cartId, customer });
 const orderParams = z.object({ id: objectId });

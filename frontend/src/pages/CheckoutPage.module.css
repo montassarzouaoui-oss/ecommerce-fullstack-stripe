@@ -65,7 +65,7 @@
   margin: 0 auto;
   border-radius: 50%;
   background: var(--accent-soft);
-  color: var(--accent-text);
+  color: var(--link);
   place-items: center;
 }
 

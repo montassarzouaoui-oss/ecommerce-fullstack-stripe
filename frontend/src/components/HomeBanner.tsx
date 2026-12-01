@@ -1,0 +1,43 @@
+import { Link } from 'react-router-dom';
+import type { Category } from '../types';
+import { CATEGORY_LABELS } from '../utils/format';
+import styles from './HomeBanner.module.css';
+
+// One representative illustration per category.
+const TILES: [Category, string][] = [
+  ['laptops', 'portable-gamer-16'],
+  ['monitors', 'ecran-34-ultrawide'],
+  ['peripherals', 'clavier-mecanique-azerty'],
+  ['components', 'carte-graphique-12-go'],
+  ['accessories', 'sac-ordinateur-15'],
+];
+
+/** Welcome area of the home page: a banner and shortcuts to the categories. */
+export default function HomeBanner() {
+  return (
+    <>
+      <section className={styles.hero} aria-label="Bienvenue">
+        <div>
+          <p className={styles.eyebrow}>Informatique et accessoires</p>
+          <p className={styles.title}>Équipez-vous pour travailler, créer et jouer.</p>
+          <Link to="/?category=laptops" className="button primary">
+            Voir les ordinateurs portables
+          </Link>
+        </div>
+        <img src="/products/portable-gamer-16.svg" alt="" width="600" height="400" />
+      </section>
+
+      <ul className={styles.tiles}>
+        {TILES.map(([category, slug]) => (
+          <li key={category}>
+            <Link to={`/?category=${category}`} className={`card ${styles.tile}`}>
+              <strong>{CATEGORY_LABELS[category]}</strong>
+              <img src={`/products/${slug}.svg`} alt="" width="600" height="400" />
+              <span>Découvrir</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}

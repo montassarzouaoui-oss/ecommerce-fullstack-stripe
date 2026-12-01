@@ -24,7 +24,7 @@
   height: 2.75rem;
   border-radius: 50%;
   background: var(--accent-soft);
-  color: var(--accent-text);
+  color: var(--link);
   place-items: center;
 }
 
@@ -35,7 +35,7 @@
 }
 
 .order > a:hover {
-  color: var(--accent-text);
+  color: var(--link);
   text-decoration: underline;
 }
 

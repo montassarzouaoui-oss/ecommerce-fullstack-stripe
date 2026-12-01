@@ -31,7 +31,7 @@
 }
 
 .reached .marker {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
+  border-color: var(--cta-hover);
+  background: var(--cta);
+  color: var(--on-cta);
 }

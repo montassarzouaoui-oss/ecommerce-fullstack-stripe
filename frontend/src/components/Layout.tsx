@@ -1,22 +1,55 @@
-import { Outlet } from 'react-router-dom';
-import { useCart } from '../hooks/useCart';
+import { useEffect } from 'react';
+import { Link, Outlet, useLocation } from 'react-router-dom';
+import ToastProvider from '../context/ToastProvider';
+import { CATEGORY_LABELS } from '../utils/format';
 import Header from './Header';
-import NavRail from './NavRail';
 import styles from './Layout.module.css';
 
-/** Common frame of every page: title bar, navigation rail and content. */
+/** Common frame of every page: header, content, footer and notifications. */
 export default function Layout() {
-  const { itemCount } = useCart();
+  const { pathname } = useLocation();
+
+  // A new page starts at the top.
+  useEffect(() => {
+    document.documentElement.scrollTop = 0;
+  }, [pathname]);
 
   return (
-    <>
+    <ToastProvider>
       <Header />
-      <div className={styles.body}>
-        <NavRail cartItemCount={itemCount} />
-        <main className={styles.content}>
-          <Outlet />
-        </main>
-      </div>
-    </>
+      <main className={styles.content}>
+        <Outlet />
+      </main>
+      <footer className={styles.footer}>
+        <button
+          type="button"
+          className={styles.top}
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        >
+          Retour en haut
+        </button>
+        <div className={styles.columns}>
+          <div>
+            <h2>Rayons</h2>
+            {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
+              <Link key={value} to={`/?category=${value}`}>
+                {label}
+              </Link>
+            ))}
+          </div>
+          <div>
+            <h2>Votre commande</h2>
+            <Link to="/cart">Voir le panier</Link>
+            <Link to="/orders">Suivre une commande</Link>
+          </div>
+          <div>
+            <h2>Paiement</h2>
+            <p>Paiement sécurisé par Stripe.</p>
+            <p>Mode test : aucune somme n’est débitée.</p>
+          </div>
+        </div>
+        <p className={styles.legal}>Boutique informatique · projet universitaire</p>
+      </footer>
+    </ToastProvider>
   );
 }

@@ -13,7 +13,7 @@
 
 .summary {
   position: sticky;
-  top: calc(var(--titlebar-height) + 1rem);
+  top: calc(7rem + 1rem);
   display: flex;
   flex-direction: column;
   gap: 0.5rem;

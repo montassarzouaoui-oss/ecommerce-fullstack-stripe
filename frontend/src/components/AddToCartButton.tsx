@@ -1,29 +1,44 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { errorMessage } from '../api/errors';
 import { useCart } from '../hooks/useCart';
-import Icon from './Icon';
+import { useToast } from '../hooks/useToast';
 import type { Product } from '../types';
+import Icon from './Icon';
 import styles from './AddToCartButton.module.css';
 
-type Feedback = { kind: 'added' } | { kind: 'error'; message: string } | null;
+interface AddToCartButtonProps {
+  product: Product;
+  quantity?: number;
+  /** Also offers to go straight to the checkout. */
+  buyNow?: boolean;
+}
 
-export default function AddToCartButton({ product }: { product: Product }) {
+export default function AddToCartButton({ product, quantity = 1, buyNow }: AddToCartButtonProps) {
   const { cart, addItem } = useCart();
   const [adding, setAdding] = useState(false);
-  const [feedback, setFeedback] = useState<Feedback>(null);
+  const toast = useToast();
+  const navigate = useNavigate();
 
   const inCart = cart?.items.find((item) => item.product.id === product.id)?.quantity ?? 0;
   const outOfStock = product.stock === 0;
   const maxReached = !outOfStock && inCart >= product.stock;
+  const unavailable = adding || outOfStock || maxReached;
 
-  async function add() {
+  async function add(thenCheckout: boolean) {
     setAdding(true);
-    setFeedback(null);
     try {
-      await addItem(product.id);
-      setFeedback({ kind: 'added' });
+      await addItem(product.id, quantity);
+      if (thenCheckout) {
+        navigate('/checkout');
+      } else {
+        toast({
+          message: `${product.name} ajouté au panier.`,
+          action: { label: 'Voir le panier', run: () => navigate('/cart') },
+        });
+      }
     } catch (error) {
-      setFeedback({ kind: 'error', message: errorMessage(error) });
+      toast({ message: errorMessage(error), kind: 'error' });
     } finally {
       setAdding(false);
     }
@@ -39,19 +54,24 @@ export default function AddToCartButton({ product }: { product: Product }) {
       <button
         type="button"
         className="button primary"
-        onClick={add}
-        disabled={adding || outOfStock || maxReached}
+        onClick={() => void add(false)}
+        disabled={unavailable}
         // Names the product for screen readers, since the grid repeats this button.
         aria-label={`${label} : ${product.name}`}
       >
         {!outOfStock && !maxReached && <Icon name="cart" size={16} />}
         {label}
       </button>
-      {/* Always present, so that screen readers announce new messages. */}
-      <p aria-live="polite" className={styles.feedback}>
-        {feedback?.kind === 'added' && <span className={styles.added}>Ajouté au panier ✓</span>}
-        {feedback?.kind === 'error' && <span className={styles.error}>{feedback.message}</span>}
-      </p>
+      {buyNow && !outOfStock && !maxReached && (
+        <button
+          type="button"
+          className="button buy"
+          disabled={unavailable}
+          onClick={() => void add(true)}
+        >
+          Acheter maintenant
+        </button>
+      )}
     </div>
   );
 }

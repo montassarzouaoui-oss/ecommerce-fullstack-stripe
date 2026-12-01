@@ -8,11 +8,11 @@ const products = require('../backend/src/utils/seed-data');
 const OUTPUT = path.join(__dirname, '..', 'frontend', 'public', 'products');
 
 const BACKGROUNDS = {
-  laptops: ['#eaf3fc', '#d3e5f7'],
-  monitors: ['#e8f6fb', '#cbe8f4'],
-  peripherals: ['#eef1f8', '#d9dfef'],
-  components: ['#e9f7f3', '#cdeae1'],
-  accessories: ['#fff3e8', '#f8dfc8'],
+  laptops: ['#ffffff', '#eef2f5'],
+  monitors: ['#ffffff', '#eef2f5'],
+  peripherals: ['#ffffff', '#eef2f5'],
+  components: ['#ffffff', '#eef2f5'],
+  accessories: ['#ffffff', '#eef2f5'],
 };
 
 const rect = (x, y, w, h, r, fill, extra = '') =>

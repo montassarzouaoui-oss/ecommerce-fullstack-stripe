@@ -1,30 +1,93 @@
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 1.25rem;
+.layout {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
 }
 
-.chip {
-  padding: 0.3rem 0.85rem;
-  border: 1px solid var(--stroke);
-  border-radius: 2rem;
-  background: var(--surface);
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1rem;
+}
+
+.filterTitle {
+  margin: 0 0 0.25rem;
+  font-weight: 700;
+}
+
+.categories {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.option {
+  padding: 0.2rem 0;
+  border: 0;
+  background: none;
   color: var(--text);
   font: inherit;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
+  text-align: left;
   cursor: pointer;
 }
 
-.chip:hover {
-  border-color: var(--accent-text);
+.option:hover {
+  color: var(--link-hover);
 }
 
 .selected {
-  border-color: transparent;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 600;
+  font-weight: 700;
+}
+
+.selected::before {
+  content: '› ';
+  color: var(--link-hover);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.check input {
+  width: 1.05rem;
+  min-height: 0;
+  height: 1.05rem;
+  accent-color: var(--link);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  padding: 0.65rem 1rem;
+}
+
+.toolbar h1 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.toolbar p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.sort {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
 }
 
 .pagination {
@@ -32,6 +95,23 @@
   align-items: center;
   justify-content: center;
   gap: 1rem;
-  margin-top: 2rem;
+  margin-top: 1.5rem;
   color: var(--muted);
+}
+
+@media (max-width: 52rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .categories {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.9rem;
+  }
+
+  .filterTitle {
+    flex-basis: 100%;
+  }
 }

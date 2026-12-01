@@ -134,7 +134,7 @@ describe('adding to the cart', () => {
     await userEvent.click(addButton('Clavier'));
 
     expect(await cartLink(2)).toBeInTheDocument();
-    expect(screen.getByText('Ajouté au panier ✓')).toBeInTheDocument();
+    expect(screen.getByText('Clavier ajouté au panier.')).toBeInTheDocument();
   });
 
   it('shows why the API refused', async () => {

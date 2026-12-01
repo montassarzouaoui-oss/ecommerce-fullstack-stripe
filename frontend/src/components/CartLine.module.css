@@ -30,7 +30,7 @@
 }
 
 .info a:hover {
-  color: var(--accent-text);
+  color: var(--link);
   text-decoration: underline;
 }
 

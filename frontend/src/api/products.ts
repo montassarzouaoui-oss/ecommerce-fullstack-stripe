@@ -1,7 +1,14 @@
 import type { Category, Paginated, Product } from '../types';
 import { client } from './client';
 
+export type ProductSort = 'name' | 'price_asc' | 'price_desc';
+
 export interface ProductQuery {
+  sort?: ProductSort;
+  /** In cents. */
+  minPrice?: number;
+  maxPrice?: number;
+  inStock?: boolean;
   category?: Category;
   search?: string;
   page?: number;

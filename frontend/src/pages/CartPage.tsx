@@ -5,17 +5,41 @@ import CartLine from '../components/CartLine';
 import Icon from '../components/Icon';
 import { EmptyState, ErrorMessage, Loading } from '../components/Status';
 import { useCart } from '../hooks/useCart';
+import { useToast } from '../hooks/useToast';
+import type { CartItem } from '../types';
 import { formatPrice } from '../utils/format';
 import styles from './CartPage.module.css';
 
 export default function CartPage() {
   const { cart, status, error, total, itemCount, isUpdating, refresh, ...actions } = useCart();
   const [actionError, setActionError] = useState<string | null>(null);
+  const toast = useToast();
 
   /** Runs a cart change and shows why it was refused. */
   function run(change: () => Promise<void>) {
     setActionError(null);
     change().catch((reason: unknown) => setActionError(errorMessage(reason)));
+  }
+
+  function remove({ product, quantity }: CartItem) {
+    run(async () => {
+      await actions.removeItem(product.id);
+      toast({
+        message: `${product.name} retiré du panier.`,
+        kind: 'info',
+        action: {
+          label: 'Annuler',
+          run: () => run(() => actions.addItem(product.id, quantity)),
+        },
+      });
+    });
+  }
+
+  function emptyCart() {
+    run(async () => {
+      await actions.clear();
+      toast({ message: 'Votre panier a été vidé.', kind: 'info' });
+    });
   }
 
   const isEmpty = !cart || cart.items.length === 0;
@@ -50,7 +74,7 @@ export default function CartPage() {
                   onChange={(quantity) =>
                     run(() => actions.updateQuantity(item.product.id, quantity))
                   }
-                  onRemove={() => run(() => actions.removeItem(item.product.id))}
+                  onRemove={() => remove(item)}
                 />
               ))}
             </ul>
@@ -68,7 +92,7 @@ export default function CartPage() {
               type="button"
               className="button subtle"
               disabled={isUpdating}
-              onClick={() => run(actions.clear)}
+              onClick={emptyCart}
             >
               Vider le panier
             </button>

@@ -1,21 +1,17 @@
 .card {
-  position: relative;
   display: flex;
   overflow: hidden;
   flex-direction: column;
-  transition:
-    box-shadow 0.15s,
-    transform 0.15s;
+  transition: box-shadow 0.15s;
 }
 
 .card:hover {
   box-shadow: var(--shadow-raised);
-  transform: translateY(-2px);
 }
 
 .media {
-  border-bottom: 1px solid var(--border);
-  background: var(--surface-alt);
+  overflow: hidden;
+  background: #f3f6f9;
 }
 
 .media img {
@@ -24,13 +20,18 @@
   height: auto;
   aspect-ratio: 3 / 2;
   object-fit: cover;
+  transition: transform 0.25s;
+}
+
+.card:hover .media img {
+  transform: scale(1.05);
 }
 
 .body {
   display: flex;
   flex: 1;
   flex-direction: column;
-  padding: 0.85rem 1rem 0.5rem;
+  padding: 0.75rem 0.85rem 0.35rem;
 }
 
 .category {
@@ -41,8 +42,9 @@
 
 .name {
   flex: 1;
-  margin: 0.1rem 0 0.6rem;
+  margin: 0.15rem 0 0.5rem;
   font-size: 1rem;
+  font-weight: 400;
 }
 
 .name a {
@@ -51,8 +53,7 @@
 }
 
 .name a:hover {
-  color: var(--accent-text);
-  text-decoration: underline;
+  color: var(--link-hover);
 }
 
 .facts {
@@ -60,11 +61,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.65rem;
 }
 
 .price {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: 1.35rem;
   font-weight: 700;
 }

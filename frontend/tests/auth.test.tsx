@@ -38,7 +38,7 @@ beforeEach(() => {
 
 async function fillLogin() {
   await userEvent.type(await screen.findByLabelText(/Adresse e-mail/), 'amina@example.com');
-  await userEvent.type(field(/Mot de passe/), 'correct horse');
+  await userEvent.type(field(/^Mot de passe/), 'correct horse 1');
 }
 
 describe('login page', () => {
@@ -50,7 +50,7 @@ describe('login page', () => {
     await userEvent.click(button('Connexion'));
 
     await waitFor(() => expect(location()).toBe('/cart'));
-    expect(auth.login).toHaveBeenCalledWith('amina@example.com', 'correct horse');
+    expect(auth.login).toHaveBeenCalledWith('amina@example.com', 'correct horse 1');
     expect(auth.mergeCart).toHaveBeenCalledWith('cart-1');
     expect(localStorage.getItem('token')).toBe('token-1');
     expect(screen.getByRole('link', { name: 'Bonjour Amina' })).toBeInTheDocument();
@@ -74,10 +74,11 @@ describe('login page', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Créer un compte' }));
     await userEvent.type(field(/^Nom/), 'Amina');
     await fillLogin();
+    await userEvent.type(field(/Confirmer le mot de passe/), 'correct horse 1');
     await userEvent.click(button('Créer mon compte'));
 
     await waitFor(() =>
-      expect(auth.register).toHaveBeenCalledWith('Amina', 'amina@example.com', 'correct horse'),
+      expect(auth.register).toHaveBeenCalledWith('Amina', 'amina@example.com', 'correct horse 1'),
     );
   });
 

@@ -2,17 +2,37 @@ const Product = require('../models/product.model');
 const { notFound } = require('../utils/api-error');
 const { presentProduct } = require('../utils/presenters');
 
-async function listProducts({ category, search, page, limit }) {
+// _id last keeps pages stable when two products are equal on the first criterion.
+const SORTS = {
+  name: { name: 1, _id: 1 },
+  price_asc: { price: 1, _id: 1 },
+  price_desc: { price: -1, _id: 1 },
+};
+
+function buildFilter({ category, search, minPrice, maxPrice, inStock }) {
   const filter = {};
   if (category) filter.category = category;
   if (search) filter.$text = { $search: search };
+  if (inStock === 'true') filter.stock = { $gt: 0 };
+  if (minPrice !== undefined || maxPrice !== undefined) {
+    filter.price = {
+      ...(minPrice !== undefined && { $gte: minPrice }),
+      ...(maxPrice !== undefined && { $lte: maxPrice }),
+    };
+  }
+  return filter;
+}
 
-  // Best matches first when searching, alphabetical otherwise. _id keeps pages stable.
-  const sort = search ? { score: { $meta: 'textScore' }, _id: 1 } : { name: 1, _id: 1 };
+async function listProducts(query) {
+  const { search, sort, page, limit } = query;
+  const filter = buildFilter(query);
+
+  // Without an explicit choice: best matches first when searching, alphabetical otherwise.
+  const order = SORTS[sort] ?? (search ? { score: { $meta: 'textScore' }, _id: 1 } : SORTS.name);
 
   const [products, total] = await Promise.all([
     Product.find(filter)
-      .sort(sort)
+      .sort(order)
       .skip((page - 1) * limit)
       .limit(limit)
       .lean(),

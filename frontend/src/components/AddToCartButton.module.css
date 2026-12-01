@@ -1,19 +1,10 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
 .wrapper > button {
   width: 100%;
-}
-
-.feedback {
-  min-height: 1.3em;
-  margin: 0.35rem 0 0;
-  font-size: 0.8rem;
-  text-align: center;
-}
-
-.added {
-  color: var(--success);
-  font-weight: 600;
-}
-
-.error {
-  color: var(--danger);
 }

@@ -1,12 +1,14 @@
 import { Link } from 'react-router-dom';
 import Icon from '../components/Icon';
 import { useAuth } from '../hooks/useAuth';
+import { useToast } from '../hooks/useToast';
 import { initials } from '../utils/initials';
 import styles from './AccountPage.module.css';
 
 /** Only reachable through RequireAuth. */
 export default function AccountPage() {
   const { user, signOut } = useAuth();
+  const toast = useToast();
   if (!user) return null;
 
   return (
@@ -30,7 +32,14 @@ export default function AccountPage() {
             <Icon name="orders" size={16} />
             Voir mes commandes
           </Link>
-          <button type="button" className="button" onClick={signOut}>
+          <button
+            type="button"
+            className="button"
+            onClick={() => {
+              signOut();
+              toast({ message: 'Vous êtes déconnecté.', kind: 'info' });
+            }}
+          >
             <Icon name="signOut" size={16} />
             Se déconnecter
           </button>

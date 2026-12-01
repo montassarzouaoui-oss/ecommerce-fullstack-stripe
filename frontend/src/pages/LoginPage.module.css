@@ -19,8 +19,8 @@
   height: 3.25rem;
   margin: 0 auto;
   border-radius: var(--radius-large);
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--cta);
+  color: var(--on-cta);
   place-items: center;
 }
 
@@ -45,7 +45,7 @@
 .switch {
   border: 0;
   background: none;
-  color: var(--accent-text);
+  color: var(--link);
   font: inherit;
   cursor: pointer;
 }

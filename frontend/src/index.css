@@ -1,48 +1,49 @@
 /*
- * Design tokens and base styles, inspired by Microsoft's Fluent 2 design language
- * (neutral surfaces, a single blue accent, small radii, soft elevation).
+ * Design tokens and base styles of a marketplace look: dark header, white product
+ * cards on a light grey page, yellow call-to-action buttons.
  * Component styles live next to each component, in CSS Modules.
  */
 :root {
   color-scheme: light dark;
 
-  --accent: #0f6cbd;
-  --accent-hover: #115ea3;
-  --accent-pressed: #0c3b5e;
-  --accent-soft: #ebf3fc;
-  --accent-text: #115ea3;
-  --on-accent: #ffffff;
+  --header: #131921;
+  --subheader: #232f3e;
+  --header-text: #ffffff;
+  --header-muted: #c8d1dc;
 
-  --titlebar: #0f2a47;
-  --titlebar-text: #ffffff;
-  --rail: #e9eef4;
-  --bg: #f4f6f9;
+  --cta: #ffd814;
+  --cta-hover: #f7ca00;
+  --buy: #ffa41c;
+  --buy-hover: #fa8900;
+  --on-cta: #0f1111;
+  --highlight: #febd69;
+
+  --link: #007185;
+  --link-hover: #c7511f;
+  --accent-soft: #e6f4f5;
+
+  --bg: #eaeded;
   --surface: #ffffff;
-  --surface-alt: #fafafa;
-  --text: #242424;
-  --muted: #616161;
-  --border: #e0e0e0;
-  --stroke: #d1d1d1;
-  --stroke-strong: #616161;
+  --surface-alt: #f7f8f8;
+  --text: #0f1111;
+  --muted: #565959;
+  --border: #d5d9d9;
+  --stroke: #8d9096;
 
-  --success: #0e700e;
-  --success-soft: #f1faf1;
-  --warning: #8a3707;
-  --warning-soft: #fff4ce;
-  --danger: #b10e1c;
-  --danger-soft: #fdf3f4;
+  --success: #007600;
+  --success-soft: #f0fbf0;
+  --warning: #a15c00;
+  --warning-soft: #fff6db;
+  --danger: #b12704;
+  --danger-soft: #fcefec;
 
-  --radius: 4px;
+  --radius: 6px;
   --radius-large: 8px;
-  --shadow: 0 0 2px rgb(0 0 0 / 12%), 0 2px 4px rgb(0 0 0 / 10%);
-  --shadow-raised: 0 0 2px rgb(0 0 0 / 12%), 0 8px 16px rgb(0 0 0 / 14%);
-
-  --titlebar-height: 3rem;
-  --rail-width: 5rem;
+  --shadow: 0 1px 3px rgb(15 17 17 / 8%);
+  --shadow-raised: 0 4px 16px rgb(15 17 17 / 16%);
 
   --font:
-    'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto,
-    'Helvetica Neue', sans-serif;
+    'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif;
 
   color: var(--text);
   font-family: var(--font);
@@ -52,29 +53,27 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --accent: #115ea3;
-    --accent-hover: #0f6cbd;
-    --accent-pressed: #0c3b5e;
-    --accent-soft: #10304f;
-    --accent-text: #62abf5;
+    --header: #0b0f14;
+    --subheader: #18202b;
 
-    --titlebar: #0c1b2c;
-    --rail: #0f1318;
-    --bg: #171b21;
-    --surface: #20262e;
-    --surface-alt: #1c2128;
-    --text: #ffffff;
-    --muted: #adadad;
-    --border: #333c47;
-    --stroke: #666666;
-    --stroke-strong: #adadad;
+    --link: #5fd0e0;
+    --link-hover: #ff9a6b;
+    --accent-soft: #12333a;
 
-    --success: #54b054;
-    --success-soft: #052505;
-    --warning: #fce100;
-    --warning-soft: #433519;
-    --danger: #eeacb2;
-    --danger-soft: #3b0509;
+    --bg: #0f1111;
+    --surface: #1b1e1f;
+    --surface-alt: #232728;
+    --text: #f2f3f3;
+    --muted: #a8adad;
+    --border: #353a3b;
+    --stroke: #6f7577;
+
+    --success: #5cc95c;
+    --success-soft: #10260f;
+    --warning: #ffcc66;
+    --warning-soft: #33270c;
+    --danger: #ff9b85;
+    --danger-soft: #33140d;
   }
 }
 
@@ -90,13 +89,16 @@ body {
 }
 
 a {
-  color: var(--accent-text);
+  color: var(--link);
+}
+
+a:hover {
+  color: var(--link-hover);
 }
 
 h1,
 h2,
 h3 {
-  font-weight: 600;
   line-height: 1.25;
 }
 
@@ -113,54 +115,63 @@ img {
   max-width: 100%;
 }
 
-/* Buttons */
+/* Buttons are pills: grey for secondary actions, yellow to continue, orange to buy. */
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  min-height: 2.15rem;
-  padding: 0.35rem 0.9rem;
-  border: 1px solid var(--stroke);
-  border-radius: var(--radius);
+  min-height: 2.2rem;
+  padding: 0.35rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 2rem;
   background: var(--surface);
+  box-shadow: var(--shadow);
   color: var(--text);
   font: inherit;
-  font-weight: 600;
+  font-size: 0.9rem;
   text-decoration: none;
   cursor: pointer;
-  transition:
-    background-color 0.12s,
-    border-color 0.12s;
 }
 
 .button:hover {
-  background: var(--bg);
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+.button.primary,
+.button.buy {
+  border-color: transparent;
+  color: var(--on-cta);
+  font-weight: 600;
 }
 
 .button.primary {
-  border-color: transparent;
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--cta);
 }
 
 .button.primary:hover {
-  background: var(--accent-hover);
+  background: var(--cta-hover);
 }
 
-.button.primary:active {
-  background: var(--accent-pressed);
+.button.buy {
+  background: var(--buy);
+}
+
+.button.buy:hover {
+  background: var(--buy-hover);
 }
 
 .button.subtle {
   border-color: transparent;
   background: transparent;
-  color: var(--muted);
+  box-shadow: none;
+  color: var(--link);
 }
 
 .button.subtle:hover {
-  background: var(--bg);
-  color: var(--text);
+  background: var(--surface-alt);
+  color: var(--link-hover);
 }
 
 .button.danger:hover {
@@ -169,43 +180,41 @@ img {
 }
 
 .button.icon-only {
-  width: 2.15rem;
+  width: 2.2rem;
   padding: 0;
 }
 
 .button:disabled,
 .button:disabled:hover {
   border-color: var(--border);
-  background: var(--bg);
+  background: var(--surface-alt);
+  box-shadow: none;
   color: var(--muted);
-  opacity: 0.7;
   cursor: not-allowed;
 }
 
-/* Fields: a stronger bottom line that turns violet on focus */
 input,
 select {
-  min-height: 2.15rem;
+  min-height: 2.35rem;
   padding: 0.35rem 0.65rem;
   border: 1px solid var(--stroke);
-  border-bottom-color: var(--stroke-strong);
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--text);
   font: inherit;
 }
 
-input:focus {
-  border-bottom: 2px solid var(--accent);
-  outline: none;
+input:focus,
+select:focus {
+  border-color: var(--link);
+  outline: 3px solid var(--accent-soft);
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent-text);
+  outline: 2px solid var(--highlight);
   outline-offset: 2px;
 }
 
-/* Surfaces and shared layout helpers */
 .card {
   border: 1px solid var(--border);
   border-radius: var(--radius-large);
@@ -214,7 +223,7 @@ input:focus {
 }
 
 .page-header {
-  margin-bottom: 1.25rem;
+  margin-bottom: 1rem;
 }
 
 .page-header p {

@@ -1,0 +1,31 @@
+.form fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.form legend {
+  margin-bottom: 0.4rem;
+  padding: 0;
+  font-weight: 700;
+}
+
+.inputs {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.inputs input {
+  width: 100%;
+  min-width: 0;
+}
+
+.inputs input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.error {
+  margin: 0.25rem 0 0;
+  color: var(--danger);
+  font-size: 0.8rem;
+}

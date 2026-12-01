@@ -12,7 +12,7 @@
   height: 5rem;
   border-radius: 50%;
   background: var(--accent-soft);
-  color: var(--accent-text);
+  color: var(--link);
   font-size: 1.6rem;
   font-weight: 700;
   place-items: center;

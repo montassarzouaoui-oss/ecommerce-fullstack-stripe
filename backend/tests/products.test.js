@@ -40,6 +40,39 @@ describe('GET /api/products', () => {
     expect(body.pagination).toMatchObject({ page: 2, total: 3, totalPages: 2 });
   });
 
+  it('sorts by price in both directions', async () => {
+    await Product.updateOne({ name: 'Clavier' }, { price: 3000 });
+    await Product.updateOne({ name: 'Souris' }, { price: 1000 });
+    await Product.updateOne({ name: 'Écran incurvé' }, { price: 2000 });
+
+    expect(names(await list('?sort=price_asc'))).toEqual(['Souris', 'Écran incurvé', 'Clavier']);
+    expect(names(await list('?sort=price_desc'))).toEqual(['Clavier', 'Écran incurvé', 'Souris']);
+  });
+
+  it('filters by price range, limits included', async () => {
+    await Product.updateOne({ name: 'Clavier' }, { price: 3000 });
+    await Product.updateOne({ name: 'Souris' }, { price: 1000 });
+    await Product.updateOne({ name: 'Écran incurvé' }, { price: 2000 });
+
+    expect(names(await list('?minPrice=2000'))).toEqual(['Clavier', 'Écran incurvé']);
+    expect(names(await list('?maxPrice=2000'))).toEqual(['Souris', 'Écran incurvé']);
+    expect(names(await list('?minPrice=1500&maxPrice=2500'))).toEqual(['Écran incurvé']);
+  });
+
+  it('can hide what is out of stock', async () => {
+    await Product.updateOne({ name: 'Souris' }, { stock: 0 });
+
+    expect(names(await list('?inStock=true'))).not.toContain('Souris');
+    expect(names(await list('?inStock=false'))).toContain('Souris');
+  });
+
+  it.each(['sort=random', 'minPrice=-1', 'maxPrice=abc', 'inStock=yes'])(
+    'rejects %s',
+    async (query) => {
+      expect((await request(app).get(`/api/products?${query}`)).status).toBe(400);
+    },
+  );
+
   it('filters by category', async () => {
     expect(names(await list('?category=peripherals'))).toEqual(['Clavier', 'Souris']);
   });
