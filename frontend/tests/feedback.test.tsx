@@ -179,7 +179,7 @@ describe('catalog filters', () => {
     renderApp('/');
 
     move('Prix minimum', 300);
-    expect(slider('Prix minimum')).toHaveAttribute('aria-valuetext', '300\u00a0DT');
+    expect(slider('Prix minimum')).toHaveAttribute('aria-valuetext', '300 DT');
     expect(location()).toBe('/');
 
     release('Prix minimum');
@@ -203,7 +203,7 @@ describe('catalog filters', () => {
     move('Prix minimum', 3000);
     release('Prix minimum');
 
-    expect(location()).toBe('/?max=300&min=250');
+    expect(location()).toBe('/?max=300&min=275');
   });
 
   it('follows the address when the price filter is removed', async () => {
@@ -217,11 +217,46 @@ describe('catalog filters', () => {
     expect(slider('Prix maximum')).toHaveValue(String(PRICE_STEPS.length - 1));
   });
 
+  const field = (name: string) => screen.getByRole('textbox', { name });
+
+  it('applies amounts typed by hand, exactly as written', async () => {
+    renderApp('/');
+    const user = userEvent.setup();
+
+    await user.type(field('Saisir le prix minimum'), '1a35');
+    await user.type(field('Saisir le prix maximum'), '12345678{Enter}');
+
+    expect(location()).toBe('/?min=135&max=12345');
+    expect(slider('Prix minimum')).toHaveAttribute('aria-valuetext', '135 DT');
+    expect(field('Saisir le prix maximum')).toHaveValue('12345');
+  });
+
+  it('applies a typed amount when its field is left', async () => {
+    renderApp('/?max=300');
+    const user = userEvent.setup();
+
+    await user.clear(field('Saisir le prix maximum'));
+    await user.type(field('Saisir le prix maximum'), '455');
+    await user.tab();
+
+    expect(location()).toBe('/?max=455');
+  });
+
+  it('refuses typed amounts in the wrong order', async () => {
+    renderApp('/?max=100');
+    const user = userEvent.setup();
+
+    await user.type(field('Saisir le prix minimum'), '500{Enter}');
+
+    expect(screen.getByText('Le minimum dépasse le maximum.')).toBeInTheDocument();
+    expect(location()).toBe('/?max=100');
+  });
+
   it('places a hand-written limit on the closest position', () => {
     renderApp('/?min=310&max=abc');
 
-    expect(slider('Prix minimum')).toHaveAttribute('aria-valuetext', '300\u00a0DT');
-    expect(slider('Prix maximum').getAttribute('aria-valuetext')).toMatch(/et \+$/);
+    expect(slider('Prix minimum')).toHaveValue(String(PRICE_STEPS.indexOf(300)));
+    expect(slider('Prix maximum')).toHaveAttribute('aria-valuetext', 'Sans limite');
   });
 });
 

@@ -18,28 +18,114 @@
   text-transform: uppercase;
 }
 
-.values {
+.fields {
   display: flex;
   clear: both;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem;
-  margin: 0 0 0.5rem;
+  gap: 0.5rem;
 }
 
-.values strong {
-  padding: 0.25rem 0.6rem;
+.field {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.amount {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0 0.5rem;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: var(--surface-alt);
-  font-size: 0.82rem;
+  background: var(--surface);
+  color: var(--text);
+  cursor: text;
+}
+
+.amount:hover {
+  border-color: var(--stroke);
+}
+
+.amount:focus-within {
+  border-color: var(--link);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.amount:has(input[aria-invalid='true']) {
+  border-color: var(--danger);
+}
+
+/* The box around the field draws the border and the focus ring. */
+.amount input,
+.amount input:focus {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.2rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  outline: none;
+  color: var(--text);
+  font-size: 0.9rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+
+.amount abbr {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.error {
+  margin: 0.25rem 0 0.35rem;
+  color: var(--danger);
+  font-size: 0.78rem;
+}
+
+.error:empty {
+  margin-bottom: 0.1rem;
+}
+
+/* The numbers under the track, each below the position of its amount. */
+.marks {
+  position: relative;
+  height: 1.5rem;
+  margin: 0 0.65rem;
+  color: var(--muted);
+  font-size: 0.66rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.marks span {
+  position: absolute;
+  top: 0.4rem;
+  left: calc(var(--at) * 100%);
+  transform: translateX(-50%);
   white-space: nowrap;
 }
 
-.values span {
-  color: var(--muted);
+/* The last number is long: shifted left so that it stays inside the sidebar. */
+.marks span:last-child {
+  transform: translateX(-75%);
+}
+
+.marks span:last-child::before {
+  left: 75%;
+}
+
+/* A small tick above each number. */
+.marks span::before {
+  position: absolute;
+  top: -0.4rem;
+  left: 50%;
+  width: 1px;
+  height: 0.3rem;
+  background: var(--stroke);
+  content: '';
 }
 
 /* Two range inputs on top of each other; only their handles catch the pointer. */
@@ -116,7 +202,9 @@
   cursor: grabbing;
 }
 
+.slider input:focus,
 .slider input:focus-visible {
+  border: 0;
   outline: none;
 }
 

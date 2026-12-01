@@ -1,13 +1,26 @@
 // The positions of the price slider, in dinars. They are closer together at the low
 // end, where most products are: an even scale would make small budgets hard to pick.
-export const PRICE_STEPS = [
-  0, 20, 40, 60, 80, 100, 150, 200, 250, 300, 400, 500, 600, 750, 1000, 1250, 1500, 2000, 2500,
-  3000, 4000, 5000, 6000, 7500, 9000,
+
+/** [first amount, last amount, step] */
+const BANDS = [
+  [0, 100, 10],
+  [125, 500, 25],
+  [550, 1500, 50],
+  [1600, 3000, 100],
+  [3250, 6000, 250],
+  [6500, 9000, 500],
 ];
 
-const LAST = PRICE_STEPS.length - 1;
+export const PRICE_STEPS = BANDS.flatMap(([first, last, step]) =>
+  Array.from({ length: (last - first) / step + 1 }, (_, index) => first + index * step),
+);
 
-/** The position closest to a limit written in the address, or `fallback` without one. */
+export const LAST_STEP = PRICE_STEPS.length - 1;
+
+/** The numbers written under the track. */
+export const PRICE_MARKS = [0, 100, 500, 1500, 3000, 9000];
+
+/** The position closest to an amount, or `fallback` when there is no limit. */
 export function stepOf(dinars: string, fallback: number): number {
   if (!/^\d{1,5}$/.test(dinars)) return fallback;
 
@@ -15,6 +28,4 @@ export function stepOf(dinars: string, fallback: number): number {
   return PRICE_STEPS.reduce((best, _, step) => (distance(step) < distance(best) ? step : best), 0);
 }
 
-/** The right end means "no upper limit". */
-export const priceLabel = (step: number): string =>
-  `${PRICE_STEPS[step].toLocaleString('fr-FR')}\u00a0DT${step === LAST ? ' et +' : ''}`;
+export const formatDinars = (dinars: number): string => dinars.toLocaleString('fr-FR');
