@@ -18,6 +18,8 @@ export interface Product {
   price: number;
   category: Category;
   stock: number;
+  /** Announced and not yet in stock. */
+  incoming: boolean;
   imageUrl: string;
 }
 

@@ -46,7 +46,8 @@
 }
 
 .inStock,
-.outOfStock {
+.outOfStock,
+.incoming {
   margin: 0;
   font-size: 1.1rem;
 }
@@ -57,6 +58,10 @@
 
 .outOfStock {
   color: var(--danger);
+}
+
+.incoming {
+  color: var(--link);
 }
 
 .quantity {

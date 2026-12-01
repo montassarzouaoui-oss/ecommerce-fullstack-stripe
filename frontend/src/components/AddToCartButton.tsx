@@ -45,7 +45,7 @@ export default function AddToCartButton({ product, quantity = 1, buyNow }: AddTo
   }
 
   let label = 'Ajouter au panier';
-  if (outOfStock) label = 'Rupture de stock';
+  if (outOfStock) label = product.incoming ? 'En arrivage' : 'Rupture de stock';
   else if (maxReached) label = 'Quantité maximale atteinte';
   else if (adding) label = 'Ajout…';
 

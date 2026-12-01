@@ -6,6 +6,7 @@ const Product = require('../src/models/product.model');
 const User = require('../src/models/user.model');
 const { PRODUCT_CATEGORIES } = require('../src/utils/constants');
 const seedData = require('../src/utils/seed-data');
+const Catalog = require('../src/models/product.model');
 
 const anId = () => new mongoose.Types.ObjectId();
 /** Names of the invalid fields (empty when the document is valid). */
@@ -128,5 +129,17 @@ describe('seed data', () => {
 
   it('covers every category', async () => {
     expect(new Set(seedData.map((p) => p.category))).toEqual(new Set(PRODUCT_CATEGORIES));
+  });
+});
+
+describe('products on their way', () => {
+  it('cannot already have stock', () => {
+    const { incoming, stock, ...base } = seedData[0];
+
+    expect(new Catalog({ ...base, stock: 3, incoming: true }).validateSync().errors).toHaveProperty(
+      'incoming',
+    );
+    expect(new Catalog({ ...base, stock: 0, incoming: true }).validateSync()).toBeUndefined();
+    expect([incoming, stock]).toEqual([false, 12]);
   });
 });

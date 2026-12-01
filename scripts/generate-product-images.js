@@ -415,7 +415,46 @@ const cable = () =>
   rect(452, 304, 36, 34, 4, 'url(#metal)') +
   rect(176, 124, 42, 10, 5, '#47a0f0');
 
+const cleaningKit = () =>
+  shadow(300, 336, 170) +
+  rect(196, 158, 104, 172, 26, 'url(#screen)') +
+  rect(222, 126, 52, 40, 6, 'url(#metal)') +
+  shape('M214 92 H296 L286 130 H222Z', 'url(#dark)') +
+  line('M312 98 L346 86 M312 112 H350 M312 126 L344 142', '#47a0f0', 6) +
+  rect(214, 214, 68, 62, 8, '#ffffff', 'opacity="0.85"') +
+  shape('M330 236 L452 214 L470 318 L346 330Z', '#7cc0ff') +
+  line('M356 254 L440 240 M362 284 L450 270', '#ffffff', 5, 'opacity="0.7"');
+
+const thermalPaste = () =>
+  shadow(300, 306, 210) +
+  line('M104 200 H150', '#6d8fb0', 12) +
+  rect(146, 172, 250, 56, 14, 'url(#metal)') +
+  rect(186, 182, 150, 36, 6, 'url(#dark)') +
+  rect(214, 195, 92, 10, 5, '#47a0f0') +
+  rect(392, 156, 20, 88, 6, 'url(#dark)') +
+  rect(410, 188, 70, 24, 4, '#8a9bae') +
+  rect(476, 166, 18, 68, 6, 'url(#dark)') +
+  circle(98, 200, 10, '#c9d4de');
+
+const adapter = () =>
+  shadow(300, 314, 200) +
+  line('M196 196 C140 196 150 280 96 272', '#22344a', 14) +
+  rect(58, 254, 54, 36, 10, 'url(#metal)') +
+  rect(186, 150, 270, 104, 24, 'url(#dark)') +
+  shape('M372 180 H430 L420 224 H382Z', '#0b1520', 'stroke="#c9d4de" stroke-width="5"') +
+  rect(224, 194, 96, 14, 7, '#47a0f0');
+
 const DRAWINGS = {
+  'portable-gamer-18': () => laptop({ width: 400, lid: 'url(#dark)' }),
+  'ecran-oled-27': () => monitor({ width: 390, height: 230 }),
+  'casque-sans-fil-bluetooth': headset,
+  'processeur-16-coeurs': processor,
+  'carte-graphique-16-go': graphicsCard,
+  'ssd-nvme-4-to': ssd,
+  'souris-filaire': () => mouse({ accent: '#8a9bae', side: '#8a9bae' }),
+  'spray-nettoyant-ecran': cleaningKit,
+  'pate-thermique': thermalPaste,
+  'adaptateur-usb-c-hdmi': adapter,
   'portable-etudiant-14': () => laptop({ width: 280 }),
   'portable-creation-17': () => laptop({ width: 380, lid: 'url(#dark)' }),
   'portable-convertible-13': convertible,

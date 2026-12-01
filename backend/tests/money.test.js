@@ -14,7 +14,17 @@ describe('conversion to the charged currency', () => {
   it('keeps whole millimes in the sample catalog', () => {
     for (const { price } of seedData) {
       expect(Number.isInteger(price)).toBe(true);
-      expect(price % 1000).toBe(0);
+      // Stripe-friendly and readable: never finer than 100 millimes.
+      expect(price % 100).toBe(0);
     }
+  });
+
+  it('offers a wide range of prices and some products on their way', () => {
+    const prices = seedData.map((product) => product.price);
+
+    expect(Math.min(...prices)).toBeLessThan(20000);
+    expect(Math.max(...prices)).toBeGreaterThan(5000000);
+    expect(new Set(prices).size).toBe(prices.length);
+    expect(seedData.filter((product) => product.incoming).length).toBeGreaterThanOrEqual(5);
   });
 });

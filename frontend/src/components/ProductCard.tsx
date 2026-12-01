@@ -19,7 +19,7 @@ export default function ProductCard({ product }: { product: Product }) {
         </h2>
         <div className={styles.facts}>
           <p className={styles.price}>{formatPrice(product.price)}</p>
-          <StockBadge stock={product.stock} />
+          <StockBadge stock={product.stock} incoming={product.incoming} />
         </div>
         <AddToCartButton product={product} />
       </div>

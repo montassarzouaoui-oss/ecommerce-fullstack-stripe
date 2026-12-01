@@ -31,3 +31,8 @@
   background: var(--danger-soft);
   color: var(--danger);
 }
+
+.incoming {
+  background: var(--accent-soft);
+  color: var(--link);
+}

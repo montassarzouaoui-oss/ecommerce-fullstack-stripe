@@ -32,9 +32,13 @@ function BuyBox({ product }: { product: Product }) {
   return (
     <aside className={`card ${styles.buyBox}`} aria-label="Acheter">
       <p className={styles.price}>{formatPrice(product.price)}</p>
-      <p className={product.stock > 0 ? styles.inStock : styles.outOfStock}>
-        {product.stock > 0 ? `En stock : ${product.stock}` : 'Rupture de stock'}
-      </p>
+      {product.incoming ? (
+        <p className={styles.incoming}>En arrivage : bientôt disponible</p>
+      ) : (
+        <p className={product.stock > 0 ? styles.inStock : styles.outOfStock}>
+          {product.stock > 0 ? `En stock : ${product.stock}` : 'Rupture de stock'}
+        </p>
+      )}
       {inCart > 0 && <p className={styles.note}>Déjà {inCart} dans votre panier.</p>}
       {available > 1 && (
         <div className={styles.quantity}>
@@ -88,7 +92,7 @@ export default function ProductPage() {
             <img src={product.imageUrl} alt="" width="600" height="400" className={styles.image} />
             <div className={`card ${styles.details}`}>
               <h1>{product.name}</h1>
-              <StockBadge stock={product.stock} />
+              <StockBadge stock={product.stock} incoming={product.incoming} />
               <h2>À propos de ce produit</h2>
               <p>{product.description}</p>
             </div>

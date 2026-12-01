@@ -16,6 +16,7 @@ function CategoryBar() {
   const onCatalog = pathname === '/';
   const category = params.get('category') ?? '';
   const deals = params.get('inStock') === 'true' && params.get('sort') === 'price_asc';
+  const incoming = params.get('incoming') === 'true';
   const current = (selected: boolean) => (onCatalog && selected ? 'page' : undefined);
 
   return (
@@ -24,13 +25,17 @@ function CategoryBar() {
         <Link
           key={value}
           to={value ? `/?category=${value}` : '/'}
-          // "Everything" is not current while the special selection below is shown.
-          aria-current={current(value === category && !(value === '' && deals))}
+          // "Everything" is not current while a special selection below is shown.
+          aria-current={current(value === category && !(value === '' && (deals || incoming)))}
         >
           <Icon name={icon} size={17} />
           {label}
         </Link>
       ))}
+      <Link to="/?incoming=true" aria-current={current(incoming && !category)}>
+        <Icon name="truck" size={17} />
+        En arrivage
+      </Link>
       <Link
         to="/?inStock=true&sort=price_asc"
         className={styles.deals}

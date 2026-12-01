@@ -9,11 +9,16 @@ const SORTS = {
   price_desc: { price: -1, _id: 1 },
 };
 
-function buildFilter({ category, search, minPrice, maxPrice, inStock }) {
+function buildFilter({ category, search, minPrice, maxPrice, inStock, incoming }) {
   const filter = {};
   if (category) filter.category = category;
   if (search) filter.$text = { $search: search };
   if (inStock === 'true') filter.stock = { $gt: 0 };
+  if (incoming === 'true') {
+    filter.incoming = true;
+    // Asking for both "in stock" and "on its way" rightly finds nothing.
+    filter.stock ??= 0;
+  }
   if (minPrice !== undefined || maxPrice !== undefined) {
     filter.price = {
       ...(minPrice !== undefined && { $gte: minPrice }),

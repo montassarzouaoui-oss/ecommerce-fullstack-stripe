@@ -9,6 +9,7 @@ export function makeProduct(overrides: Partial<Product> = {}): Product {
     price: 49900,
     category: 'peripherals',
     stock: 5,
+    incoming: false,
     imageUrl: 'https://img.test/clavier.png',
     ...overrides,
   };

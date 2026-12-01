@@ -40,6 +40,7 @@ export default function CatalogPage() {
   const min = params.get('min') ?? '';
   const max = params.get('max') ?? '';
   const inStock = params.get('inStock') === 'true';
+  const incoming = params.get('incoming') === 'true';
   const page = Math.max(1, Number.parseInt(params.get('page') ?? '1', 10) || 1);
 
   const query = {
@@ -49,6 +50,7 @@ export default function CatalogPage() {
     minPrice: toMillimes(min),
     maxPrice: toMillimes(max),
     inStock: inStock || undefined,
+    incoming: incoming || undefined,
     page,
   };
   const { data, error, loading, reload } = useApiData(JSON.stringify(query), () =>
@@ -68,7 +70,8 @@ export default function CatalogPage() {
 
   const totalPages = data?.pagination.totalPages ?? 0;
   const filtered = [...params.keys()].length > 0;
-  const heading = category ? CATEGORY_LABELS[category] : 'Tous les produits';
+  const everything = incoming ? 'En arrivage' : 'Tous les produits';
+  const heading = category ? CATEGORY_LABELS[category] : everything;
 
   // What currently narrows the list, each removable on its own.
   const active: { label: string; clear: Record<string, string> }[] = [];
@@ -81,6 +84,7 @@ export default function CatalogPage() {
     active.push({ label, clear: { min: '', max: '' } });
   }
   if (inStock) active.push({ label: 'En stock', clear: { inStock: '' } });
+  if (incoming) active.push({ label: 'En arrivage', clear: { incoming: '' } });
 
   return (
     <>
@@ -129,7 +133,20 @@ export default function CatalogPage() {
             <input
               type="checkbox"
               checked={inStock}
-              onChange={(event) => setFilters({ inStock: event.target.checked ? 'true' : '' })}
+              onChange={(event) =>
+                setFilters({ inStock: event.target.checked ? 'true' : '', incoming: '' })
+              }
+            />
+          </label>
+
+          <label className={styles.check}>
+            En arrivage uniquement
+            <input
+              type="checkbox"
+              checked={incoming}
+              onChange={(event) =>
+                setFilters({ incoming: event.target.checked ? 'true' : '', inStock: '' })
+              }
             />
           </label>
 

@@ -10,6 +10,7 @@ function presentProduct(product) {
     price: product.price,
     category: product.category,
     stock: product.stock,
+    incoming: Boolean(product.incoming) && product.stock === 0,
     imageUrl: product.imageUrl,
   };
 }

@@ -33,6 +33,8 @@ const PATHS = {
   arrowDown: 'M12 5v14M6 13l6 6 6-6',
   letters: 'M4 18l4-12 4 12M5.500 14h5M15 6h5l-5 12h5',
   tag: 'M4 4h7l9 9-7 7-9-9V4zM8.500 8.500h.01',
+  truck:
+    'M3 6h11v10H3zM14 10h4l3 3v3h-7M7 16.500a1.500 1.500 0 100 3 1.500 1.500 0 000-3zM17 16.500a1.500 1.500 0 100 3 1.500 1.500 0 000-3z',
 } as const;
 
 export type IconName = keyof typeof PATHS;

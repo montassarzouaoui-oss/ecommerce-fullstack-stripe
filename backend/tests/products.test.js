@@ -73,6 +73,24 @@ describe('GET /api/products', () => {
     },
   );
 
+  it('marks and filters the products on their way', async () => {
+    await Product.updateOne({ name: 'Souris' }, { stock: 0, incoming: true });
+
+    const body = await list('?incoming=true');
+
+    expect(names(body)).toEqual(['Souris']);
+    expect(body.data[0].incoming).toBe(true);
+    expect(names(await list('?incoming=true&inStock=true'))).toEqual([]);
+    expect(names(await list('?incoming=false'))).toHaveLength(3);
+  });
+
+  it('no longer calls a product incoming once it has stock', async () => {
+    await Product.updateOne({ name: 'Souris' }, { stock: 2, incoming: true });
+
+    expect(names(await list('?incoming=true'))).toEqual([]);
+    expect((await list()).data.every((product) => product.incoming === false)).toBe(true);
+  });
+
   it('filters by category', async () => {
     expect(names(await list('?category=peripherals'))).toEqual(['Clavier', 'Souris']);
   });

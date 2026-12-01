@@ -200,6 +200,40 @@ describe('catalog filters', () => {
   });
 });
 
+describe('products on their way', () => {
+  const coming = makeProduct({ id: 'p9', name: 'Écran OLED', stock: 0, incoming: true });
+
+  it('are announced and cannot be bought yet', async () => {
+    jest.mocked(productsApi.getProduct).mockResolvedValue(coming);
+    renderApp('/products/p9');
+
+    expect(await screen.findByText('En arrivage : bientôt disponible')).toBeInTheDocument();
+    expect(button(/En arrivage : Écran OLED/)).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Acheter maintenant' })).not.toBeInTheDocument();
+  });
+
+  it('can be listed alone, instead of what is in stock', async () => {
+    renderApp('/?inStock=true');
+
+    await userEvent.click(screen.getByRole('checkbox', { name: 'En arrivage uniquement' }));
+
+    expect(location()).toBe('/?incoming=true');
+    await waitFor(() => expect(listProducts).toHaveBeenLastCalledWith({ incoming: true, page: 1 }));
+    await userEvent.click(button('Retirer le filtre En arrivage'));
+    expect(location()).toBe('/');
+  });
+
+  it('have their own entry in the category bar', async () => {
+    renderApp('/cart');
+    const bar = screen.getByRole('navigation', { name: 'Rayons' });
+
+    await userEvent.click(within(bar).getByRole('link', { name: 'En arrivage' }));
+
+    expect(location()).toBe('/?incoming=true');
+    expect(within(bar).getByRole('link', { current: 'page' })).toHaveTextContent('En arrivage');
+  });
+});
+
 describe('form checks', () => {
   it('explains a wrong field when it is left, then clears the message once corrected', async () => {
     renderApp('/login');
