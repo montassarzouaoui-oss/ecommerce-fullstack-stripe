@@ -115,8 +115,23 @@ body {
   background: transparent;
 }
 
+/* The page's own scrollbar, on the right, takes the shop's amber accent. */
+html::-webkit-scrollbar {
+  width: 0.9rem;
+}
+
 html::-webkit-scrollbar-track {
-  background: var(--bg);
+  background: var(--subheader);
+}
+
+html::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  background: linear-gradient(180deg, var(--highlight), var(--buy-hover)) padding-box;
+}
+
+html::-webkit-scrollbar-thumb:hover {
+  border-width: 2px;
+  background: linear-gradient(180deg, var(--buy), #e47911) padding-box;
 }
 
 /* Firefox only: elsewhere these properties would replace the style above. */
@@ -124,6 +139,11 @@ html::-webkit-scrollbar-track {
   * {
     scrollbar-color: var(--stroke) transparent;
     scrollbar-width: thin;
+  }
+
+  html {
+    scrollbar-color: var(--buy) var(--subheader);
+    scrollbar-width: auto;
   }
 }
 
