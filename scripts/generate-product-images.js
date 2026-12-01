@@ -69,35 +69,35 @@ function monitor({ width, height, curved = false }) {
   );
 }
 
-const keyboard = () =>
+const keyboard = ({ keys = 12, accent = '#47a0f0' } = {}) =>
   shadow(300, 300, 240) +
-  rect(70, 140, 460, 150, 16, 'url(#dark)') +
+  rect(300 - (keys * 36 + 28) / 2, 140, keys * 36 + 28, 150, 16, 'url(#dark)') +
   repeat(4, (row) =>
-    repeat(12 - (row % 2), (key) =>
+    repeat(keys - (row % 2), (key) =>
       rect(
-        86 + key * 36 + (row % 2) * 18,
+        300 - (keys * 36 - 4) / 2 + key * 36 + (row % 2) * 18,
         155 + row * 26,
         30,
         21,
         5,
-        row === 0 && key === 0 ? '#47a0f0' : '#e8eef5',
+        row === 0 && key === 0 ? accent : '#e8eef5',
       ),
     ),
   ) +
-  rect(86, 261, 68, 19, 5, '#cbd7e4') +
-  rect(160, 261, 250, 19, 5, '#e8eef5') +
-  rect(416, 261, 98, 19, 5, '#47a0f0');
+  rect(300 - (keys * 36 - 4) / 2, 261, 68, 19, 5, '#cbd7e4') +
+  rect(374 - (keys * 36 - 4) / 2, 261, keys * 36 - 182, 19, 5, '#e8eef5') +
+  rect(300 + (keys * 36 - 4) / 2 - 98, 261, 98, 19, 5, accent);
 
-const mouse = () =>
+const mouse = ({ accent = '#47a0f0', side = '#7cc0ff' } = {}) =>
   shadow(305, 322, 110) +
   shape(
     'M300 70 C370 70 392 150 388 215 C384 285 350 318 300 318 C244 318 214 280 216 215 C218 140 240 70 300 70Z',
     'url(#dark)',
   ) +
   line('M300 78 V168', '#6b829b', 3) +
-  rect(290, 105, 20, 42, 10, '#47a0f0') +
+  rect(290, 105, 20, 42, 10, accent) +
   line('M226 190 C262 205 340 205 380 190', '#6b829b', 3) +
-  rect(222, 218, 16, 34, 8, '#7cc0ff');
+  rect(222, 218, 16, 34, 8, side);
 
 const headset = () =>
   shadow(300, 332, 140) +
@@ -230,7 +230,216 @@ const mousePad = () =>
   ) +
   line('M392 166 V204', '#8a9bae', 4);
 
+const convertible = () =>
+  shadow(300, 330, 190) +
+  shape('M150 322 L230 262 H470 L420 322Z', 'url(#metal)') +
+  rect(196, 62, 270, 196, 14, 'url(#dark)') +
+  wallpaper(208, 74, 246, 172) +
+  line('M486 120 L452 292', '#22344a', 10) +
+  circle(450, 300, 5, '#47a0f0');
+
+const portableScreen = () =>
+  shadow(300, 326, 200) +
+  shape('M390 150 L452 318 H420 L366 170Z', 'url(#metal)') +
+  rect(108, 92, 372, 226, 12, 'url(#dark)') +
+  wallpaper(118, 102, 352, 204) +
+  line('M100 250 C50 250 70 330 40 336', '#22344a', 8);
+
+const speakers = () =>
+  shadow(300, 330, 220) +
+  [180, 420]
+    .map(
+      (cx) =>
+        rect(cx - 66, 80, 132, 246, 20, 'url(#dark)') +
+        circle(cx, 140, 26, '#0b1520') +
+        circle(cx, 140, 10, 'url(#metal)') +
+        circle(cx, 236, 48, '#0b1520') +
+        circle(cx, 236, 30, 'url(#screen)') +
+        circle(cx, 236, 10, '#0b1520'),
+    )
+    .join('') +
+  circle(180, 304, 7, '#47a0f0');
+
+const microphone = () =>
+  shadow(300, 342, 110) +
+  rect(222, 322, 156, 16, 8, 'url(#metal)') +
+  rect(290, 262, 20, 66, 6, 'url(#metal)') +
+  line('M216 172 V190 C216 300 384 300 384 190 V172', '#22344a', 12) +
+  rect(240, 50, 120, 200, 60, 'url(#dark)') +
+  repeat(6, (i) => line(`M256 ${86 + i * 18} H344`, '#6d8fb0', 4)) +
+  circle(300, 222, 8, '#47a0f0');
+
+const gamepad = () =>
+  shadow(300, 322, 190) +
+  shape(
+    'M196 118 H404 C470 118 512 250 494 296 C478 336 430 310 390 258 H210 C170 310 122 336 106 296 C88 250 130 118 196 118Z',
+    'url(#dark)',
+  ) +
+  rect(180, 168, 20, 62, 5, '#e8eef5') +
+  rect(159, 189, 62, 20, 5, '#e8eef5') +
+  [
+    [410, 172],
+    [410, 226],
+    [383, 199],
+    [437, 199],
+  ]
+    .map(([x, y]) => circle(x, y, 12, '#47a0f0'))
+    .join('') +
+  circle(262, 224, 22, '#0b1520', 'stroke="#6d8fb0" stroke-width="4"') +
+  circle(338, 224, 22, '#0b1520', 'stroke="#6d8fb0" stroke-width="4"') +
+  rect(272, 142, 56, 12, 6, '#6d8fb0');
+
+const printer = () =>
+  shadow(300, 334, 230) +
+  rect(196, 62, 208, 110, 8, '#ffffff', 'stroke="#a8b6c6" stroke-width="3"') +
+  repeat(4, (i) => rect(220, 84 + i * 18, 160 - (i % 2) * 40, 6, 3, '#a8b6c6')) +
+  rect(106, 150, 388, 150, 22, 'url(#metal)') +
+  rect(130, 174, 220, 34, 8, 'url(#dark)') +
+  rect(382, 174, 82, 34, 6, 'url(#screen)') +
+  rect(160, 262, 280, 18, 6, '#0b1520') +
+  rect(184, 272, 232, 54, 6, '#ffffff', 'stroke="#a8b6c6" stroke-width="3"') +
+  rect(206, 296, 120, 8, 4, '#47a0f0');
+
+const drawingTablet = () =>
+  shadow(300, 322, 230) +
+  rect(92, 96, 400, 222, 22, 'url(#dark)') +
+  rect(164, 118, 306, 178, 8, '#22344a') +
+  repeat(4, (i) => circle(128, 140 + i * 44, 11, '#6d8fb0')) +
+  line('M200 250 C240 150 300 280 340 200 S420 170 436 150', '#47a0f0', 7) +
+  line('M520 60 L426 190', 'url(#metal)', 18) +
+  circle(424, 194, 6, '#47a0f0');
+
+const tower = () =>
+  shadow(300, 346, 150) +
+  rect(176, 52, 248, 290, 18, 'url(#dark)') +
+  rect(196, 74, 168, 236, 8, '#0b1520') +
+  repeat(
+    3,
+    (i) =>
+      circle(280, 112 + i * 80, 34, 'none', 'stroke="#47a0f0" stroke-width="6"') +
+      circle(280, 112 + i * 80, 9, '#7cc0ff'),
+  ) +
+  circle(394, 82, 9, '#47a0f0') +
+  repeat(3, (i) => rect(382, 108 + i * 18, 24, 7, 3, '#6d8fb0')) +
+  rect(196, 342, 36, 8, 3, '#22344a') +
+  rect(368, 342, 36, 8, 3, '#22344a');
+
+const cooler = () =>
+  shadow(300, 342, 160) +
+  repeat(13, (i) => rect(330, 78 + i * 19, 112, 11, 3, 'url(#metal)')) +
+  repeat(3, (i) => line(`M${352 + i * 32} 70 V330`, '#c9a94f', 9)) +
+  rect(150, 70, 200, 260, 24, 'url(#dark)') +
+  circle(250, 200, 86, '#0b1520') +
+  repeat(
+    7,
+    (i) =>
+      `<path d="M250 200 Q296 172 276 124" fill="none" stroke="#47a0f0" stroke-width="22" stroke-linecap="round" transform="rotate(${i * 51.4} 250 200)"/>`,
+  ) +
+  circle(250, 200, 26, 'url(#metal)');
+
+const motherboard = () =>
+  shadow(300, 344, 190) +
+  rect(150, 48, 300, 292, 12, '#26433c') +
+  rect(196, 82, 104, 104, 8, 'url(#metal)') +
+  rect(222, 108, 52, 52, 6, 'url(#dark)') +
+  repeat(4, (i) => rect(332 + i * 24, 72, 12, 142, 4, i % 2 ? '#0b1520' : '#47a0f0')) +
+  repeat(2, (i) => rect(178, 224 + i * 48, 220, 18, 5, '#0b1520')) +
+  repeat(2, (i) => rect(178, 250 + i * 48, 150, 10, 4, '#c9a94f')) +
+  rect(364, 296, 62, 28, 6, 'url(#metal)') +
+  [
+    [168, 66],
+    [432, 66],
+    [168, 322],
+    [432, 322],
+  ]
+    .map(([x, y]) => circle(x, y, 8, '#d9b958'))
+    .join('');
+
+const sataDrive = () =>
+  shadow(300, 322, 190) +
+  rect(150, 78, 300, 232, 18, 'url(#dark)') +
+  rect(176, 104, 248, 120, 10, 'url(#metal)') +
+  rect(200, 128, 150, 16, 8, '#0f6cbd') +
+  rect(200, 160, 96, 10, 5, '#8a9bae') +
+  rect(200, 186, 60, 10, 5, '#8a9bae') +
+  repeat(11, (i) => rect(196 + i * 16, 292, 9, 18, 2, '#d9b958')) +
+  [
+    [170, 98],
+    [430, 98],
+    [170, 290],
+    [430, 290],
+  ]
+    .map(([x, y]) => circle(x, y, 7, '#6d8fb0'))
+    .join('');
+
+const usbKey = () =>
+  shadow(300, 300, 210) +
+  rect(96, 158, 96, 84, 8, 'url(#metal)') +
+  rect(116, 176, 26, 18, 3, '#22344a') +
+  rect(116, 208, 26, 18, 3, '#22344a') +
+  rect(186, 134, 280, 132, 34, 'url(#dark)') +
+  rect(238, 188, 130, 22, 11, '#47a0f0') +
+  circle(430, 200, 17, 'none', 'stroke="#e8eef5" stroke-width="7"');
+
+const router = () =>
+  shadow(300, 318, 220) +
+  [150, 262, 374, 450]
+    .map((x, i) => line(`M${x} 220 L${x + (i < 2 ? -24 : 24)} 70`, '#22344a', 14))
+    .join('') +
+  rect(104, 214, 392, 92, 24, 'url(#dark)') +
+  repeat(5, (i) => circle(190 + i * 34, 262, 7, i === 4 ? '#6fe3a5' : '#47a0f0')) +
+  rect(382, 254, 82, 16, 8, '#6d8fb0') +
+  line('M262 130 C282 108 318 108 338 130 M240 104 C272 70 328 70 360 104', '#47a0f0', 7);
+
+const powerBackup = () =>
+  shadow(300, 342, 160) +
+  rect(180, 66, 240, 268, 24, 'url(#dark)') +
+  rect(218, 96, 164, 74, 10, 'url(#screen)') +
+  line('M290 108 L274 136 H298 L284 160', '#ffffff', 7) +
+  repeat(2, (row) =>
+    repeat(
+      2,
+      (column) =>
+        rect(222 + column * 86, 192 + row * 60, 70, 46, 10, '#0b1520') +
+        circle(244 + column * 86, 215 + row * 60, 5, '#6d8fb0') +
+        circle(270 + column * 86, 215 + row * 60, 5, '#6d8fb0'),
+    ),
+  );
+
+const cable = () =>
+  shadow(300, 330, 220) +
+  line('M170 130 C60 130 90 300 240 288 S420 130 470 232', '#22344a', 18) +
+  rect(160, 104, 92, 52, 8, 'url(#dark)') +
+  rect(248, 112, 40, 36, 4, 'url(#metal)') +
+  rect(444, 222, 52, 86, 8, 'url(#dark)') +
+  rect(452, 304, 36, 34, 4, 'url(#metal)') +
+  rect(176, 124, 42, 10, 5, '#47a0f0');
+
 const DRAWINGS = {
+  'portable-etudiant-14': () => laptop({ width: 280 }),
+  'portable-creation-17': () => laptop({ width: 380, lid: 'url(#dark)' }),
+  'portable-convertible-13': convertible,
+  'ecran-22-bureautique': () => monitor({ width: 290, height: 184 }),
+  'ecran-27-4k-usb-c': () => monitor({ width: 380, height: 232 }),
+  'ecran-49-super-large': () => monitor({ width: 530, height: 176, curved: true }),
+  'ecran-portable-15': portableScreen,
+  'clavier-sans-fil-compact': () => keyboard({ keys: 9, accent: '#ff9a2e' }),
+  'souris-gaming-rgb': () => mouse({ accent: '#ff4f8b', side: '#6fe3a5' }),
+  'enceintes-bureau': speakers,
+  'microphone-usb': microphone,
+  'manette-sans-fil': gamepad,
+  'imprimante-multifonction': printer,
+  'tablette-graphique': drawingTablet,
+  'boitier-moyen-tour': tower,
+  'ventirad-processeur': cooler,
+  'carte-mere-atx': motherboard,
+  'ssd-sata-2-to': sataDrive,
+  'carte-graphique-8-go': graphicsCard,
+  'ram-ddr4-16-go': memory,
+  'cle-usb-128-go': usbKey,
+  'routeur-wifi-6': router,
+  'onduleur-850va': powerBackup,
+  'cable-hdmi-2m': cable,
   'portable-bureautique-14': () => laptop({ width: 290 }),
   'portable-polyvalent-15': () => laptop({ width: 330 }),
   'portable-gamer-16': () => laptop({ width: 350, lid: 'url(#dark)' }),
