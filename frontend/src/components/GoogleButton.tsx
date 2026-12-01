@@ -28,7 +28,9 @@ export default function GoogleButton({ clientId, onCredential }: GoogleButtonPro
         });
         identity.renderButton(container.current, {
           theme: 'outline',
-          size: 'large',
+          // A larger button would show the name and email of the Google account open
+          // in this browser. At this size it never displays anyone's identity.
+          size: 'medium',
           text: 'continue_with',
           locale: 'fr',
         });

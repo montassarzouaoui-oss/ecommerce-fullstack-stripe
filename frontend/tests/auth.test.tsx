@@ -129,6 +129,11 @@ describe('login page', () => {
     expect(identity.initialize).toHaveBeenCalledWith(
       expect.objectContaining({ client_id: 'client-id' }),
     );
+    // Not "large": Google would then show the visitor's name and email on the button.
+    expect(identity.renderButton).toHaveBeenCalledWith(
+      expect.any(HTMLElement),
+      expect.objectContaining({ size: 'medium' }),
+    );
 
     await act(async () => answer({ credential: 'google-token' }));
 
