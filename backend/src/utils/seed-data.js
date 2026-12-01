@@ -2,6 +2,32 @@
 
 const sheets = require('./seed-specs');
 
+// Running promotions: slug -> price in dinars before the reduction.
+const promotions = {
+  'portable-polyvalent-15': 2999,
+  'portable-etudiant-14': 1349,
+  'ecran-24-full-hd': 459,
+  'ecran-34-ultrawide': 1690,
+  'clavier-mecanique-azerty': 319,
+  'souris-gaming-rgb': 109.9,
+  'casque-micro-usb': 159,
+  'carte-graphique-8-go': 1390,
+  'ssd-nvme-1-to': 299,
+  'ram-ddr4-16-go': 179,
+  'routeur-wifi-6': 389,
+  'sac-ordinateur-15': 99,
+};
+const newArrivals = [
+  'portable-convertible-13',
+  'portable-creation-17',
+  'ecran-27-4k-usb-c',
+  'ecran-portable-15',
+  'microphone-usb',
+  'tablette-graphique',
+  'carte-mere-atx',
+  'adaptateur-usb-c-hdmi',
+];
+
 // Illustrations served by the frontend (scripts/generate-product-images.js).
 const image = (slug) => `/products/${slug}.svg`;
 
@@ -19,6 +45,9 @@ const product = (category, slug, name, dinars, stock, description, { incoming = 
   slug,
   name,
   price: Math.round(dinars * 1000),
+  // Written every time, so that a promotion also ends when the catalog is updated.
+  oldPrice: promotions[slug] ? Math.round(promotions[slug] * 1000) : null,
+  newArrival: newArrivals.includes(slug),
   stock,
   incoming,
   description,

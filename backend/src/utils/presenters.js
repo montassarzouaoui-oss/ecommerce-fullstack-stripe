@@ -11,6 +11,9 @@ function presentProduct(product) {
     reference: product.reference ?? '',
     specs: (product.specs ?? []).map(({ name, value }) => ({ name, value })),
     price: product.price,
+    // Absent unless it is a real reduction.
+    oldPrice: product.oldPrice > product.price ? product.oldPrice : undefined,
+    newArrival: Boolean(product.newArrival),
     category: product.category,
     stock: product.stock,
     incoming: Boolean(product.incoming) && product.stock === 0,

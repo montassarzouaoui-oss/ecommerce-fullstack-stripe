@@ -10,6 +10,7 @@ export interface ProductQuery {
   maxPrice?: number;
   inStock?: boolean;
   incoming?: boolean;
+  promo?: boolean;
   category?: Category;
   /** "Orvex,Pixora" */
   brand?: string;

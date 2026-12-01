@@ -136,8 +136,8 @@ describe('category bar', () => {
     await userEvent.click(link('Écrans'));
     expect(current()).toEqual(['Écrans']);
 
-    await userEvent.click(link('Petits prix en stock'));
-    expect(current()).toEqual(['Petits prix en stock']);
+    await userEvent.click(link('Promotions'));
+    expect(current()).toEqual(['Promotions']);
   });
 
   it('highlights nothing away from the catalog', () => {
@@ -321,6 +321,48 @@ describe('brands and specifications', () => {
     );
 
     expect(location()).toBe('/?brand=Pixora');
+  });
+});
+
+describe('promotions', () => {
+  const reduced = makeProduct({ price: 85000, oldPrice: 100000, newArrival: true });
+  const plain = (text: string | null) => (text ?? '').replace(/\s/g, ' ');
+
+  it('show the reduction, the former price and the new badge on the card', async () => {
+    listProducts.mockResolvedValue(makePage([reduced]));
+    renderApp('/?promo=true');
+
+    expect(await screen.findByText('−15 %')).toBeInTheDocument();
+    expect(screen.getByText('Nouveau')).toBeInTheDocument();
+    expect(plain(screen.getByText('Ancien prix :').parentElement!.textContent)).toBe(
+      'Ancien prix : 100,000 DT',
+    );
+    expect(listProducts).toHaveBeenCalledWith({ promo: true, page: 1 });
+  });
+
+  it('say what is saved on the product page', async () => {
+    jest.mocked(productsApi.getProduct).mockResolvedValue(reduced);
+    renderApp('/products/p1');
+
+    expect(await screen.findByText(/Vous économisez 15,000\sDT/)).toBeInTheDocument();
+  });
+
+  it('show nothing special on a product at its normal price', async () => {
+    renderApp('/');
+    await screen.findByRole('link', { name: 'Clavier' });
+
+    expect(screen.queryByText('Nouveau')).not.toBeInTheDocument();
+    expect(screen.queryByText('Ancien prix :')).not.toBeInTheDocument();
+  });
+
+  it('can be filtered with a switch, then removed', async () => {
+    renderApp('/');
+
+    await userEvent.click(screen.getByRole('checkbox', { name: 'En promotion' }));
+    expect(location()).toBe('/?promo=true');
+    await userEvent.click(button('Retirer le filtre En promotion'));
+
+    expect(location()).toBe('/');
   });
 });
 

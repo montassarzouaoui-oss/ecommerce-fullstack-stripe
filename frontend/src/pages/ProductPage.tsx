@@ -5,6 +5,8 @@ import { getProduct } from '../api/products';
 import AddToCartButton from '../components/AddToCartButton';
 import Dropdown from '../components/Dropdown';
 import Icon from '../components/Icon';
+import Price from '../components/Price';
+import ProductBadges from '../components/ProductBadges';
 import RelatedProducts from '../components/RelatedProducts';
 import { EmptyState, ErrorMessage, Loading } from '../components/Status';
 import StockBadge from '../components/StockBadge';
@@ -31,7 +33,12 @@ function BuyBox({ product }: { product: Product }) {
 
   return (
     <aside className={`card ${styles.buyBox}`} aria-label="Acheter">
-      <p className={styles.price}>{formatPrice(product.price)}</p>
+      <Price product={product} large />
+      {product.oldPrice && (
+        <p className={styles.saving}>
+          Vous économisez {formatPrice(product.oldPrice - product.price)}
+        </p>
+      )}
       {product.incoming ? (
         <p className={styles.incoming}>En arrivage : bientôt disponible</p>
       ) : (
@@ -89,7 +96,16 @@ export default function ProductPage() {
       {product && (
         <>
           <article className={styles.product}>
-            <img src={product.imageUrl} alt="" width="600" height="400" className={styles.image} />
+            <div className={styles.media}>
+              <ProductBadges product={product} />
+              <img
+                src={product.imageUrl}
+                alt=""
+                width="600"
+                height="400"
+                className={styles.image}
+              />
+            </div>
             <div className={`card ${styles.details}`}>
               <h1>{product.name}</h1>
               {product.brand && (

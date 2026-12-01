@@ -143,3 +143,24 @@ describe('products on their way', () => {
     expect([incoming, stock]).toEqual([false, 12]);
   });
 });
+
+describe('promotions', () => {
+  const base = { ...seedData[0], price: 1000, newArrival: true };
+
+  it.each([1000, 900, 1500.5])('refuses %p as a former price of 1000', (oldPrice) => {
+    expect(new Catalog({ ...base, oldPrice }).validateSync().errors).toHaveProperty('oldPrice');
+  });
+
+  it('accepts a higher former price, or none', () => {
+    expect(new Catalog({ ...base, oldPrice: 1200 }).validateSync()).toBeUndefined();
+    expect(new Catalog({ ...base, oldPrice: null }).validateSync()).toBeUndefined();
+  });
+
+  it('are part of the sample catalog and all valid', () => {
+    const reduced = seedData.filter((product) => product.oldPrice);
+
+    expect(reduced.length).toBeGreaterThanOrEqual(10);
+    expect(seedData.some((product) => product.newArrival)).toBe(true);
+    for (const product of reduced) expect(product.oldPrice).toBeGreaterThan(product.price);
+  });
+});

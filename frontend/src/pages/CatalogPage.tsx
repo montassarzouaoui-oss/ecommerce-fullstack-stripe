@@ -43,6 +43,7 @@ export default function CatalogPage() {
   const max = params.get('max') ?? '';
   const inStock = params.get('inStock') === 'true';
   const incoming = params.get('incoming') === 'true';
+  const promo = params.get('promo') === 'true';
   const brands = (params.get('brand') ?? '').split(',').filter(Boolean);
   const specs = parseSpecs(params.get('specs') ?? '');
   const page = Math.max(1, Number.parseInt(params.get('page') ?? '1', 10) || 1);
@@ -55,6 +56,7 @@ export default function CatalogPage() {
     maxPrice: toMillimes(max),
     inStock: inStock || undefined,
     incoming: incoming || undefined,
+    promo: promo || undefined,
     brand: brands.join(',') || undefined,
     specs: writeSpecs(specs) || undefined,
     page,
@@ -82,7 +84,9 @@ export default function CatalogPage() {
 
   const totalPages = data?.pagination.totalPages ?? 0;
   const filtered = [...params.keys()].length > 0;
-  const everything = incoming ? 'En arrivage' : 'Tous les produits';
+  let everything = 'Tous les produits';
+  if (incoming) everything = 'En arrivage';
+  if (promo) everything = 'Promotions';
   const heading = category ? CATEGORY_LABELS[category] : everything;
 
   // What currently narrows the list, each removable on its own.
@@ -97,6 +101,7 @@ export default function CatalogPage() {
   }
   if (inStock) active.push({ label: 'En stock', clear: { inStock: '' } });
   if (incoming) active.push({ label: 'En arrivage', clear: { incoming: '' } });
+  if (promo) active.push({ label: 'En promotion', clear: { promo: '' } });
 
   for (const brand of brands) {
     const others = brands.filter((other) => other !== brand);
@@ -174,6 +179,15 @@ export default function CatalogPage() {
                 onChange={(selected) => chooseSpec(name, selected)}
               />
             ))}
+
+          <label className={styles.check}>
+            En promotion
+            <input
+              type="checkbox"
+              checked={promo}
+              onChange={(event) => setFilters({ promo: event.target.checked ? 'true' : '' })}
+            />
+          </label>
 
           <label className={styles.check}>
             En stock uniquement

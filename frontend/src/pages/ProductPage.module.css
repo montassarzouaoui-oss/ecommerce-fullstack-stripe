@@ -75,10 +75,15 @@
   padding: 1.25rem;
 }
 
-.price {
+.saving {
   margin: 0;
-  font-size: 2rem;
-  font-weight: 700;
+  color: var(--danger);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.media {
+  position: relative;
 }
 
 .inStock,
@@ -126,7 +131,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .image {
+  .media {
     grid-column: 1 / -1;
     max-width: 34rem;
   }

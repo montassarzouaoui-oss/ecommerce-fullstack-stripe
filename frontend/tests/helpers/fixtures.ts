@@ -10,6 +10,7 @@ export function makeProduct(overrides: Partial<Product> = {}): Product {
     reference: '',
     specs: [],
     price: 49900,
+    newArrival: false,
     category: 'peripherals',
     stock: 5,
     incoming: false,

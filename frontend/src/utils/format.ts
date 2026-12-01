@@ -24,3 +24,7 @@ export const CATEGORY_LABELS: Record<Category, string> = {
 
 export const isCategory = (value: string | null): value is Category =>
   value !== null && value in CATEGORY_LABELS;
+
+/** The reduction in whole percent, e.g. 15 for a price lowered from 100 to 85. */
+export const discountPercent = (price: number, oldPrice: number): number =>
+  Math.round(((oldPrice - price) / oldPrice) * 100);

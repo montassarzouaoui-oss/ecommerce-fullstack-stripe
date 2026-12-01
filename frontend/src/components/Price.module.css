@@ -1,0 +1,23 @@
+.price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.large {
+  font-size: 2rem;
+}
+
+.price del {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.reduced {
+  color: var(--danger);
+}

@@ -91,6 +91,27 @@ describe('GET /api/products', () => {
     expect((await list()).data.every((product) => product.incoming === false)).toBe(true);
   });
 
+  it('lists only real reductions as promotions, with their former price', async () => {
+    await Product.updateOne({ name: 'Souris' }, { price: 1000, oldPrice: 1500 });
+    // Not a reduction: the "former" price is lower than today's.
+    await Product.updateOne({ name: 'Clavier' }, { price: 2000, oldPrice: 1500 });
+
+    const body = await list('?promo=true');
+
+    expect(names(body)).toEqual(['Souris']);
+    expect(body.data[0]).toMatchObject({ price: 1000, oldPrice: 1500, newArrival: false });
+    expect(names(await list('?promo=false'))).toHaveLength(3);
+    const keyboard = (await list()).data.find((product) => product.name === 'Clavier');
+    expect(keyboard).not.toHaveProperty('oldPrice');
+  });
+
+  it('combines promotions with the other filters', async () => {
+    await Product.updateOne({ name: 'Souris' }, { price: 1000, oldPrice: 1500 });
+
+    expect(names(await list('?promo=true&category=peripherals&maxPrice=1200'))).toEqual(['Souris']);
+    expect(names(await list('?promo=true&category=monitors'))).toEqual([]);
+  });
+
   it('filters by category', async () => {
     expect(names(await list('?category=peripherals'))).toEqual(['Clavier', 'Souris']);
   });

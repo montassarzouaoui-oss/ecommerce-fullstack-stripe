@@ -25,9 +25,11 @@ async function readSearch(search = '') {
 }
 
 function buildFilter(query, { text, named }) {
-  const { category, minPrice, maxPrice, inStock, incoming, brand, specs } = query;
+  const { category, minPrice, maxPrice, inStock, incoming, promo, brand, specs } = query;
   const filter = {};
   if (category) filter.category = category;
+  // Compares two fields of the same product: a reduction is an old price above today's.
+  if (promo === 'true') filter.$expr = { $gt: ['$oldPrice', '$price'] };
   if (text) filter.$text = { $search: text };
 
   // Several brands widen the choice; a named brand and a ticked one must both match.

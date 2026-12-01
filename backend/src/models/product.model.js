@@ -29,6 +29,19 @@ const productSchema = new mongoose.Schema(
     reference: { type: String, trim: true, maxlength: 40, default: '' },
     specs: { type: [specSchema], default: [] },
     price: amountField(),
+    // The price before a promotion, shown crossed out. Only "price" is ever charged.
+    oldPrice: {
+      type: Number,
+      default: null,
+      validate: {
+        validator(oldPrice) {
+          return oldPrice === null || (Number.isInteger(oldPrice) && oldPrice > this.price);
+        },
+        message: 'oldPrice must be a whole amount above the current price',
+      },
+    },
+    // Shown with a "Nouveau" badge. ("isNew" is a name Mongoose keeps for itself.)
+    newArrival: { type: Boolean, default: false },
     category: { type: String, required: true, enum: PRODUCT_CATEGORIES },
     stock: integerField(0, { default: 0 }),
     // "En arrivage": announced and not yet in stock.

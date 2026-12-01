@@ -69,6 +69,13 @@ describe('creating a payment', () => {
     );
   });
 
+  it('charges the promotional price, never the former one', async () => {
+    const { cart, cable } = await filledCart();
+    await Product.updateOne({ _id: cable._id }, { oldPrice: 50000 });
+
+    expect((await checkout(cart)).body.amount).toBe(59990);
+  });
+
   it('uses current prices, not the prices stored in the cart', async () => {
     const { cart, cable } = await filledCart();
     await Product.updateOne({ _id: cable._id }, { price: 15000 });

@@ -1,0 +1,26 @@
+.badges {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.6rem;
+  z-index: 1;
+  display: flex;
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.badges span {
+  padding: 0.15rem 0.6rem;
+  border-radius: 1rem;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 20%);
+}
+
+.promo {
+  background: #d01f1f;
+}
+
+.new {
+  background: #0a6fd1;
+}

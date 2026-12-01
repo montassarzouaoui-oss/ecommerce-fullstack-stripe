@@ -35,6 +35,9 @@ export interface Product {
   reference: string;
   specs: Spec[];
   price: number;
+  /** Set during a promotion: the price before the reduction. */
+  oldPrice?: number;
+  newArrival: boolean;
   category: Category;
   stock: number;
   /** Announced and not yet in stock. */
