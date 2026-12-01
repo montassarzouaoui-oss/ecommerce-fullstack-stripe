@@ -6,7 +6,6 @@ import * as productsApi from '../src/api/products';
 import { SHOW_AFTER } from '../src/components/BackToTop';
 import { TOAST_DURATION_MS } from '../src/context/ToastProvider';
 import { api as cartApi, installFakeCart } from './helpers/fakeCartApi';
-import { PRICE_STEPS } from '../src/utils/priceSteps';
 import { makePage, makeProduct } from './helpers/fixtures';
 import { renderApp } from './helpers/renderApp';
 
@@ -152,7 +151,7 @@ describe('category bar', () => {
 describe('catalog filters', () => {
   const slider = (name: string) => screen.getByRole('slider', { name });
   const move = (name: string, dinars: number) =>
-    fireEvent.change(slider(name), { target: { value: String(PRICE_STEPS.indexOf(dinars)) } });
+    fireEvent.change(slider(name), { target: { value: String(dinars) } });
   const release = (name: string) => fireEvent.pointerUp(slider(name));
 
   it('sorts and limits the price, sending millimes to the API', async () => {
@@ -203,21 +202,52 @@ describe('catalog filters', () => {
     move('Prix minimum', 3000);
     release('Prix minimum');
 
-    expect(location()).toBe('/?max=300&min=275');
+    expect(location()).toBe('/?max=300&min=299');
   });
 
   it('follows the address when the price filter is removed', async () => {
     renderApp('/?min=300&max=1500');
-    expect(slider('Prix maximum')).toHaveValue(String(PRICE_STEPS.indexOf(1500)));
+    expect(slider('Prix maximum')).toHaveValue('1500');
 
     await userEvent.click(button('Retirer le filtre 300 DT à 1500 DT'));
 
     expect(location()).toBe('/?view=all');
     expect(slider('Prix minimum')).toHaveValue('0');
-    expect(slider('Prix maximum')).toHaveValue(String(PRICE_STEPS.length - 1));
+    expect(slider('Prix maximum')).toHaveValue('9000');
   });
 
   const field = (name: string) => screen.getByRole('textbox', { name });
+
+  it('moves by single dinars on the slider', () => {
+    renderApp('/');
+
+    move('Prix minimum', 137);
+    release('Prix minimum');
+
+    expect(slider('Prix minimum')).toHaveAttribute('step', '1');
+    expect(location()).toBe('/?min=137');
+  });
+
+  it('adjusts a limit one dinar at a time with its buttons', async () => {
+    renderApp('/?min=100');
+    expect(button('Augmenter le prix maximum de 1 DT')).toBeDisabled();
+
+    await userEvent.click(button('Augmenter le prix minimum de 1 DT'));
+    expect(location()).toBe('/?min=101');
+
+    await userEvent.click(button('Diminuer le prix maximum de 1 DT'));
+    expect(location()).toBe('/?min=101&max=8999');
+
+    await userEvent.click(button('Augmenter le prix maximum de 1 DT'));
+    expect(location()).toBe('/?min=101');
+  });
+
+  it('stops the buttons before the limits cross', () => {
+    renderApp('/?min=299&max=300');
+
+    expect(button('Augmenter le prix minimum de 1 DT')).toBeDisabled();
+    expect(button('Diminuer le prix maximum de 1 DT')).toBeDisabled();
+  });
 
   it('applies amounts typed by hand, exactly as written', async () => {
     renderApp('/');
@@ -255,7 +285,7 @@ describe('catalog filters', () => {
   it('places a hand-written limit on the closest position', () => {
     renderApp('/?min=310&max=abc');
 
-    expect(slider('Prix minimum')).toHaveValue(String(PRICE_STEPS.indexOf(300)));
+    expect(slider('Prix minimum')).toHaveValue('310');
     expect(slider('Prix maximum')).toHaveAttribute('aria-valuetext', 'Sans limite');
   });
 });
