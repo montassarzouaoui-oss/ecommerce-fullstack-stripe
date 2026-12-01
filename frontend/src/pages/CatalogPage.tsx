@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { errorMessage } from '../api/errors';
 import { getFacets, listProducts, type ProductSort } from '../api/products';
@@ -67,6 +68,28 @@ export default function CatalogPage() {
 
   // Optional: without them the other filters still work.
   const { data: facets } = useApiData(`facets|${category ?? ''}`, async () => getFacets(category));
+
+  // A ticked brand that sells nothing in this category could not be seen, nor unticked
+  // in the list: it is dropped as soon as the category's brands are known.
+  const missing = facets
+    ? brands.filter((brand) => !facets.brands.some(({ value }) => value === brand)).join(',')
+    : '';
+  useEffect(() => {
+    if (!missing) return;
+    const gone = missing.split(',');
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        const kept = (next.get('brand') ?? '').split(',').filter((brand) => !gone.includes(brand));
+        if (kept.length > 0) next.set('brand', kept.join(','));
+        else next.delete('brand');
+        next.delete('page');
+        return next;
+      },
+      // Not a step of its own in the history: "back" must not bring the brand back.
+      { replace: true },
+    );
+  }, [missing, setParams]);
 
   /** Changes filters; any change other than the page goes back to page 1. */
   function setFilters(changes: Record<string, string>) {

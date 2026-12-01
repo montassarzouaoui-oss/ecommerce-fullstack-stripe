@@ -225,6 +225,43 @@ describe('catalog filters', () => {
   });
 });
 
+describe('brands and categories', () => {
+  beforeEach(() => {
+    jest.mocked(productsApi.getFacets).mockImplementation(async (category) => ({
+      brands: (category === 'monitors' ? ['Pixora'] : ['Kordan', 'Pixora']).map((value) => ({
+        value,
+        count: 1,
+      })),
+      specs: [],
+    }));
+  });
+
+  it('unticks a brand that the chosen category does not sell, and keeps the others', async () => {
+    renderApp('/?brand=Kordan,Pixora');
+    await screen.findByRole('checkbox', { name: /Kordan/ });
+
+    await userEvent.click(
+      within(screen.getByRole('group', { name: 'Catégorie' })).getByRole('button', {
+        name: 'Écrans',
+      }),
+    );
+
+    await waitFor(() => expect(location()).toBe('/?brand=Pixora&category=monitors'));
+    expect(
+      screen.queryByRole('button', { name: 'Retirer le filtre Kordan' }),
+    ).not.toBeInTheDocument();
+    expect(await screen.findByRole('checkbox', { name: /Pixora/ })).toBeChecked();
+  });
+
+  it('keeps the choice while the brands cannot be loaded', async () => {
+    jest.mocked(productsApi.getFacets).mockRejectedValue(new ApiError('NETWORK_ERROR'));
+    renderApp('/?brand=Kordan&category=monitors');
+
+    expect(await screen.findByRole('link', { name: 'Clavier' })).toBeInTheDocument();
+    expect(location()).toBe('/?brand=Kordan&category=monitors');
+  });
+});
+
 describe('back to top button', () => {
   const scrollTo = (y: number) =>
     act(() => {
@@ -362,11 +399,11 @@ describe('brands and specifications', () => {
 
     await userEvent.click(
       within(screen.getByRole('navigation', { name: 'Marques' })).getByRole('link', {
-        name: 'Pixora',
+        name: 'Zelto',
       }),
     );
 
-    expect(location()).toBe('/?brand=Pixora');
+    expect(location()).toBe('/?brand=Zelto');
   });
 });
 
