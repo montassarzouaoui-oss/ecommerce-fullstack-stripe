@@ -18,53 +18,24 @@
   text-transform: uppercase;
 }
 
-/* One line per limit: name, −, amount, +. */
 .fields {
   display: flex;
   clear: both;
-  flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.5rem;
 }
 
 .field {
   display: flex;
-  align-items: center;
-  gap: 0.35rem;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
   color: var(--muted);
-  font-size: 0.75rem;
-}
-
-.field > span {
-  width: 1.8rem;
-}
-
-.nudge {
-  display: grid;
-  flex: none;
-  width: 1.85rem;
-  height: 1.85rem;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  background: var(--surface);
-  color: var(--text);
-  cursor: pointer;
-  place-items: center;
-}
-
-.nudge:hover:not(:disabled) {
-  border-color: var(--link);
-  background: var(--accent-soft);
-}
-
-.nudge:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
+  font-size: 0.72rem;
 }
 
 .amount {
   display: flex;
-  flex: 1;
-  min-width: 0;
   align-items: center;
   gap: 0.2rem;
   padding: 0 0.5rem;

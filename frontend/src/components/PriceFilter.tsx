@@ -1,6 +1,5 @@
 import { useState, type CSSProperties, type FormEvent } from 'react';
 import { formatDinars, PRICE_CEILING, PRICE_MARKS, sliderValue } from '../utils/priceSteps';
-import Icon from './Icon';
 import styles from './PriceFilter.module.css';
 
 interface PriceFilterProps {
@@ -18,8 +17,7 @@ const asLow = (amount: number) => (amount <= 0 ? '' : String(amount));
 const asHigh = (amount: number) => (amount >= PRICE_CEILING ? '' : String(amount));
 
 /**
- * Price range, adjustable to the dinar: two handles on one track, two typed amounts,
- * and − / + buttons.
+ * Price range, adjustable to the dinar: two handles on one track and two typed amounts.
  */
 export default function PriceFilter({ min, max, onApply }: PriceFilterProps) {
   const [applied, setApplied] = useState(`${min}|${max}`);
@@ -53,19 +51,6 @@ export default function PriceFilter({ min, max, onApply }: PriceFilterProps) {
     setLow(asLow(Math.min(amount, (high === '' ? PRICE_CEILING : Number(high)) - 1)));
   const slideHigh = (amount: number) => setHigh(asHigh(Math.max(amount, Number(low) + 1)));
 
-  // The buttons move a limit by one dinar and apply it at once.
-  function nudgeLow(by: 1 | -1) {
-    const next = asLow(Number(low) + by);
-    setLow(next);
-    onApply(next, high);
-  }
-
-  function nudgeHigh(by: 1 | -1) {
-    const next = asHigh((high === '' ? PRICE_CEILING : Number(high)) + by);
-    setHigh(next);
-    onApply(low, next);
-  }
-
   const handle = (label: string, value: number, text: string, move: (amount: number) => void) => (
     <input
       type="range"
@@ -82,52 +67,32 @@ export default function PriceFilter({ min, max, onApply }: PriceFilterProps) {
     />
   );
 
-  const field = (options: {
-    caption: string;
-    name: string;
-    value: string;
-    placeholder: string;
-    set: (value: string) => void;
-    nudge: (by: 1 | -1) => void;
-    canLower: boolean;
-    canRaise: boolean;
-  }) => {
-    const { caption, name, value, placeholder, set, nudge, canLower, canRaise } = options;
-    const button = (by: 1 | -1, label: string, enabled: boolean) => (
-      <button
-        type="button"
-        className={styles.nudge}
-        aria-label={`${label} le ${name} de 1 DT`}
-        disabled={!enabled || reversed}
-        onClick={() => nudge(by)}
-      >
-        <Icon name={by > 0 ? 'plus' : 'minus'} size={14} />
-      </button>
-    );
-
-    return (
-      <div className={styles.field}>
-        <span aria-hidden="true">{caption}</span>
-        {button(-1, 'Diminuer', canLower)}
-        <label className={styles.amount}>
-          <input
-            aria-label={`Saisir le ${name}`}
-            aria-invalid={reversed || undefined}
-            inputMode="numeric"
-            autoComplete="off"
-            placeholder={placeholder}
-            value={value}
-            onChange={(event) => set(digits(event.target.value))}
-            // A click selects the amount: typing replaces it.
-            onFocus={(event) => event.target.select()}
-            onBlur={apply}
-          />
-          <abbr aria-hidden="true">DT</abbr>
-        </label>
-        {button(1, 'Augmenter', canRaise)}
-      </div>
-    );
-  };
+  const field = (
+    caption: string,
+    label: string,
+    value: string,
+    placeholder: string,
+    set: (value: string) => void,
+  ) => (
+    <label className={styles.field}>
+      <span aria-hidden="true">{caption}</span>
+      <span className={styles.amount}>
+        <input
+          aria-label={label}
+          aria-invalid={reversed || undefined}
+          inputMode="numeric"
+          autoComplete="off"
+          placeholder={placeholder}
+          value={value}
+          onChange={(event) => set(digits(event.target.value))}
+          // A click selects the amount: typing replaces it.
+          onFocus={(event) => event.target.select()}
+          onBlur={apply}
+        />
+        <abbr aria-hidden="true">DT</abbr>
+      </span>
+    </label>
+  );
 
   const track = {
     '--from': `${(lowAt / PRICE_CEILING) * 100}%`,
@@ -141,26 +106,8 @@ export default function PriceFilter({ min, max, onApply }: PriceFilterProps) {
         <legend>Prix</legend>
         {/* Enter in a field applies the amounts. */}
         <form onSubmit={submit} className={styles.fields} noValidate>
-          {field({
-            caption: 'Min',
-            name: 'prix minimum',
-            value: low,
-            placeholder: '0',
-            set: setLow,
-            nudge: nudgeLow,
-            canLower: Number(low) > 0,
-            canRaise: Number(low) + 1 < (high === '' ? PRICE_CEILING : Number(high)),
-          })}
-          {field({
-            caption: 'Max',
-            name: 'prix maximum',
-            value: high,
-            placeholder: `${PRICE_CEILING}+`,
-            set: setHigh,
-            nudge: nudgeHigh,
-            canLower: (high === '' ? PRICE_CEILING : Number(high)) - 1 > Number(low),
-            canRaise: high !== '',
-          })}
+          {field('Min', 'Saisir le prix minimum', low, '0', setLow)}
+          {field('Max', 'Saisir le prix maximum', high, `${PRICE_CEILING}+`, setHigh)}
           <button type="submit" className="visually-hidden" tabIndex={-1}>
             Appliquer le prix
           </button>

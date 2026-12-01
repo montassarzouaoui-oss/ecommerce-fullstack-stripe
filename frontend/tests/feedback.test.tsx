@@ -228,27 +228,6 @@ describe('catalog filters', () => {
     expect(location()).toBe('/?min=137');
   });
 
-  it('adjusts a limit one dinar at a time with its buttons', async () => {
-    renderApp('/?min=100');
-    expect(button('Augmenter le prix maximum de 1 DT')).toBeDisabled();
-
-    await userEvent.click(button('Augmenter le prix minimum de 1 DT'));
-    expect(location()).toBe('/?min=101');
-
-    await userEvent.click(button('Diminuer le prix maximum de 1 DT'));
-    expect(location()).toBe('/?min=101&max=8999');
-
-    await userEvent.click(button('Augmenter le prix maximum de 1 DT'));
-    expect(location()).toBe('/?min=101');
-  });
-
-  it('stops the buttons before the limits cross', () => {
-    renderApp('/?min=299&max=300');
-
-    expect(button('Augmenter le prix minimum de 1 DT')).toBeDisabled();
-    expect(button('Diminuer le prix maximum de 1 DT')).toBeDisabled();
-  });
-
   it('applies amounts typed by hand, exactly as written', async () => {
     renderApp('/');
     const user = userEvent.setup();
