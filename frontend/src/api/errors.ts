@@ -57,5 +57,10 @@ export function toApiError(error: unknown): ApiError {
 export const errorMessage = (error: unknown): string =>
   error instanceof ApiError ? error.message : DEFAULT_MESSAGE;
 
+/** No answer, or the server itself failed: trying again later can work. */
+export const isServerFailure = (error: unknown): boolean =>
+  error instanceof ApiError &&
+  (error.code === 'NETWORK_ERROR' || (error.status !== undefined && error.status >= 500));
+
 export const isNotFound = (error: unknown): boolean =>
   error instanceof ApiError && error.status === 404;

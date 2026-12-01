@@ -4,6 +4,11 @@ import { TextDecoder, TextEncoder } from 'node:util';
 // Accounts are off unless a test configures this mock: no request leaves the tests.
 jest.mock('../src/api/auth');
 
+// The server status widget never gets an answer unless a test provides one.
+jest.mock('../src/api/health', () => ({
+  getHealth: jest.fn(() => new Promise(() => {})),
+}));
+
 // jsdom lacks these browser globals, which React Router needs.
 Object.assign(globalThis, { TextDecoder, TextEncoder });
 

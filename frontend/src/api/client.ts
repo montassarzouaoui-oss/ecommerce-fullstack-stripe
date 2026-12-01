@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { env } from '../utils/env';
+import { reportContact, reportRequest } from '../utils/serverActivity';
 import { forgetToken, readToken, SESSION_EXPIRED } from '../utils/session';
 import { toApiError } from './errors';
 
@@ -13,12 +14,16 @@ export const client = axios.create({
 client.interceptors.request.use((config) => {
   const token = readToken();
   if (token) config.headers.Authorization = `Bearer ${token}`;
+  reportRequest();
   return config;
 });
 
 // Every failed request becomes an ApiError with a readable message.
 client.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    reportContact();
+    return response;
+  },
   (error: unknown) => {
     const apiError = toApiError(error);
     if (apiError.code === 'INVALID_TOKEN') {

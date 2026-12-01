@@ -19,6 +19,15 @@ describe('GET /api/health', () => {
     expect(response.body).toMatchObject({ status: 'ok', database: 'connected' });
   });
 
+  it('reports no version outside a deployment, and how long it has been running', async () => {
+    mongoose.connection.readyState = connected;
+
+    const response = await request(app).get('/api/health');
+
+    expect(response.body.version).toBeNull();
+    expect(response.body.uptime).toEqual(expect.any(Number));
+  });
+
   it('returns 503 when the database is disconnected', async () => {
     const response = await request(app).get('/api/health');
 

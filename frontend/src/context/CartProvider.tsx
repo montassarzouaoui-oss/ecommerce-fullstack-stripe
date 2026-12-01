@@ -3,6 +3,7 @@ import * as cartApi from '../api/cart';
 import { errorMessage, isNotFound } from '../api/errors';
 import type { Cart } from '../types';
 import { forgetCartId, readCartId, saveCartId } from '../utils/cartStorage';
+import { onServerReady } from '../utils/serverActivity';
 import { CartContext, type CartContextValue } from './cartContext';
 import { cartReducer, initialCartState } from './cartReducer';
 
@@ -78,6 +79,12 @@ export default function CartProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'loadStarted' });
     return load();
   }, [load]);
+
+  // A cart that could not be loaded is asked for again once the server answers.
+  const failedToLoad = state.status === 'error';
+  useEffect(() => {
+    if (failedToLoad) return onServerReady(() => void refresh());
+  }, [failedToLoad, refresh]);
 
   const change = useCallback(
     (operation: () => Promise<Cart>) => {

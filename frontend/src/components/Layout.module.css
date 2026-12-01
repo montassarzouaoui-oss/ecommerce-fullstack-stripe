@@ -63,7 +63,7 @@
 
 .legal {
   margin: 0;
-  padding: 1.25rem;
+  padding: 1.25rem 1.25rem 4rem;
   background: var(--header);
   color: #ccc;
   text-align: center;

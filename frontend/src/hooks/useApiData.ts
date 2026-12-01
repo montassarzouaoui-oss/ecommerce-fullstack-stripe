@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
+import { isServerFailure } from '../api/errors';
+import { onServerReady } from '../utils/serverActivity';
 
 interface Result<T> {
   request: string;
@@ -31,6 +33,12 @@ export function useApiData<T>(key: string, fetcher: () => Promise<T>) {
 
   const reload = useCallback(() => setAttempt((count) => count + 1), []);
   const current = result?.request === request ? result : undefined;
+
+  // A request that failed because the server was asleep is sent again once it answers.
+  const failedOnServer = isServerFailure(current?.error);
+  useEffect(() => {
+    if (failedOnServer) return onServerReady(reload);
+  }, [failedOnServer, reload]);
 
   return { data: current?.data, error: current?.error, loading: !current, reload };
 }

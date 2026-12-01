@@ -125,6 +125,15 @@ export interface AuthSession {
   user: User;
 }
 
+export interface Health {
+  status: 'ok' | 'degraded';
+  database: string;
+  /** Seconds since the server started. */
+  uptime: number;
+  /** Short commit hash of the deployed code; null outside a deployment. */
+  version: string | null;
+}
+
 export interface AuthConfig {
   enabled: boolean;
   googleClientId: string | null;

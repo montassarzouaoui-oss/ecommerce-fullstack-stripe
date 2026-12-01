@@ -4,6 +4,7 @@ import ToastProvider from '../context/ToastProvider';
 import { CATEGORY_LABELS } from '../utils/format';
 import Header from './Header';
 import styles from './Layout.module.css';
+import ServerStatus from './ServerStatus';
 
 /** Common frame of every page: header, content, footer and notifications. */
 export default function Layout() {
@@ -50,6 +51,7 @@ export default function Layout() {
         </div>
         <p className={styles.legal}>Boutique informatique · projet universitaire</p>
       </footer>
+      <ServerStatus />
     </ToastProvider>
   );
 }

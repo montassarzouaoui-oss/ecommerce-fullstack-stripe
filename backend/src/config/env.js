@@ -28,6 +28,8 @@ const schema = z.object({
   // Optional features: without them, the shop works for guests only.
   JWT_SECRET: optionalSetting(z.string().min(32, 'use at least 32 random characters')),
   GOOGLE_CLIENT_ID: optionalSetting(z.string()),
+  // Set by Render on every deployment.
+  RENDER_GIT_COMMIT: z.string().optional(),
 });
 
 const parsed = schema.safeParse(process.env);
@@ -46,4 +48,5 @@ module.exports = {
   stripeWebhookSecret: parsed.data.STRIPE_WEBHOOK_SECRET,
   jwtSecret: parsed.data.JWT_SECRET,
   googleClientId: parsed.data.GOOGLE_CLIENT_ID,
+  commit: parsed.data.RENDER_GIT_COMMIT,
 };
