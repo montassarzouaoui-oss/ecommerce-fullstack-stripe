@@ -1,13 +1,50 @@
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useCart } from '../hooks/useCart';
-import { CATEGORY_LABELS } from '../utils/format';
+import { categoryOptions } from '../utils/categories';
+import { initials } from '../utils/initials';
 import Icon from './Icon';
 import Logo from './Logo';
 import SearchBox from './SearchBox';
 import styles from './Header.module.css';
 
-/** Brand, search, account, orders and cart; then a bar of shortcuts to the categories. */
+const CATEGORIES = categoryOptions('Tous les produits');
+
+/** Shortcuts to the categories, the one being browsed highlighted. */
+function CategoryBar() {
+  const { pathname } = useLocation();
+  const [params] = useSearchParams();
+  const onCatalog = pathname === '/';
+  const category = params.get('category') ?? '';
+  const deals = params.get('inStock') === 'true' && params.get('sort') === 'price_asc';
+  const current = (selected: boolean) => (onCatalog && selected ? 'page' : undefined);
+
+  return (
+    <nav aria-label="Rayons" className={styles.categories}>
+      {CATEGORIES.map(({ value, label, icon }) => (
+        <Link
+          key={value}
+          to={value ? `/?category=${value}` : '/'}
+          // "Everything" is not current while the special selection below is shown.
+          aria-current={current(value === category && !(value === '' && deals))}
+        >
+          <Icon name={icon} size={17} />
+          {label}
+        </Link>
+      ))}
+      <Link
+        to="/?inStock=true&sort=price_asc"
+        className={styles.deals}
+        aria-current={current(deals && !category)}
+      >
+        <Icon name="tag" size={17} />
+        Petits prix en stock
+      </Link>
+    </nav>
+  );
+}
+
+/** Brand, search, account, orders and cart; then the category bar. */
 export default function Header() {
   const { config, user } = useAuth();
   const { itemCount } = useCart();
@@ -16,7 +53,7 @@ export default function Header() {
     <header className={styles.header}>
       <div className={styles.bar}>
         <Link to="/" className={styles.brand}>
-          <Logo size={42} />
+          <Logo size={44} />
           <span className={styles.name}>
             Boutique <span>informatique</span>
           </span>
@@ -29,24 +66,33 @@ export default function Header() {
         <nav aria-label="Navigation principale" className={styles.links}>
           {user && (
             <NavLink to="/account" className={styles.link} aria-label={`Bonjour ${user.name}`}>
-              <span className={styles.small}>Bonjour {user.name}</span>
-              <span className={styles.strong}>Mon compte</span>
+              <span className={styles.bubble} aria-hidden="true">
+                {initials(user.name)}
+              </span>
+              <span className={styles.text}>
+                <span className={styles.small}>Bonjour {user.name}</span>
+                <span className={styles.strong}>Mon compte</span>
+              </span>
             </NavLink>
           )}
           {!user && config.enabled && (
             <NavLink to="/login" className={styles.link} aria-label="Se connecter">
-              <span className={styles.small}>Bonjour, identifiez-vous</span>
-              <span className={styles.strong}>
-                <Icon name="person" size={18} />
-                <span className={styles.wideOnly}>Compte</span>
+              <span className={styles.bubble}>
+                <Icon name="person" size={20} />
+              </span>
+              <span className={styles.text}>
+                <span className={styles.small}>Identifiez-vous</span>
+                <span className={styles.strong}>Compte</span>
               </span>
             </NavLink>
           )}
           <NavLink to="/orders" className={styles.link} aria-label="Mes commandes">
-            <span className={styles.small}>Suivi</span>
-            <span className={styles.strong}>
-              <Icon name="orders" size={18} />
-              <span className={styles.wideOnly}>Mes commandes</span>
+            <span className={styles.bubble}>
+              <Icon name="orders" size={20} />
+            </span>
+            <span className={styles.text}>
+              <span className={styles.small}>Suivi</span>
+              <span className={styles.strong}>Mes commandes</span>
             </span>
           </NavLink>
           <NavLink
@@ -55,26 +101,18 @@ export default function Header() {
             aria-label={`Panier, ${itemCount} article(s)`}
           >
             <span className={styles.cartIcon}>
-              <Icon name="cart" size={28} />
+              <Icon name="cart" size={24} />
               {/* The key replays the animation each time the number changes. */}
               <span key={itemCount} className={styles.count}>
                 {itemCount > 99 ? '99+' : itemCount}
               </span>
             </span>
-            <span className={styles.wideOnly}>Panier</span>
+            <span className={styles.cartLabel}>Panier</span>
           </NavLink>
         </nav>
       </div>
 
-      <nav aria-label="Rayons" className={styles.categories}>
-        <Link to="/">Tous les produits</Link>
-        {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
-          <Link key={value} to={`/?category=${value}`}>
-            {label}
-          </Link>
-        ))}
-        <Link to="/?inStock=true&sort=price_asc">Petits prix en stock</Link>
-      </nav>
+      <CategoryBar />
     </header>
   );
 }

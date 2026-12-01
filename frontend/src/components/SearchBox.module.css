@@ -1,63 +1,80 @@
+/* A white pill holding the category, the text field and a round button. */
 .search {
   position: relative;
   display: flex;
+  align-items: center;
   width: 100%;
-  border-radius: var(--radius);
+  padding: 3px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 25%);
+  transition: box-shadow 0.15s;
 }
 
 .search:focus-within {
-  box-shadow: 0 0 0 3px rgb(254 189 105 / 65%);
-}
-
-.search input {
-  min-height: 2.5rem;
-  border: 0;
-  border-radius: 0;
-  outline: 0;
+  box-shadow:
+    0 0 0 3px rgb(254 189 105 / 55%),
+    0 4px 16px rgb(0 0 0 / 30%);
 }
 
 .scope {
   display: flex;
+  align-self: stretch;
+}
+
+.scope button {
+  height: 100%;
+  border-right: 0;
+  border-radius: 999px;
+  padding-left: 1rem;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: 0 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #0f1111;
 }
 
 .search input:focus {
   outline: 0;
 }
 
-.search input {
-  flex: 1;
-  min-width: 0;
-  background: #fff;
-  color: #0f1111;
-}
-
 .go {
   display: grid;
-  width: 3rem;
+  flex-shrink: 0;
+  width: 3.4rem;
+  height: 2.5rem;
   border: 0;
-  border-radius: 0 var(--radius) var(--radius) 0;
-  background: var(--highlight);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ffd75e, #ff9a2e);
   color: #131921;
   cursor: pointer;
   place-items: center;
+  transition: filter 0.15s;
 }
 
 .go:hover {
-  background: #f3a847;
+  filter: brightness(1.08) saturate(1.15);
 }
 
 .suggestions {
   position: absolute;
-  top: calc(100% + 4px);
+  top: calc(100% + 8px);
   right: 0;
   left: 0;
   z-index: 40;
+  overflow: hidden;
   margin: 0;
-  padding: 0.25rem 0;
+  padding: 0.35rem;
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: 14px;
   background: var(--surface);
-  box-shadow: var(--shadow-raised);
+  box-shadow: 0 12px 32px rgb(15 17 17 / 22%);
   list-style: none;
 }
 
@@ -65,14 +82,16 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.35rem 0.75rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: var(--radius);
   color: var(--text);
   text-decoration: none;
 }
 
-.suggestions a:hover,
-.suggestions a:focus {
+.search .suggestions a:hover,
+.search .suggestions a:focus {
   background: var(--accent-soft);
+  color: var(--text);
 }
 
 .suggestions img {
@@ -86,9 +105,5 @@
 @media (max-width: 40rem) {
   .scope {
     display: none;
-  }
-
-  .search input {
-    border-radius: var(--radius) 0 0 var(--radius);
   }
 }

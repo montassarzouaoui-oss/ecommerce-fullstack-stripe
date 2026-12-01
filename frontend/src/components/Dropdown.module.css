@@ -139,9 +139,8 @@
 .search .control {
   max-width: 14rem;
   border: 0;
-  border-right: 1px solid #cdcdcd;
-  border-radius: var(--radius) 0 0 var(--radius);
-  background: #f3f4f4;
+  border-radius: 999px;
+  background: #f0f2f3;
   color: #0f1111;
   font-size: 0.85rem;
 }

@@ -1,4 +1,4 @@
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as authApi from '../src/api/auth';
 import { ApiError } from '../src/api/errors';
@@ -118,6 +118,32 @@ describe('search suggestions', () => {
     await userEvent.type(screen.getByRole('searchbox'), 'oled{Enter}');
 
     expect(location()).toBe('/?search=oled&category=monitors');
+  });
+});
+
+describe('category bar', () => {
+  const link = (name: string) =>
+    within(screen.getByRole('navigation', { name: 'Rayons' })).getByRole('link', { name });
+  const current = () =>
+    within(screen.getByRole('navigation', { name: 'Rayons' }))
+      .queryAllByRole('link', { current: 'page' })
+      .map((item) => item.textContent);
+
+  it('highlights what is being browsed', async () => {
+    renderApp('/');
+    expect(current()).toEqual(['Tous les produits']);
+
+    await userEvent.click(link('Écrans'));
+    expect(current()).toEqual(['Écrans']);
+
+    await userEvent.click(link('Petits prix en stock'));
+    expect(current()).toEqual(['Petits prix en stock']);
+  });
+
+  it('highlights nothing away from the catalog', () => {
+    renderApp('/cart');
+
+    expect(current()).toEqual([]);
   });
 });
 
