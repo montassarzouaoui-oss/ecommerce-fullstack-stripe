@@ -39,3 +39,7 @@ export function formatDuration(seconds: number): string {
 /** The reduction in whole percent, e.g. 15 for a price lowered from 100 to 85. */
 export const discountPercent = (price: number, oldPrice: number): number =>
   Math.round(((oldPrice - price) / oldPrice) * 100);
+
+/** e.g. "01/12/2026 14:05" */
+export const formatDateTime = (iso: string): string =>
+  new Date(iso).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });

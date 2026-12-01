@@ -21,9 +21,15 @@ const UNIVERSES = [
   'Vidéo et musique',
   'Logiciels et sécurité',
 ];
+const OTHER = 'Autres offres';
 
 const spec = (product: Product, name: string) =>
   product.specs.find((item) => item.name === name)?.value;
+
+const universeOf = (product: Product) => {
+  const universe = spec(product, 'Univers');
+  return universe && UNIVERSES.includes(universe) ? universe : OTHER;
+};
 
 /** Gift cards and subscriptions, apart from the computer products. */
 export default function DigitalPage() {
@@ -94,10 +100,10 @@ export default function DigitalPage() {
       {Boolean(error) && <ErrorMessage message={errorMessage(error)} onRetry={reload} />}
       {data && shown.length === 0 && <p role="status">Aucune offre ne correspond.</p>}
 
-      {UNIVERSES.map((universe) => {
+      {[...UNIVERSES, OTHER].map((universe) => {
         // By name, with 5 $ before 10 $.
         const products = shown
-          .filter((product) => spec(product, 'Univers') === universe)
+          .filter((product) => universeOf(product) === universe)
           .sort((x, y) => x.name.localeCompare(y.name, 'fr', { numeric: true }));
         if (products.length === 0) return null;
         return (

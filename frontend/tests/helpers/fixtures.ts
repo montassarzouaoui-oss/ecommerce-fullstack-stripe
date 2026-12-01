@@ -38,9 +38,13 @@ export function makeCart(lines: [Product, number][] = [], cartId = 'cart-1'): Ca
   };
 }
 
-export const makePage = (products: Product[], page = 1, totalPages = 1): Paginated<Product> => ({
-  data: products,
-  pagination: { page, limit: 12, total: products.length, totalPages },
+export const makePage = <Item = Product>(
+  data: Item[],
+  page = 1,
+  totalPages = 1,
+): Paginated<Item> => ({
+  data,
+  pagination: { page, limit: 12, total: data.length, totalPages },
 });
 
 export function makeOrder(overrides: Partial<Order> = {}): Order {

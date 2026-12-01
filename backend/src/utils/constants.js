@@ -11,6 +11,20 @@ const PRODUCT_CATEGORIES = Object.freeze([
 // Gift cards and subscriptions have their own section: the general catalog leaves them out.
 const DIGITAL_CATEGORY = 'digital';
 
+// The picture of a product added without one.
+const CATEGORY_IMAGES = Object.freeze({
+  laptops: '/products/portable-bureautique-14.svg',
+  monitors: '/products/ecran-24-full-hd.svg',
+  peripherals: '/products/clavier-mecanique-azerty.svg',
+  components: '/products/processeur-8-coeurs.svg',
+  accessories: '/products/sac-ordinateur-15.svg',
+  digital: '/products/carte-steam-10.svg',
+  packs: '/products/pack-gamer.svg',
+});
+
+// At or below this stock, a product is running out.
+const LOW_STOCK = 5;
+
 // Specifications shoppers can filter on, in the order they are offered.
 const FILTERABLE_SPECS = Object.freeze([
   'Processeur',
@@ -51,6 +65,8 @@ const CART_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 module.exports = {
   PRODUCT_CATEGORIES,
+  CATEGORY_IMAGES,
+  LOW_STOCK,
   DIGITAL_CATEGORY,
   PRODUCT_SORTS,
   FILTERABLE_SPECS,

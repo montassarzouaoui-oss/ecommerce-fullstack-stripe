@@ -28,6 +28,10 @@ const schema = z.object({
   // Optional features: without them, the shop works for guests only.
   JWT_SECRET: optionalSetting(z.string().min(32, 'use at least 32 random characters')),
   GOOGLE_CLIENT_ID: optionalSetting(z.string()),
+  // The back office of this demonstration. The defaults are public on purpose (the
+  // sign-in form is filled in with them): set ADMIN_PASSWORD to close the door.
+  ADMIN_USERNAME: optionalSetting(z.string()),
+  ADMIN_PASSWORD: optionalSetting(z.string().min(8, 'use at least 8 characters')),
   // Set by Render on every deployment.
   RENDER_GIT_COMMIT: z.string().optional(),
 });
@@ -49,4 +53,6 @@ module.exports = {
   jwtSecret: parsed.data.JWT_SECRET,
   googleClientId: parsed.data.GOOGLE_CLIENT_ID,
   commit: parsed.data.RENDER_GIT_COMMIT,
+  adminUsername: parsed.data.ADMIN_USERNAME ?? 'admin',
+  adminPassword: parsed.data.ADMIN_PASSWORD ?? 'admin-demo-2026',
 };

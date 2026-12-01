@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import RequireAuth from './components/RequireAuth';
 import AccountPage from './pages/AccountPage';
+import AdminPage from './pages/admin/AdminPage';
 import CartPage from './pages/CartPage';
 import CatalogPage from './pages/CatalogPage';
 import CheckoutPage from './pages/CheckoutPage';
@@ -16,6 +17,8 @@ import ProductPage from './pages/ProductPage';
 export default function App() {
   return (
     <Routes>
+      {/* The back office stands apart: no shop header, and its own sign-in. */}
+      <Route path="admin" element={<AdminPage />} />
       <Route element={<Layout />}>
         <Route index element={<CatalogPage />} />
         <Route path="products/:id" element={<ProductPage />} />

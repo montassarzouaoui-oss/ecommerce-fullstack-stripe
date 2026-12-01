@@ -1,0 +1,93 @@
+import { useState } from 'react';
+import { cancelOrder, listAdminOrders } from '../../api/admin';
+import { errorMessage } from '../../api/errors';
+import Dropdown from '../../components/Dropdown';
+import { useApiData } from '../../hooks/useApiData';
+import { useToast } from '../../hooks/useToast';
+import type { AdminOrder, OrderStatus } from '../../types';
+import { ORDER_STATUS_LABELS } from '../../utils/orderStatus';
+import { Loaded, OrderTable, Pages } from './shared';
+import styles from './Admin.module.css';
+
+const STATUSES = [
+  { value: '', label: 'Tous les états' },
+  ...Object.entries(ORDER_STATUS_LABELS).map(([value, label]) => ({ value, label })),
+];
+
+export default function OrdersPanel() {
+  const toast = useToast();
+  const [query, setQuery] = useState({ page: 1, status: '' });
+  const [cancelling, setCancelling] = useState('');
+  const { data, error, loading, reload } = useApiData(`orders|${JSON.stringify(query)}`, () =>
+    listAdminOrders({
+      page: query.page,
+      status: (query.status || undefined) as OrderStatus | undefined,
+    }),
+  );
+
+  async function cancel(order: AdminOrder) {
+    try {
+      await cancelOrder(order.id);
+      toast({ message: 'Commande annulée.' });
+    } catch (failure) {
+      toast({ message: errorMessage(failure), kind: 'error' });
+    }
+    setCancelling('');
+    reload();
+  }
+
+  /** Only an unpaid order can be cancelled; payment is confirmed by Stripe alone. */
+  const actions = (order: AdminOrder) => {
+    if (order.status !== 'pending' && order.status !== 'failed') return '—';
+    if (cancelling !== order.id) {
+      return (
+        <button
+          type="button"
+          className="button"
+          aria-label={`Annuler la commande ${order.id.slice(-6).toUpperCase()}`}
+          onClick={() => setCancelling(order.id)}
+        >
+          Annuler
+        </button>
+      );
+    }
+    return (
+      <div className={styles.actions}>
+        <button type="button" className={`button ${styles.danger}`} onClick={() => cancel(order)}>
+          Confirmer
+        </button>
+        <button type="button" className="button" onClick={() => setCancelling('')}>
+          Garder
+        </button>
+      </div>
+    );
+  };
+
+  return (
+    <>
+      <div className={styles.title}>
+        <h1>Commandes</h1>
+        <Dropdown
+          aria-label="État"
+          variant="inline"
+          options={STATUSES}
+          value={query.status}
+          onChange={(status) => setQuery({ status, page: 1 })}
+        />
+      </div>
+      <p className={styles.note}>
+        Une commande ne devient « Payée » que par la confirmation de Stripe : elle ne peut pas être
+        marquée ici.
+      </p>
+      <Loaded loading={loading} error={error} reload={reload}>
+        {data && (
+          <>
+            <p className={styles.count}>{data.pagination.total} commande(s)</p>
+            <OrderTable orders={data.data} actions={actions} />
+            <Pages pagination={data.pagination} onChange={(page) => setQuery({ ...query, page })} />
+          </>
+        )}
+      </Loaded>
+    </>
+  );
+}

@@ -139,3 +139,57 @@ export interface AuthConfig {
   enabled: boolean;
   googleClientId: string | null;
 }
+
+export interface AdminProduct extends Omit<Product, 'oldPrice'> {
+  oldPrice: number | null;
+  trending: boolean;
+}
+
+/** What the back office sends to add or change a product. Amounts in millimes. */
+export interface ProductInput {
+  name: string;
+  category: Category;
+  brand: string;
+  price: number;
+  oldPrice: number | null;
+  stock: number;
+  description: string;
+  imageUrl: string;
+  newArrival: boolean;
+  trending: boolean;
+  incoming: boolean;
+}
+
+/** A customer's details, partly masked by the API. */
+export interface MaskedCustomer {
+  name: string;
+  email: string;
+  phone: string;
+  city: string;
+  country: string;
+}
+
+export interface AdminOrder extends Omit<Order, 'customer'> {
+  customer?: MaskedCustomer;
+}
+
+export interface AdminOverview {
+  products: number;
+  soldOut: number;
+  lowStock: number;
+  customers: number;
+  orders: Record<OrderStatus, number>;
+  revenue: number;
+  currency: Currency;
+  recentOrders: AdminOrder[];
+  restock: AdminProduct[];
+}
+
+export interface AdminCustomer {
+  id: string;
+  name: string;
+  email: string;
+  google: boolean;
+  orders: number;
+  createdAt: string;
+}

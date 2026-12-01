@@ -19,6 +19,7 @@ const MESSAGES: Record<string, string> = {
   GOOGLE_UNAVAILABLE: 'La connexion Google n’est pas disponible.',
   INVALID_GOOGLE_TOKEN: 'La connexion avec Google n’a pas pu être vérifiée.',
   TOO_MANY_REQUESTS: 'Trop de tentatives. Réessayez dans quelques minutes.',
+  ORDER_NOT_OPEN: 'Seule une commande non payée peut être annulée.',
   NETWORK_ERROR: 'Impossible de joindre le serveur. Vérifiez votre connexion.',
 };
 
