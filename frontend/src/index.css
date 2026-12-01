@@ -115,7 +115,13 @@ body {
   background: transparent;
 }
 
-/* The page's own scrollbar, on the right, takes the shop's amber accent. */
+/* The page's own scrollbar, on the right, takes the shop's amber accent. Current
+   browsers read this standard property, which then replaces the rules below it; those
+   remain for older ones and Safari. */
+html {
+  scrollbar-color: var(--buy) var(--subheader);
+}
+
 html::-webkit-scrollbar {
   width: 0.9rem;
 }
@@ -141,6 +147,7 @@ html::-webkit-scrollbar-thumb:hover {
     scrollbar-width: thin;
   }
 
+  /* "*" above would repaint the page's scrollbar in grey. */
   html {
     scrollbar-color: var(--buy) var(--subheader);
     scrollbar-width: auto;
