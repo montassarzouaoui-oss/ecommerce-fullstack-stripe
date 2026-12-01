@@ -56,6 +56,13 @@
   color: var(--link-hover);
 }
 
+.specs {
+  min-height: 1.2rem;
+  margin: 0 0 0.35rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
 .facts {
   display: flex;
   align-items: center;

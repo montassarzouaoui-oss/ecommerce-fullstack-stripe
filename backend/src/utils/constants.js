@@ -6,6 +6,20 @@ const PRODUCT_CATEGORIES = Object.freeze([
   'accessories',
 ]);
 
+// Specifications shoppers can filter on, in the order they are offered.
+const FILTERABLE_SPECS = Object.freeze([
+  'Processeur',
+  'RAM',
+  'Stockage',
+  'Mémoire vidéo',
+  'Écran',
+  'Définition',
+  'Fréquence',
+  'Dalle',
+  'Connexion',
+  'Garantie',
+]);
+
 // How the catalog can be ordered.
 const PRODUCT_SORTS = Object.freeze(['name', 'price_asc', 'price_desc']);
 
@@ -33,6 +47,7 @@ const CART_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 module.exports = {
   PRODUCT_CATEGORIES,
   PRODUCT_SORTS,
+  FILTERABLE_SPECS,
   ORDER_STATUSES,
   OPEN_ORDER_STATUSES,
   USER_ROLES,

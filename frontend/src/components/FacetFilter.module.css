@@ -1,0 +1,78 @@
+.facet summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  list-style: none;
+  cursor: pointer;
+}
+
+.facet summary::-webkit-details-marker {
+  display: none;
+}
+
+.facet summary:hover {
+  color: var(--text);
+}
+
+.count {
+  min-width: 1.2rem;
+  border-radius: 1rem;
+  background: var(--highlight);
+  color: #131921;
+  line-height: 1.2rem;
+  text-align: center;
+}
+
+.chevron {
+  display: flex;
+  margin-left: auto;
+  transition: transform 0.15s;
+}
+
+.facet[open] .chevron {
+  transform: rotate(180deg);
+}
+
+.values {
+  display: flex;
+  overflow-y: auto;
+  flex-direction: column;
+  gap: 0.1rem;
+  max-height: 13rem;
+  margin-top: 0.6rem;
+}
+
+.values label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.25rem 0.35rem;
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.values label:hover {
+  background: var(--surface-alt);
+}
+
+.values input {
+  width: 1.05rem;
+  min-height: 0;
+  height: 1.05rem;
+  margin: 0;
+  accent-color: var(--link);
+}
+
+.values span {
+  flex: 1;
+}
+
+.values small {
+  color: var(--muted);
+}

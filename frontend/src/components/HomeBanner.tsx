@@ -3,6 +3,9 @@ import type { Category } from '../types';
 import { CATEGORY_LABELS } from '../utils/format';
 import styles from './HomeBanner.module.css';
 
+// Invented for this demonstration shop.
+const BRANDS = ['Ardesa', 'Kordan', 'Nexion', 'Orvex', 'Pixora', 'Veltra', 'Zelto'];
+
 // One representative illustration per category.
 const TILES: [Category, string][] = [
   ['laptops', 'portable-gamer-16'],
@@ -38,6 +41,15 @@ export default function HomeBanner() {
           </li>
         ))}
       </ul>
+
+      <nav aria-label="Marques" className={`card ${styles.brands}`}>
+        <strong>Nos marques</strong>
+        {BRANDS.map((brand) => (
+          <Link key={brand} to={`/?brand=${brand}`}>
+            {brand}
+          </Link>
+        ))}
+      </nav>
     </>
   );
 }

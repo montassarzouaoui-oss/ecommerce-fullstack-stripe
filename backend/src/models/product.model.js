@@ -2,6 +2,15 @@ const mongoose = require('mongoose');
 const { PRODUCT_CATEGORIES } = require('../utils/constants');
 const { integerField, amountField } = require('./fields');
 
+// One line of the technical sheet, e.g. { name: 'RAM', value: '16 Go' }.
+const specSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true, maxlength: 40 },
+    value: { type: String, required: true, trim: true, maxlength: 80 },
+  },
+  { _id: false },
+);
+
 const productSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 120 },
@@ -15,6 +24,10 @@ const productSchema = new mongoose.Schema(
       match: [/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'slug may only contain a-z, 0-9 and single hyphens'],
     },
     description: { type: String, trim: true, maxlength: 2000, default: '' },
+    brand: { type: String, trim: true, maxlength: 60, default: '' },
+    // The shop's code for the product, quoted by customers.
+    reference: { type: String, trim: true, maxlength: 40, default: '' },
+    specs: { type: [specSchema], default: [] },
     price: amountField(),
     category: { type: String, required: true, enum: PRODUCT_CATEGORIES },
     stock: integerField(0, { default: 0 }),
@@ -36,6 +49,9 @@ const productSchema = new mongoose.Schema(
 
 // Catalog filtering by category, sorted or filtered by price.
 productSchema.index({ category: 1, price: 1 });
+// Brand and specification filters.
+productSchema.index({ brand: 1 });
+productSchema.index({ 'specs.name': 1, 'specs.value': 1 });
 // Keyword search on the name and description (French stemming).
 productSchema.index(
   { name: 'text', description: 'text' },

@@ -13,7 +13,37 @@ const productParams = z.object({ id: objectId });
 // An amount in millimes, received as text in the query string.
 const amount = z.coerce.number().int().min(0).max(100_000_000);
 
+// "Orvex,Pixora" -> ['Orvex', 'Pixora']
+const brands = z
+  .string()
+  .max(300)
+  .transform((text) =>
+    text
+      .split(',')
+      .map((brand) => brand.trim())
+      .filter(Boolean),
+  );
+
+// "RAM:16 Go|RAM:8 Go|Dalle:IPS" -> [['RAM', ['16 Go', '8 Go']], ['Dalle', ['IPS']]]
+const specs = z
+  .string()
+  .max(600)
+  .regex(/^[^:|]+:[^|]+(\|[^:|]+:[^|]+)*$/, 'must look like "Name:value|Name:value"')
+  .transform((text) => {
+    const groups = new Map();
+    for (const entry of text.split('|')) {
+      const separator = entry.indexOf(':');
+      const name = entry.slice(0, separator);
+      groups.set(name, [...(groups.get(name) ?? []), entry.slice(separator + 1)]);
+    }
+    return [...groups];
+  });
+
+const facetQuery = z.object({ category: z.enum(PRODUCT_CATEGORIES).optional() });
+
 const productQuery = z.object({
+  brand: brands.optional(),
+  specs: specs.optional(),
   category: z.enum(PRODUCT_CATEGORIES).optional(),
   search: z.string().trim().max(100).optional(),
   sort: z.enum(PRODUCT_SORTS).optional(),
@@ -85,6 +115,7 @@ module.exports = {
   orderQuery,
   productParams,
   productQuery,
+  facetQuery,
   cartParams,
   cartItemParams,
   addItemBody,

@@ -1,7 +1,8 @@
 import { useSearchParams } from 'react-router-dom';
 import { errorMessage } from '../api/errors';
-import { listProducts, type ProductSort } from '../api/products';
+import { getFacets, listProducts, type ProductSort } from '../api/products';
 import Dropdown from '../components/Dropdown';
+import FacetFilter from '../components/FacetFilter';
 import HomeBanner from '../components/HomeBanner';
 import Icon, { type IconName } from '../components/Icon';
 import PriceFilter from '../components/PriceFilter';
@@ -11,6 +12,7 @@ import { EmptyState, ErrorMessage } from '../components/Status';
 import { useApiData } from '../hooks/useApiData';
 import { categoryOptions } from '../utils/categories';
 import { CATEGORY_LABELS, isCategory } from '../utils/format';
+import { parseSpecs, writeSpecs } from '../utils/specs';
 import styles from './CatalogPage.module.css';
 
 const FILTERS = categoryOptions('Tout');
@@ -41,6 +43,8 @@ export default function CatalogPage() {
   const max = params.get('max') ?? '';
   const inStock = params.get('inStock') === 'true';
   const incoming = params.get('incoming') === 'true';
+  const brands = (params.get('brand') ?? '').split(',').filter(Boolean);
+  const specs = parseSpecs(params.get('specs') ?? '');
   const page = Math.max(1, Number.parseInt(params.get('page') ?? '1', 10) || 1);
 
   const query = {
@@ -51,11 +55,16 @@ export default function CatalogPage() {
     maxPrice: toMillimes(max),
     inStock: inStock || undefined,
     incoming: incoming || undefined,
+    brand: brands.join(',') || undefined,
+    specs: writeSpecs(specs) || undefined,
     page,
   };
   const { data, error, loading, reload } = useApiData(JSON.stringify(query), () =>
     listProducts(query),
   );
+
+  // Optional: without them the other filters still work.
+  const { data: facets } = useApiData(`facets|${category ?? ''}`, async () => getFacets(category));
 
   /** Changes filters; any change other than the page goes back to page 1. */
   function setFilters(changes: Record<string, string>) {
@@ -67,6 +76,9 @@ export default function CatalogPage() {
     }
     setParams(next);
   }
+
+  const chooseSpec = (name: string, values: string[]) =>
+    setFilters({ specs: writeSpecs({ ...specs, [name]: values }) });
 
   const totalPages = data?.pagination.totalPages ?? 0;
   const filtered = [...params.keys()].length > 0;
@@ -85,6 +97,20 @@ export default function CatalogPage() {
   }
   if (inStock) active.push({ label: 'En stock', clear: { inStock: '' } });
   if (incoming) active.push({ label: 'En arrivage', clear: { incoming: '' } });
+
+  for (const brand of brands) {
+    const others = brands.filter((other) => other !== brand);
+    active.push({ label: brand, clear: { brand: others.join(',') } });
+  }
+  for (const [name, values] of Object.entries(specs)) {
+    for (const value of values) {
+      const others = values.filter((other) => other !== value);
+      active.push({
+        label: `${name} : ${value}`,
+        clear: { specs: writeSpecs({ ...specs, [name]: others }) },
+      });
+    }
+  }
 
   return (
     <>
@@ -110,7 +136,7 @@ export default function CatalogPage() {
                   type="button"
                   className={selected ? `${styles.option} ${styles.selected}` : styles.option}
                   aria-pressed={selected}
-                  onClick={() => setFilters({ category: value })}
+                  onClick={() => setFilters({ category: value, specs: '' })}
                 >
                   <span className={styles.optionIcon}>
                     <Icon name={icon} size={18} />
@@ -127,6 +153,27 @@ export default function CatalogPage() {
             max={max}
             onApply={(low, high) => setFilters({ min: low, max: high })}
           />
+
+          {facets && facets.brands.length > 0 && (
+            <FacetFilter
+              title="Marque"
+              open
+              values={facets.brands}
+              selected={brands}
+              onChange={(selected) => setFilters({ brand: selected.join(',') })}
+            />
+          )}
+          {/* Technical filters make sense within one category. */}
+          {category &&
+            facets?.specs.map(({ name, values }) => (
+              <FacetFilter
+                key={`${category}|${name}`}
+                title={name}
+                values={values}
+                selected={specs[name] ?? []}
+                onChange={(selected) => chooseSpec(name, selected)}
+              />
+            ))}
 
           <label className={styles.check}>
             En stock uniquement

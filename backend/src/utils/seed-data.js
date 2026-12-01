@@ -1,7 +1,18 @@
 // Sample catalog. Prices are written in dinars and stored in millimes.
 
+const sheets = require('./seed-specs');
+
 // Illustrations served by the frontend (scripts/generate-product-images.js).
 const image = (slug) => `/products/${slug}.svg`;
+
+/** e.g. ("Orvex", "portable-bureautique-14") -> "ORV-PB14" */
+const reference = (brand, slug) => {
+  const code = slug
+    .split('-')
+    .map((word) => (/\d/.test(word) ? word : word[0]))
+    .join('');
+  return `${brand.slice(0, 3)}-${code}`.toUpperCase();
+};
 
 const product = (category, slug, name, dinars, stock, description, { incoming = false } = {}) => ({
   category,
@@ -12,6 +23,8 @@ const product = (category, slug, name, dinars, stock, description, { incoming = 
   incoming,
   description,
   imageUrl: image(slug),
+  ...sheets[slug],
+  reference: reference(sheets[slug].brand, slug),
 });
 
 module.exports = [

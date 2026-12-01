@@ -234,6 +234,96 @@ describe('products on their way', () => {
   });
 });
 
+describe('brands and specifications', () => {
+  const laptop = makeProduct({
+    name: 'Portable',
+    brand: 'Orvex',
+    reference: 'ORV-P1',
+    specs: [
+      { name: 'RAM', value: '16 Go' },
+      { name: 'Garantie', value: '2 ans' },
+    ],
+  });
+
+  beforeEach(() => {
+    jest.mocked(productsApi.getFacets).mockResolvedValue({
+      brands: [
+        { value: 'Orvex', count: 2 },
+        { value: 'Zelto', count: 1 },
+      ],
+      specs: [{ name: 'RAM', values: [{ value: '16 Go', count: 2 }] }],
+    });
+    listProducts.mockResolvedValue(makePage([laptop]));
+  });
+
+  const box = (name: RegExp) => screen.findByRole('checkbox', { name });
+
+  it('filters by several brands and removes them one by one', async () => {
+    renderApp('/');
+
+    await userEvent.click(await box(/Orvex/));
+    await userEvent.click(await box(/Zelto/));
+    await waitFor(() =>
+      expect(listProducts).toHaveBeenLastCalledWith({ brand: 'Orvex,Zelto', page: 1 }),
+    );
+    // Technical filters wait for a category.
+    expect(screen.queryByRole('group', { name: 'RAM' })).not.toBeInTheDocument();
+
+    await userEvent.click(button('Retirer le filtre Orvex'));
+    expect(location()).toBe('/?brand=Zelto');
+    await userEvent.click(await box(/Zelto/));
+    expect(location()).toBe('/');
+  });
+
+  it('filters by specification inside a category, and drops it with the category', async () => {
+    renderApp('/?category=laptops');
+
+    await userEvent.click(await box(/16 Go/));
+    await waitFor(() =>
+      expect(listProducts).toHaveBeenLastCalledWith({
+        category: 'laptops',
+        specs: 'RAM:16 Go',
+        page: 1,
+      }),
+    );
+    expect(button('Retirer le filtre RAM : 16 Go')).toBeInTheDocument();
+
+    await userEvent.click(button('Écrans'));
+    expect(location()).toBe('/?category=monitors');
+  });
+
+  it('removes a specification and ignores a malformed one in the address', async () => {
+    renderApp('/?category=laptops&specs=RAM%3A16+Go%7Cbroken');
+
+    await userEvent.click(await screen.findByRole('button', { name: /RAM : 16 Go/ }));
+
+    expect(location()).toBe('/?category=laptops');
+  });
+
+  it('shows the brand, reference and technical sheet of a product', async () => {
+    jest.mocked(productsApi.getProduct).mockResolvedValue(laptop);
+    renderApp('/products/p1');
+
+    const table = await screen.findByRole('table', { name: 'Fiche technique' });
+    expect(within(table).getByRole('row', { name: 'RAM 16 Go' })).toBeInTheDocument();
+    expect(screen.getByText(/Réf\. ORV-P1/)).toBeInTheDocument();
+    // The brand also appears on the similar products: the link is in the details.
+    expect(screen.getByRole('link', { name: 'Orvex' })).toHaveAttribute('href', '/?brand=Orvex');
+  });
+
+  it('leads from the home page to a brand', async () => {
+    renderApp('/');
+
+    await userEvent.click(
+      within(screen.getByRole('navigation', { name: 'Marques' })).getByRole('link', {
+        name: 'Pixora',
+      }),
+    );
+
+    expect(location()).toBe('/?brand=Pixora');
+  });
+});
+
 describe('form checks', () => {
   it('explains a wrong field when it is left, then clears the message once corrected', async () => {
     renderApp('/login');

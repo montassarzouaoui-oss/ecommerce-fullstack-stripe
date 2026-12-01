@@ -92,9 +92,29 @@ export default function ProductPage() {
             <img src={product.imageUrl} alt="" width="600" height="400" className={styles.image} />
             <div className={`card ${styles.details}`}>
               <h1>{product.name}</h1>
+              {product.brand && (
+                <p className={styles.identity}>
+                  Marque :{' '}
+                  <Link to={`/?brand=${encodeURIComponent(product.brand)}`}>{product.brand}</Link>
+                  {product.reference && <> · Réf. {product.reference}</>}
+                </p>
+              )}
               <StockBadge stock={product.stock} incoming={product.incoming} />
               <h2>À propos de ce produit</h2>
               <p>{product.description}</p>
+              {product.specs.length > 0 && (
+                <table className={styles.specs}>
+                  <caption>Fiche technique</caption>
+                  <tbody>
+                    {product.specs.map(({ name, value }) => (
+                      <tr key={name}>
+                        <th scope="row">{name}</th>
+                        <td>{value}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
             </div>
             <BuyBox key={product.id} product={product} />
           </article>

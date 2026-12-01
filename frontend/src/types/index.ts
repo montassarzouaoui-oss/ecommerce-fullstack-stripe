@@ -10,11 +10,30 @@ export interface Charge {
 
 export type Category = 'laptops' | 'monitors' | 'peripherals' | 'components' | 'accessories';
 
+export interface Spec {
+  name: string;
+  value: string;
+}
+
+export interface FacetValue {
+  value: string;
+  count: number;
+}
+
+/** What the catalog of a category can be filtered by. */
+export interface Facets {
+  brands: FacetValue[];
+  specs: { name: string; values: FacetValue[] }[];
+}
+
 export interface Product {
   id: string;
   name: string;
   slug: string;
   description: string;
+  brand: string;
+  reference: string;
+  specs: Spec[];
   price: number;
   category: Category;
   stock: number;

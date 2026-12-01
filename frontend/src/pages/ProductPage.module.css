@@ -32,6 +32,42 @@
   margin-bottom: 0;
 }
 
+.identity {
+  margin: 0 0 0.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.specs {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.specs caption {
+  margin-bottom: 0.5rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.specs th,
+.specs td {
+  padding: 0.45rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.specs th {
+  width: 40%;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.specs tr:nth-child(odd) {
+  background: var(--surface-alt);
+}
+
 .buyBox {
   display: flex;
   flex-direction: column;
