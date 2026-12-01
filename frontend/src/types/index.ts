@@ -9,7 +9,7 @@ export interface Charge {
 }
 
 export type Category =
-  'laptops' | 'monitors' | 'peripherals' | 'components' | 'accessories' | 'digital';
+  'laptops' | 'monitors' | 'peripherals' | 'components' | 'accessories' | 'digital' | 'packs';
 
 export interface Spec {
   name: string;

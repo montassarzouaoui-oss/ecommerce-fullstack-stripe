@@ -28,10 +28,11 @@ async function readSearch(search = '') {
 }
 
 function buildFilter(query, { text, named }) {
-  const { category, minPrice, maxPrice, inStock, incoming, promo, brand, specs } = query;
+  const { category, minPrice, maxPrice, inStock, incoming, promo, trending, brand, specs } = query;
   const filter = {};
   if (category) filter.category = category;
   else if (!query.search) filter.category = hardwareOnly;
+  if (trending === 'true') filter.trending = true;
   // Compares two fields of the same product: a reduction is an old price above today's.
   if (promo === 'true') filter.$expr = { $gt: ['$oldPrice', '$price'] };
   if (text) filter.$text = { $search: text };

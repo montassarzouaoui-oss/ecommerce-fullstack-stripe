@@ -171,6 +171,28 @@ describe('gift cards and subscriptions', () => {
   });
 });
 
+describe('home page selections', () => {
+  it('lists the trending products alone', async () => {
+    await createProduct({ name: 'Clavier', trending: true });
+    await createProduct({ name: 'Souris' });
+
+    expect(names(await list('?trending=true'))).toEqual(['Clavier']);
+  });
+
+  it('sells each pack for less than its contents bought separately', () => {
+    const packs = seedData.filter((product) => product.category === 'packs');
+
+    expect(packs.length).toBeGreaterThanOrEqual(4);
+    for (const pack of packs) {
+      const contents = pack.specs
+        .filter((spec) => spec.name.startsWith('Article'))
+        .map((spec) => seedData.find((product) => product.name === spec.value));
+      expect(pack.oldPrice).toBe(contents.reduce((total, item) => total + item.price, 0));
+      expect(pack.price).toBeLessThan(pack.oldPrice);
+    }
+  });
+});
+
 describe('seedProducts', () => {
   it('can run twice without duplicates or new ids', async () => {
     const first = await seedProducts();

@@ -1,0 +1,65 @@
+// Packs: several products of the catalog sold together for less than their sum.
+// [slug, name, reduction in percent, stock, slugs of the contents, description]
+module.exports = [
+  [
+    'pack-etudiant',
+    'Pack Étudiant',
+    10,
+    8,
+    ['portable-etudiant-14', 'souris-bluetooth-compacte', 'sac-ordinateur-14', 'cle-usb-64-go'],
+    'Tout pour la rentrée : un portable, sa sacoche, une souris et une clé USB.',
+  ],
+  [
+    'pack-gamer',
+    'Pack Gamer',
+    12,
+    5,
+    ['portable-gamer-15', 'casque-gaming-7-1', 'souris-gaming-rgb', 'tapis-souris-rgb'],
+    'Prêt à jouer dès le déballage, avec son casque et sa souris.',
+  ],
+  [
+    'pack-bureau-maison',
+    'Pack Bureau à domicile',
+    15,
+    10,
+    ['ecran-27-full-hd', 'clavier-sans-fil-complet', 'souris-productivite', 'webcam-hd'],
+    'Un poste de télétravail complet et sans fil.',
+  ],
+  [
+    'pack-streaming',
+    'Pack Créateur de contenu',
+    10,
+    6,
+    ['webcam-4k', 'microphone-usb', 'casque-studio'],
+    'Image, voix et écoute pour vos vidéos et vos directs.',
+  ],
+  [
+    'pack-montage-pc',
+    'Pack Montage PC',
+    8,
+    4,
+    [
+      'processeur-6-coeurs',
+      'carte-mere-micro-atx',
+      'ram-ddr4-16-go',
+      'ssd-nvme-1-to',
+      'alimentation-650w',
+    ],
+    'Les composants compatibles pour assembler le cœur d’un ordinateur.',
+  ],
+  [
+    'pack-mobilite',
+    'Pack Mobilité',
+    9,
+    7,
+    ['portable-ultra-leger-13', 'station-accueil-compacte', 'support-portable-aluminium'],
+    'Léger en déplacement, confortable au bureau.',
+  ],
+].map(([slug, name, reduction, stock, contents, description]) => ({
+  slug,
+  name,
+  reduction,
+  stock,
+  contents,
+  description,
+}));

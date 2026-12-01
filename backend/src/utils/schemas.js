@@ -52,6 +52,7 @@ const productQuery = z.object({
   inStock: z.enum(['true', 'false']).optional(),
   incoming: z.enum(['true', 'false']).optional(),
   promo: z.enum(['true', 'false']).optional(),
+  trending: z.enum(['true', 'false']).optional(),
   // Query string values are text, hence the coercion.
   page: z.coerce.number().int().min(1).max(10000).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(12),

@@ -86,7 +86,8 @@ describe('GET /api/products/facets', () => {
     expect(slugs).toEqual(expect.arrayContaining(Object.keys(sheets)));
     expect(new Set(seedData.map((p) => p.reference)).size).toBe(seedData.length);
     for (const product of seedData) {
-      expect(product.brand).not.toBe('');
+      // A pack gathers several brands.
+      if (product.category !== 'packs') expect(product.brand).not.toBe('');
       const names = product.specs.map((s) => s.name);
       expect(names).toContain(product.category === 'digital' ? 'Offre' : 'Garantie');
     }

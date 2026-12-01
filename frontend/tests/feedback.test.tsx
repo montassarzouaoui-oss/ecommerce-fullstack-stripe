@@ -133,7 +133,7 @@ describe('category bar', () => {
 
   it('highlights what is being browsed', async () => {
     renderApp('/');
-    expect(current()).toEqual(['Tous les produits']);
+    expect(current()).toEqual(['Accueil']);
 
     await userEvent.click(link('Écrans'));
     expect(current()).toEqual(['Écrans']);

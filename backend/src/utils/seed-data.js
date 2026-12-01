@@ -2,6 +2,7 @@
 
 const digital = require('./seed-digital');
 const extra = require('./seed-extra');
+const packs = require('./seed-packs');
 const sheets = require('./seed-specs');
 
 // Running promotions: slug -> price in dinars before the reduction.
@@ -49,6 +50,20 @@ const newArrivals = [
   'station-accueil-double-ecran',
 ];
 
+// Shown in the "Tendances" row of the home page.
+const trending = [
+  'portable-gamer-16',
+  'ecran-27-qhd-165hz',
+  'clavier-mecanique-azerty',
+  'carte-graphique-12-go',
+  'souris-gaming-rgb',
+  'ssd-nvme-1-to',
+  'ecran-34-ultrawide',
+  'manette-pro',
+  'webcam-full-hd',
+  'portable-ultra-leger-13',
+];
+
 // Illustrations served by the frontend (scripts/generate-product-images.js).
 const image = (slug) => `/products/${slug}.svg`;
 
@@ -77,6 +92,7 @@ const product = (
   // Written every time, so that a promotion also ends when the catalog is updated.
   oldPrice: promotions[slug] ? Math.round(promotions[slug] * 1000) : null,
   newArrival: newArrivals.includes(slug),
+  trending: trending.includes(slug),
   stock,
   incoming,
   description,
@@ -551,6 +567,36 @@ const firstProducts = [
   ),
 ];
 
+const bySlug = new Map([...firstProducts, ...more].map((item) => [item.slug, item]));
+
+// The price of a pack follows the prices of its contents.
+const bundles = packs.map(({ slug, name, reduction, stock, contents, description }) => {
+  const items = contents.map((content) => bySlug.get(content));
+  const separately = items.reduce((total, item) => total + item.price, 0);
+
+  return {
+    category: 'packs',
+    slug,
+    name,
+    // Rounded to 100 millimes, like every price of the catalog.
+    price: Math.round((separately * (100 - reduction)) / 10000) * 100,
+    oldPrice: separately,
+    newArrival: false,
+    trending: false,
+    stock,
+    incoming: false,
+    description,
+    imageUrl: image(slug),
+    brand: '',
+    specs: [
+      { name: 'Contenu', value: `${items.length} articles` },
+      ...items.map((item, index) => ({ name: `Article ${index + 1}`, value: item.name })),
+      { name: 'Garantie', value: '1 an' },
+    ],
+    reference: slug.toUpperCase(),
+  };
+});
+
 /** Two slugs can share their initials: the later reference gets a number. */
 function withUniqueReferences(list) {
   const seen = new Map();
@@ -561,4 +607,4 @@ function withUniqueReferences(list) {
   });
 }
 
-module.exports = withUniqueReferences([...firstProducts, ...more, ...codes]);
+module.exports = withUniqueReferences([...firstProducts, ...more, ...codes, ...bundles]);

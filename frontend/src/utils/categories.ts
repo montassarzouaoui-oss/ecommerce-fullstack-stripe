@@ -9,6 +9,7 @@ const ICONS: Record<Category, IconName> = {
   components: 'chip',
   accessories: 'bag',
   digital: 'gift',
+  packs: 'box',
 };
 
 /** Where a category is browsed: gift cards and subscriptions have their own page. */

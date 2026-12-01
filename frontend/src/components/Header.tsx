@@ -7,7 +7,10 @@ import Logo from './Logo';
 import SearchBox from './SearchBox';
 import styles from './Header.module.css';
 
-const CATEGORIES = categoryOptions('Tous les produits');
+// The first entry is the home page. Packs are reached from it, to keep the bar short.
+const CATEGORIES = categoryOptions('Accueil')
+  .filter(({ value }) => value !== 'packs')
+  .map((option) => (option.value ? option : { ...option, icon: 'home' as const }));
 
 /** Shortcuts to the categories, the one being browsed highlighted. */
 function CategoryBar() {

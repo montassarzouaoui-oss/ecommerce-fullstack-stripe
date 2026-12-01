@@ -11,6 +11,7 @@ export interface ProductQuery {
   inStock?: boolean;
   incoming?: boolean;
   promo?: boolean;
+  trending?: boolean;
   category?: Category;
   /** "Orvex,Pixora" */
   brand?: string;

@@ -21,6 +21,7 @@ export const CATEGORY_LABELS: Record<Category, string> = {
   components: 'Composants',
   accessories: 'Accessoires',
   digital: 'Cartes et abonnements',
+  packs: 'Packs',
 };
 
 export const isCategory = (value: string | null): value is Category =>

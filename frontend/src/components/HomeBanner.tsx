@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
+import { listPacks, listTrending } from '../api/home';
 import type { Category } from '../types';
 import { CATEGORY_LABELS } from '../utils/format';
+import HomeShelf from './HomeShelf';
 import styles from './HomeBanner.module.css';
 
 // Invented for this demonstration shop.
@@ -31,6 +33,14 @@ export default function HomeBanner() {
         </div>
         <img src="/products/portable-gamer-16.svg" alt="" width="600" height="400" />
       </section>
+
+      <HomeShelf title="Tendances" subtitle="La sélection du moment" load={listTrending} />
+      <HomeShelf
+        title="Packs"
+        subtitle="Moins chers ensemble que séparément"
+        load={listPacks}
+        more={{ to: '/?category=packs', label: 'Voir tous les packs' }}
+      />
 
       <ul className={styles.tiles}>
         {TILES.map(([category, slug]) => (

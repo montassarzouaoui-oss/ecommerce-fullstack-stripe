@@ -42,6 +42,8 @@ const productSchema = new mongoose.Schema(
     },
     // Shown with a "Nouveau" badge. ("isNew" is a name Mongoose keeps for itself.)
     newArrival: { type: Boolean, default: false },
+    // Put forward on the home page, chosen by the shop.
+    trending: { type: Boolean, default: false },
     category: { type: String, required: true, enum: PRODUCT_CATEGORIES },
     stock: integerField(0, { default: 0 }),
     // "En arrivage": announced and not yet in stock.

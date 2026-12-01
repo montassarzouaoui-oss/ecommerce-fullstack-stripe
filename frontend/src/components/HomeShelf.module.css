@@ -1,0 +1,93 @@
+.shelf {
+  margin-top: 1.5rem;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+
+.heading div {
+  flex: 1;
+}
+
+.heading p {
+  margin: 0;
+}
+
+.title {
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.heading a {
+  font-size: 0.85rem;
+}
+
+.heading button {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  place-items: center;
+}
+
+.heading button:hover {
+  border-color: var(--stroke);
+}
+
+.left,
+.right {
+  display: flex;
+}
+
+.left {
+  transform: rotate(90deg);
+}
+
+.right {
+  transform: rotate(-90deg);
+}
+
+.row {
+  /* Keeps the hidden texts of the cards inside the row: otherwise the page itself
+     would scroll sideways. */
+  position: relative;
+  display: grid;
+  overflow-x: auto;
+  grid-auto-columns: 15rem;
+  grid-auto-flow: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0 0 0.75rem;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+}
+
+.row li {
+  display: grid;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+@media (max-width: 40rem) {
+  .row {
+    grid-auto-columns: 78%;
+  }
+
+  .heading a {
+    display: none;
+  }
+}

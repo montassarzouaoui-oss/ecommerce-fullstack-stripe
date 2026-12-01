@@ -5,6 +5,7 @@ const PRODUCT_CATEGORIES = Object.freeze([
   'components',
   'accessories',
   'digital',
+  'packs',
 ]);
 
 // Gift cards and subscriptions have their own section: the general catalog leaves them out.

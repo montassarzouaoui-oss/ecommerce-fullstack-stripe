@@ -14,6 +14,7 @@ const BACKGROUNDS = {
   components: ['#ffffff', '#eef2f5'],
   accessories: ['#ffffff', '#eef2f5'],
   digital: ['#ffffff', '#eef2f5'],
+  packs: ['#fff8e6', '#ffe9c2'],
 };
 
 const rect = (x, y, w, h, r, fill, extra = '') =>
@@ -637,12 +638,41 @@ function voucher({ brand, specs }) {
   );
 }
 
+/** Up to four of the pack's contents, each drawn small in its own frame. */
+function bundle({ specs }) {
+  const contents = specs
+    .filter((spec) => spec.name.startsWith('Article'))
+    .slice(0, 4)
+    .map((spec) => products.find((item) => item.name === spec.value));
+  const places = [
+    [24, 22],
+    [308, 22],
+    [24, 208],
+    [308, 208],
+  ];
+  // With three contents, the last one sits in the middle of the second row.
+  if (contents.length === 3) places[2] = [166, 208];
+
+  return contents
+    .map(({ slug }, index) => {
+      const [x, y] = places[index];
+      const draw =
+        DRAWINGS[slug] ?? (() => FAMILIES.find(([start]) => slug.startsWith(start))[1](index));
+      return (
+        rect(x, y, 268, 170, 16, '#ffffff') +
+        `<svg x="${x}" y="${y}" width="268" height="170" viewBox="0 0 600 400">${draw()}</svg>`
+      );
+    })
+    .join('');
+}
+
 function illustration(product) {
   const { slug, category } = product;
   const number = seedOf(slug);
   const own = DRAWINGS[slug];
   const family = FAMILIES.find(([start]) => slug.startsWith(start));
-  if (category !== 'digital' && !own && !family) throw new Error(`No drawing for ${slug}`);
+  const composed = { digital: voucher, packs: bundle }[category];
+  if (!composed && !own && !family) throw new Error(`No drawing for ${slug}`);
   // The first drawings keep their blue screen.
   const screen = own ? SCREENS[0] : SCREENS[number % SCREENS.length];
   const [top, bottom] = BACKGROUNDS[category];
@@ -660,7 +690,7 @@ function illustration(product) {
     rect(0, 0, 600, 400, 0, 'url(#background)'),
     circle(512, 70, 110, '#ffffff', 'opacity="0.35"'),
     circle(76, 356, 90, '#ffffff', 'opacity="0.3"'),
-    category === 'digital' ? voucher(product) : own ? own() : variation(...family, number),
+    composed ? composed(product) : own ? own() : variation(...family, number),
     '</svg>\n',
   ].join('');
 }
