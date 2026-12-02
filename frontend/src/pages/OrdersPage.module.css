@@ -59,3 +59,15 @@
     grid-row: auto;
   }
 }
+
+/* The whole card opens the order. */
+.order {
+  position: relative;
+  cursor: pointer;
+}
+
+.open::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}

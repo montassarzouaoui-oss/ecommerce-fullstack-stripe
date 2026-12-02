@@ -1,0 +1,25 @@
+.back {
+  margin-bottom: 0.25rem;
+}
+
+.tracking {
+  margin-bottom: 1rem;
+  padding: 1.25rem;
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.heading h2 {
+  margin: 0;
+  font-family: Consolas, 'Cascadia Mono', monospace;
+}
+
+.heading button {
+  margin-left: auto;
+}

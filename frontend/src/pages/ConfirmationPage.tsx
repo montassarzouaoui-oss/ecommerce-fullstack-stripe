@@ -2,10 +2,12 @@ import { useEffect } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { errorMessage } from '../api/errors';
 import Icon from '../components/Icon';
+import OrderCodes from '../components/OrderCodes';
 import OrderNumber from '../components/OrderNumber';
 import OrderSummary from '../components/OrderSummary';
 import Steps from '../components/Steps';
 import { EmptyState, ErrorMessage, Loading } from '../components/Status';
+import { useAuth } from '../hooks/useAuth';
 import { useCart } from '../hooks/useCart';
 import { useOrderPolling } from '../hooks/useOrderPolling';
 import { useToast } from '../hooks/useToast';
@@ -18,6 +20,7 @@ export default function ConfirmationPage() {
   const expectSuccess = params.get('redirect_status') === 'succeeded';
   const { order, error, notFound, gaveUp, waiting, restart } = useOrderPolling(id, expectSuccess);
   const { refresh } = useCart();
+  const { user } = useAuth();
   const toast = useToast();
 
   const isPaid = order?.status === 'paid';
@@ -78,22 +81,11 @@ export default function ConfirmationPage() {
         </EmptyState>
       )}
 
-      {order?.codes && order.codes.length > 0 && (
-        <section className={`card ${styles.codes}`} aria-label="Vos codes">
-          <h2>Vos codes</h2>
-          <ul>
-            {order.codes.map(({ name, code }) => (
-              <li key={code}>
-                <span>{name}</span>
-                <code>{code}</code>
-              </li>
-            ))}
-          </ul>
-          <p>Boutique de démonstration : ces codes ne sont pas valables.</p>
-        </section>
-      )}
+      {order && <OrderCodes order={order} />}
 
-      {order?.number && order.status !== 'cancelled' && <OrderNumber number={order.number} />}
+      {order?.number && order.status !== 'cancelled' && (
+        <OrderNumber number={order.number} orderId={user ? order.id : undefined} />
+      )}
 
       {order && <OrderSummary order={order} />}
 

@@ -27,9 +27,23 @@ function stepsOf(order: Order): Step[] {
 
   const rank = ['preparing', 'shipped', 'delivered'].indexOf(order.delivery ?? '');
   const paid = order.status === 'paid';
+  const payment: Step = {
+    label: 'Paiement confirmé',
+    icon: 'check',
+    reached: paid,
+    at: order.paidAt,
+  };
+  // Delivered without ever being shipped: codes, which have no parcel.
+  if (order.delivery === 'delivered' && !order.shippedAt) {
+    return [
+      placed,
+      payment,
+      { label: 'Livrée', icon: 'home', reached: true, at: order.deliveredAt },
+    ];
+  }
   return [
     placed,
-    { label: 'Paiement confirmé', icon: 'check', reached: paid, at: order.paidAt },
+    payment,
     { label: 'En préparation', icon: 'box', reached: rank >= 0, at: order.preparingAt },
     { label: 'Expédiée', icon: 'truck', reached: rank >= 1, at: order.shippedAt },
     { label: 'Livrée', icon: 'home', reached: rank >= 2, at: order.deliveredAt },

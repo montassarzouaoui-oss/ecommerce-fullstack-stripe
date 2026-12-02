@@ -13,6 +13,7 @@ jest.mock('../src/api/orders');
 
 const listOrders = jest.mocked(ordersApi.listOrders);
 const trackOrder = jest.mocked(ordersApi.trackOrder);
+const getOrder = jest.mocked(ordersApi.getOrder);
 const auth = jest.mocked(authApi);
 
 const shipped = makeOrder({
@@ -119,8 +120,53 @@ describe('orders of an account', () => {
     expect(screen.getByText(/CMD-7K3F-9QXM/)).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: /Commande du/ })[0]).toHaveAttribute(
       'href',
-      '/order/o2/confirmation',
+      '/orders/o2',
     );
+    // The list only: no search form beside it.
+    expect(screen.queryByLabelText('Numéro de commande')).not.toBeInTheDocument();
+  });
+
+  it('opens an order on its own page, with its steps and codes', async () => {
+    listOrders.mockResolvedValue([{ ...shipped, id: 'o2' }]);
+    getOrder.mockResolvedValue({
+      ...shipped,
+      id: 'o2',
+      codes: [{ name: 'Carte cadeau', code: 'DEMO-AAAA-BBBB-CCCC' }],
+    });
+    renderApp('/orders');
+
+    await userEvent.click(await screen.findByRole('link', { name: /Commande du/ }));
+
+    const state = await screen.findByRole('region', { name: 'État de la commande' });
+    expect(state).toHaveTextContent('CMD-7K3F-9QXM');
+    expect(within(state).getByRole('list', { name: 'Suivi de la commande' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Vos codes' })).toHaveTextContent('DEMO-AAAA');
+    expect(getOrder).toHaveBeenCalledWith('o2', 'cart-1');
+    expect(screen.queryByRole('list', { name: 'Mes commandes' })).not.toBeInTheDocument();
+
+    await userEvent.click(within(state).getByRole('button', { name: 'Actualiser' }));
+    expect(getOrder).toHaveBeenCalledTimes(2);
+  });
+
+  it('skips the parcel steps of a code order', async () => {
+    getOrder.mockResolvedValue({
+      ...shipped,
+      delivery: 'delivered',
+      deliveredAt: '2026-01-01T10:00:00.000Z',
+    });
+    renderApp('/orders/o2');
+
+    const steps = await screen.findByRole('list', { name: 'Suivi de la commande' });
+
+    expect(within(steps).getAllByRole('listitem')).toHaveLength(3);
+    expect(steps).not.toHaveTextContent('Expédiée');
+  });
+
+  it('says when the order does not exist', async () => {
+    getOrder.mockRejectedValue(new ApiError('NOT_FOUND', 404));
+    renderApp('/orders/nope');
+
+    expect(await screen.findByText('Cette commande n’existe pas.')).toBeInTheDocument();
   });
 
   it('shows an error and retries', async () => {

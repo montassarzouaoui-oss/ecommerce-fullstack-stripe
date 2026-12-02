@@ -2,8 +2,11 @@ import { Link } from 'react-router-dom';
 import { useToast } from '../hooks/useToast';
 import styles from './OrderNumber.module.css';
 
-/** The number to keep, shown after the checkout. */
-export default function OrderNumber({ number }: { number: string }) {
+/**
+ * The number to keep, shown after the checkout. `orderId` is given for an account's
+ * order, which has its own page; a guest follows it with the number.
+ */
+export default function OrderNumber({ number, orderId }: { number: string; orderId?: string }) {
   const toast = useToast();
 
   async function copy() {
@@ -24,8 +27,12 @@ export default function OrderNumber({ number }: { number: string }) {
         <button type="button" className="button" onClick={copy}>
           Copier le numéro
         </button>
-        {/* Passed along, not written in the address. */}
-        <Link to="/orders" state={{ number }} className="button primary">
+        {/* The number is passed along, not written in the address. */}
+        <Link
+          to={orderId ? `/orders/${orderId}` : '/orders'}
+          state={orderId ? undefined : { number }}
+          className="button primary"
+        >
           Suivre ma commande
         </Link>
       </div>

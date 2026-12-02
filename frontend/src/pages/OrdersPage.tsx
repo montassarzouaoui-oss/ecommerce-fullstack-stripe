@@ -38,7 +38,8 @@ function OrderList({ user }: { user: User }) {
               <span className={styles.icon}>
                 <Icon name="box" />
               </span>
-              <Link to={`/order/${order.id}/confirmation`}>
+              {/* Its hit area covers the whole card. */}
+              <Link to={`/orders/${order.id}`} className={styles.open}>
                 Commande du {date.format(new Date(order.createdAt))}
               </Link>
               <StatusBadge status={order.status} delivery={order.delivery} />
@@ -55,7 +56,7 @@ function OrderList({ user }: { user: User }) {
   );
 }
 
-/** An account lists its orders; a guest follows one with its number. */
+/** An account lists its orders, each opening its own page; a guest types a number. */
 export default function OrdersPage() {
   const { status, config, user } = useAuth();
   // Sent along by the confirmation page.
@@ -71,13 +72,18 @@ export default function OrdersPage() {
       ) : (
         <>
           {user && <OrderList user={user} />}
-          {!user && config.enabled && (
-            <p>
-              Commandé en tant qu’invité ? Saisissez votre numéro de commande. Avec un compte,{' '}
-              <Link to="/login?next=/orders">connectez-vous</Link> pour voir toutes vos commandes.
-            </p>
+          {!user && (
+            <>
+              {config.enabled && (
+                <p>
+                  Commandé en tant qu’invité ? Saisissez votre numéro de commande. Avec un compte,{' '}
+                  <Link to="/login?next=/orders">connectez-vous</Link> pour voir toutes vos
+                  commandes.
+                </p>
+              )}
+              <OrderTracking key={number} initial={number} />
+            </>
           )}
-          <OrderTracking key={number} initial={number} />
         </>
       )}
     </>

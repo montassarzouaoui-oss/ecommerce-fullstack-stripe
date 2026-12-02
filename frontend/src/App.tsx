@@ -10,6 +10,7 @@ import ConfirmationPage from './pages/ConfirmationPage';
 import DigitalPage from './pages/DigitalPage';
 import LoginPage from './pages/LoginPage';
 import NotFoundPage from './pages/NotFoundPage';
+import OrderPage from './pages/OrderPage';
 import OrdersPage from './pages/OrdersPage';
 import ProductPage from './pages/ProductPage';
 
@@ -27,6 +28,7 @@ export default function App() {
         <Route path="checkout" element={<CheckoutPage />} />
         <Route path="order/:id/confirmation" element={<ConfirmationPage />} />
         <Route path="orders" element={<OrdersPage />} />
+        <Route path="orders/:id" element={<OrderPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route element={<RequireAuth />}>
           <Route path="account" element={<AccountPage />} />
