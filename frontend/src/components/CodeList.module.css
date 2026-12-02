@@ -1,0 +1,51 @@
+/* Above the link that covers the whole order line, so the codes can be selected. */
+.codes {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  cursor: auto;
+}
+
+.codes li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px dashed var(--link);
+  border-radius: 10px;
+  background: var(--surface-alt);
+  font-size: 0.85rem;
+}
+
+.codes span {
+  color: var(--muted);
+}
+
+.codes code {
+  flex: 1;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  user-select: all;
+}
+
+.codes button {
+  padding: 0.2rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 2rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.codes button:hover {
+  border-color: var(--link);
+}

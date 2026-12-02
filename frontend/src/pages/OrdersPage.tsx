@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import { errorMessage } from '../api/errors';
 import { listOrders } from '../api/orders';
+import CodeList from '../components/CodeList';
 import Icon from '../components/Icon';
 import OrderTracking from '../components/OrderTracking';
 import StatusBadge from '../components/StatusBadge';
@@ -48,6 +49,11 @@ function OrderList({ user }: { user: User }) {
                 {order.number && <strong>{order.number} · </strong>}
                 {order.items.map((item) => `${item.quantity} × ${item.name}`).join(', ')}
               </p>
+              {order.codes && order.codes.length > 0 && (
+                <div className={styles.codes}>
+                  <CodeList codes={order.codes} />
+                </div>
+              )}
             </li>
           ))}
         </ul>

@@ -169,6 +169,24 @@ describe('orders of an account', () => {
     expect(await screen.findByText('Cette commande n’existe pas.')).toBeInTheDocument();
   });
 
+  it('shows the codes of paid gift cards in the history, ready to copy', async () => {
+    const user = userEvent.setup();
+    listOrders.mockResolvedValue([
+      { ...shipped, id: 'o3', codes: [{ name: 'Carte cadeau', code: 'DEMO-AAAA-BBBB-CCCC' }] },
+    ]);
+    renderApp('/orders');
+
+    const codes = await screen.findByRole('list', { name: 'Codes' });
+    expect(codes).toHaveTextContent('DEMO-AAAA-BBBB-CCCC');
+
+    await user.click(screen.getByRole('button', { name: 'Copier le code DEMO-AAAA-BBBB-CCCC' }));
+
+    expect(await navigator.clipboard.readText()).toBe('DEMO-AAAA-BBBB-CCCC');
+    expect(await screen.findByText('Code copié.')).toBeInTheDocument();
+    // Copying stays on the history: it does not open the order.
+    expect(screen.getByTestId('location')).toHaveProperty('textContent', '/orders');
+  });
+
   it('shows an error and retries', async () => {
     listOrders.mockRejectedValueOnce(new ApiError('NETWORK_ERROR')).mockResolvedValue([]);
     renderApp('/orders');
