@@ -15,7 +15,7 @@ const { useDatabase, createProduct, CUSTOMER } = require('./helpers/db');
 useDatabase();
 beforeEach(() => jest.clearAllMocks());
 
-const CREDENTIALS = { username: 'admin', password: 'admin-demo-2026' };
+const CREDENTIALS = { username: 'admin', password: 'PasswordBrevo' };
 const signIn = (body = CREDENTIALS) => request(app).post('/api/admin/login').send(body);
 
 /** A signed-in back office: admin('get', '/overview'). */

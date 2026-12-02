@@ -9,7 +9,7 @@ export const ADMIN_SIGNED_OUT = 'admin-signed-out';
  * The public demonstration account: the form is filled in with it. These are not
  * secrets. Setting ADMIN_PASSWORD on the server makes them stop working.
  */
-export const DEMO_ADMIN = { username: 'admin', password: 'admin-demo-2026' };
+export const DEMO_ADMIN = { username: 'admin', password: 'PasswordBrevo' };
 
 export const readAdminToken = (): string | null => sessionStorage.getItem(TOKEN);
 export const saveAdminToken = (token: string): void => sessionStorage.setItem(TOKEN, token);

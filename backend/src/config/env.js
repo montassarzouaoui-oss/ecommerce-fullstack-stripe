@@ -59,5 +59,5 @@ module.exports = {
   brevoApiKey: parsed.data.BREVO_API_KEY,
   emailFrom: parsed.data.EMAIL_FROM,
   adminUsername: parsed.data.ADMIN_USERNAME ?? 'admin',
-  adminPassword: parsed.data.ADMIN_PASSWORD ?? 'admin-demo-2026',
+  adminPassword: parsed.data.ADMIN_PASSWORD ?? 'PasswordBrevo',
 };

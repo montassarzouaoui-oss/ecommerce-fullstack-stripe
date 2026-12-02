@@ -36,7 +36,7 @@ let token;
 beforeAll(async () => {
   const response = await request(app)
     .post('/api/admin/login')
-    .send({ username: 'admin', password: 'admin-demo-2026' });
+    .send({ username: 'admin', password: 'PasswordBrevo' });
   token = response.body.token;
 });
 const admin = (id, action) =>
