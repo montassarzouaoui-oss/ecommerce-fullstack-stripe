@@ -14,10 +14,19 @@ import styles from './Admin.module.css';
 
 const CATEGORIES = categoryOptions('Tous les rayons');
 
+// The states the shop shows on a product, with the same words.
+const STATUSES = [
+  { value: '', label: 'Tous les états' },
+  { value: 'available', label: 'Disponible' },
+  { value: 'low', label: 'Stock faible' },
+  { value: 'soldOut', label: 'Épuisé' },
+  { value: 'incoming', label: 'En arrivage' },
+];
+
 export default function ProductsPanel() {
   const toast = useToast();
   const [typed, setTyped] = useState('');
-  const [query, setQuery] = useState({ page: 1, search: '', category: '' });
+  const [query, setQuery] = useState({ page: 1, search: '', category: '', status: '' });
   // The product being edited, "new" for a new one.
   const [editing, setEditing] = useState<AdminProduct | 'new'>();
   const [removing, setRemoving] = useState('');
@@ -26,6 +35,7 @@ export default function ProductsPanel() {
       page: query.page,
       search: query.search || undefined,
       category: query.category || undefined,
+      status: query.status || undefined,
     }),
   );
 
@@ -86,6 +96,13 @@ export default function ProductsPanel() {
           options={CATEGORIES}
           value={query.category}
           onChange={(category) => setQuery({ ...query, category, page: 1 })}
+        />
+        <Dropdown
+          aria-label="État du stock"
+          variant="inline"
+          options={STATUSES}
+          value={query.status}
+          onChange={(status) => setQuery({ ...query, status, page: 1 })}
         />
       </div>
 

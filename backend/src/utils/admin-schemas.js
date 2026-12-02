@@ -17,6 +17,8 @@ const productQuery = z.object({
   page,
   search: z.string().trim().max(100).optional(),
   category: z.enum(PRODUCT_CATEGORIES).optional(),
+  // Availability, as the shop shows it.
+  status: z.enum(['available', 'low', 'soldOut', 'incoming']).optional(),
 });
 const orderQuery = z.object({ page, status: z.enum(ORDER_STATUSES).optional() });
 

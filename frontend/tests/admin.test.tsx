@@ -174,7 +174,21 @@ describe('product management', () => {
         page: 1,
         search: 'souris',
         category: undefined,
+        status: undefined,
       }),
+    );
+  });
+
+  it('filters by stock state', async () => {
+    await open();
+
+    await userEvent.click(screen.getByRole('combobox', { name: 'État du stock' }));
+    await userEvent.click(screen.getByRole('option', { name: 'Épuisé' }));
+
+    await waitFor(() =>
+      expect(admin.listAdminProducts).toHaveBeenLastCalledWith(
+        expect.objectContaining({ page: 1, status: 'soldOut' }),
+      ),
     );
   });
 });

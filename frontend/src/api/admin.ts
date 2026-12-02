@@ -48,6 +48,7 @@ export async function listAdminProducts(query: {
   page: number;
   search?: string;
   category?: string;
+  status?: string;
 }): Promise<Paginated<AdminProduct>> {
   const { data } = await adminClient.get<Paginated<AdminProduct>>('/products', { params: query });
   return data;

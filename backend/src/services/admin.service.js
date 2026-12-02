@@ -78,8 +78,16 @@ async function getOverview() {
 /** Characters with a meaning in a regular expression are matched literally. */
 const literal = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-async function listProducts({ search, category, page: current }) {
-  const filter = {};
+// Each product has exactly one of these states: they never overlap.
+const STOCK_FILTERS = {
+  available: { stock: { $gt: LOW_STOCK } },
+  low: { stock: { $gt: 0, $lte: LOW_STOCK } },
+  soldOut: { stock: 0, incoming: { $ne: true } },
+  incoming: { incoming: true },
+};
+
+async function listProducts({ search, category, status, page: current }) {
+  const filter = { ...STOCK_FILTERS[status] };
   if (category) filter.category = category;
   if (search) {
     const match = new RegExp(literal(search), 'i');

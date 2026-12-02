@@ -168,6 +168,21 @@ describe('products', () => {
     expect(body.data.map((product) => product.name)).toEqual(['Câble (2 m)']);
   });
 
+  it('filters by availability, each product being in one state only', async () => {
+    await createProduct({ name: 'Plein', stock: 50 });
+    await createProduct({ name: 'Bientôt fini', stock: 5 });
+    await createProduct({ name: 'Fini', stock: 0 });
+    await createProduct({ name: 'Annoncé', stock: 0, incoming: true });
+    const names = async (status) =>
+      (await admin('get', `/products?status=${status}`)).body.data.map((product) => product.name);
+
+    expect(await names('available')).toEqual(['Plein']);
+    expect(await names('low')).toEqual(['Bientôt fini']);
+    expect(await names('soldOut')).toEqual(['Fini']);
+    expect(await names('incoming')).toEqual(['Annoncé']);
+    expect((await admin('get', '/products?status=nope')).status).toBe(400);
+  });
+
   it('deletes a product, once', async () => {
     const product = await createProduct();
 
