@@ -36,7 +36,7 @@ async function sendOrderEmail(orderId) {
   try {
     // Claimed before sending, so that a repeated event cannot send it twice.
     const order = await Order.findOneAndUpdate(
-      { _id: orderId, status: 'paid', emailedAt: { $exists: false } },
+      { _id: orderId, status: { $in: ['paid', 'confirmed'] }, emailedAt: { $exists: false } },
       { emailedAt: new Date() },
       { returnDocument: 'after' },
     ).lean();

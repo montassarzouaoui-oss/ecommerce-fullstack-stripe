@@ -42,7 +42,10 @@ const FILTERABLE_SPECS = Object.freeze([
 // How the catalog can be ordered.
 const PRODUCT_SORTS = Object.freeze(['name', 'price_asc', 'price_desc']);
 
-const ORDER_STATUSES = Object.freeze(['pending', 'paid', 'failed', 'cancelled']);
+// "confirmed": to be paid in cash on delivery.
+const ORDER_STATUSES = Object.freeze(['pending', 'confirmed', 'paid', 'failed', 'cancelled']);
+const PAYMENT_METHODS = Object.freeze(['card', 'cod']);
+const MAX_OPEN_CASH_ORDERS = 3;
 
 // What follows a payment, in this order. Kept apart from the status, which only says
 // whether the money arrived and is changed by Stripe's webhook alone.
@@ -75,6 +78,8 @@ module.exports = {
   PRODUCT_SORTS,
   FILTERABLE_SPECS,
   ORDER_STATUSES,
+  PAYMENT_METHODS,
+  MAX_OPEN_CASH_ORDERS,
   DELIVERY_STEPS,
   OPEN_ORDER_STATUSES,
   USER_ROLES,

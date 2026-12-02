@@ -53,6 +53,7 @@ function presentOrder(order, { withCustomer = false } = {}) {
     id: String(order._id),
     number: order.number,
     status: order.status,
+    paymentMethod: order.paymentMethod ?? 'card',
     delivery: order.delivery,
     paidAt: order.paidAt,
     preparingAt: order.preparingAt,

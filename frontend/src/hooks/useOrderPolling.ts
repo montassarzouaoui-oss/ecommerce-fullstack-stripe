@@ -35,7 +35,8 @@ export function useOrderPolling(orderId: string, expectSuccess: boolean) {
     let count = 0;
 
     const isFinal = ({ status }: Order) =>
-      status === 'paid' || status === 'cancelled' || (status === 'failed' && !expectSuccess);
+      ['paid', 'confirmed', 'cancelled'].includes(status) ||
+      (status === 'failed' && !expectSuccess);
 
     async function poll() {
       count += 1;

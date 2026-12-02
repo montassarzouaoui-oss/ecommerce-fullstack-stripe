@@ -34,7 +34,7 @@ const overview: AdminOverview = {
   soldOut: 3,
   lowStock: 7,
   customers: 2,
-  orders: { pending: 1, paid: 4, failed: 0, cancelled: 0 },
+  orders: { pending: 1, confirmed: 2, paid: 4, failed: 0, cancelled: 0 },
   revenue: 1500000,
   currency: 'tnd',
   recentOrders: [order],
@@ -217,6 +217,21 @@ describe('orders and customers', () => {
 
     expect(admin.advanceOrder).toHaveBeenCalledWith(order.id);
     expect(await screen.findByText('Commande : Expédiée.')).toBeInTheDocument();
+  });
+
+  it('lets a cash order move forward or be cancelled while unpaid', async () => {
+    admin.listAdminOrders.mockResolvedValue(
+      makePage<AdminOrder>([{ ...order, status: 'confirmed', paymentMethod: 'cod' }]),
+    );
+    await openAdmin('/admin?tab=orders');
+
+    expect(
+      await screen.findByRole('button', { name: 'Passer à « En préparation »' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Annuler la commande/ })).toBeInTheDocument();
+    expect(
+      screen.getByRole('row', { name: /Espèces.*À payer à la livraison/ }),
+    ).toBeInTheDocument();
   });
 
   it('lists the accounts', async () => {

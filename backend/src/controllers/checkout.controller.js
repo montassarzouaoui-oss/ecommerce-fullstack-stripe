@@ -1,3 +1,4 @@
+const cashOrderService = require('../services/cash-order.service');
 const checkoutService = require('../services/checkout.service');
 
 async function createPaymentIntent(req, res) {
@@ -10,4 +11,10 @@ async function createPaymentIntent(req, res) {
   res.status(created ? 201 : 200).json(payment);
 }
 
-module.exports = { createPaymentIntent };
+async function cashOnDelivery(req, res) {
+  const { cartId, customer } = req.validated.body;
+  const order = await cashOrderService.placeCashOrder(cartId, { userId: req.user?.id, customer });
+  res.status(201).json(order);
+}
+
+module.exports = { createPaymentIntent, cashOnDelivery };

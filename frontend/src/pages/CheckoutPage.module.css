@@ -85,3 +85,50 @@
   color: var(--muted);
   font-size: 0.85rem;
 }
+
+.methods {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.methods label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.methods label:hover {
+  border-color: var(--stroke);
+}
+
+.methods label:has(input:checked) {
+  border-color: var(--link);
+  background: var(--accent-soft);
+}
+
+.methods label:has(input:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.methods input {
+  width: 1.15rem;
+  min-height: 0;
+  height: 1.15rem;
+  margin: 0;
+  accent-color: var(--link);
+}
+
+.methods span {
+  display: flex;
+  flex-direction: column;
+}
+
+.methods small {
+  color: var(--muted);
+}

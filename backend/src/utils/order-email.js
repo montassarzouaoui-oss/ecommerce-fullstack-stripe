@@ -70,10 +70,15 @@ function renderOrderEmail(order, shopUrl) {
   const total = money(order.totalAmount, order.currency);
   const codes = order.codes ?? [];
   const trackUrl = `${shopUrl}/orders`;
+  const cash = order.paymentMethod === 'cod';
+  const state = cash
+    ? `Votre commande est enregistrée : ${total} à payer en espèces à la livraison.`
+    : 'Votre paiement est confirmé.';
 
   const text = [
     hello,
-    `Votre paiement est confirmé. Numéro de commande : ${order.number}`,
+    state,
+    `Numéro de commande : ${order.number}`,
     '',
     ...order.items.map(
       (item) =>
@@ -94,7 +99,7 @@ function renderOrderEmail(order, shopUrl) {
   const welcome = row(
     `<div style="display:inline-block;width:52px;height:52px;line-height:52px;border-radius:26px;background:#107c10;color:#ffffff;font-size:28px">&#10003;</div>
 <h1 style="margin:14px 0 6px;font-size:24px">${escape(hello)}</h1>
-<div style="font-size:14px;color:${MUTED}">Votre paiement est confirmé.</div>`,
+<div style="font-size:14px;color:${MUTED}">${escape(state)}</div>`,
     'padding:28px 32px 18px;text-align:center',
   );
   const number = row(
@@ -120,7 +125,7 @@ function renderOrderEmail(order, shopUrl) {
     'padding:4px 32px 28px;text-align:center',
   );
   const footer = row(
-    `Projet universitaire · paiement Stripe en mode test, aucune somme n’est débitée.`,
+    'Projet universitaire · boutique de démonstration, aucune somme n’est débitée.',
     `padding:16px 32px;background:#f6f7f9;border-top:1px solid ${LINE};border-radius:0 0 14px 14px;font-size:12px;color:${MUTED};text-align:center`,
   );
 

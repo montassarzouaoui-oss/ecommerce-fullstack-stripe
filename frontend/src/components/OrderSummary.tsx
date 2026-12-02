@@ -1,7 +1,7 @@
 import type { Order } from '../types';
 import { formatPrice } from '../utils/format';
 import styles from './OrderSummary.module.css';
-import { DELIVERY_LABELS, ORDER_STATUS_LABELS } from '../utils/orderStatus';
+import { orderStateLabel } from '../utils/orderStatus';
 
 export default function OrderSummary({ order }: { order: Order }) {
   return (
@@ -10,12 +10,10 @@ export default function OrderSummary({ order }: { order: Order }) {
       <p>
         Référence : <code>{order.id}</code>
         <br />
-        Statut :{' '}
-        <strong>
-          {order.status === 'paid' && order.delivery
-            ? DELIVERY_LABELS[order.delivery]
-            : ORDER_STATUS_LABELS[order.status]}
-        </strong>
+        Statut : <strong>{orderStateLabel(order.status, order.delivery)}</strong>
+        <br />
+        Paiement :{' '}
+        {order.paymentMethod === 'cod' ? 'en espèces à la livraison' : 'par carte bancaire'}
       </p>
       {order.customer && (
         <address className={styles.address}>

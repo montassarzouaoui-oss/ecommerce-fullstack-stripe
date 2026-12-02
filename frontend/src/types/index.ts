@@ -72,7 +72,10 @@ export interface Cart {
   expiresAt: string;
 }
 
-export type OrderStatus = 'pending' | 'paid' | 'failed' | 'cancelled';
+/** "confirmed": to be paid in cash on delivery. */
+export type OrderStatus = 'pending' | 'confirmed' | 'paid' | 'failed' | 'cancelled';
+
+export type PaymentMethod = 'card' | 'cod';
 
 /** What follows the payment of an order. */
 export type DeliveryStep = 'preparing' | 'shipped' | 'delivered';
@@ -105,6 +108,7 @@ export interface Order {
   /** Gift card and subscription codes, sent to the owner only. */
   codes?: { name: string; code: string }[];
   status: OrderStatus;
+  paymentMethod?: PaymentMethod;
   delivery?: DeliveryStep;
   paidAt?: string;
   preparingAt?: string;

@@ -33,6 +33,17 @@ function stepsOf(order: Order): Step[] {
     reached: paid,
     at: order.paidAt,
   };
+  const steps = (first: Step, last: string): Step[] => [
+    placed,
+    first,
+    { label: 'En préparation', icon: 'box', reached: rank >= 0, at: order.preparingAt },
+    { label: 'Expédiée', icon: 'truck', reached: rank >= 1, at: order.shippedAt },
+    { label: last, icon: 'home', reached: rank >= 2, at: order.deliveredAt },
+  ];
+  // Cash on delivery: the money changes hands with the parcel, at the last step.
+  if (order.paymentMethod === 'cod') {
+    return steps({ label: 'Confirmée', icon: 'check', reached: true }, 'Livrée et payée');
+  }
   // Delivered without ever being shipped: codes, which have no parcel.
   if (order.delivery === 'delivered' && !order.shippedAt) {
     return [
@@ -41,13 +52,7 @@ function stepsOf(order: Order): Step[] {
       { label: 'Livrée', icon: 'home', reached: true, at: order.deliveredAt },
     ];
   }
-  return [
-    placed,
-    payment,
-    { label: 'En préparation', icon: 'box', reached: rank >= 0, at: order.preparingAt },
-    { label: 'Expédiée', icon: 'truck', reached: rank >= 1, at: order.shippedAt },
-    { label: 'Livrée', icon: 'home', reached: rank >= 2, at: order.deliveredAt },
-  ];
+  return steps(payment, 'Livrée');
 }
 
 /** Where an order stands, from the purchase to the delivery. */

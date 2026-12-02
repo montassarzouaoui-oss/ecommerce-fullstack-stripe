@@ -14,6 +14,7 @@ const figures = (data: AdminOverview): { label: string; value: string; icon: Ico
   },
   { label: 'Commandes payées', value: String(data.orders.paid), icon: 'check' },
   { label: 'En attente', value: String(data.orders.pending), icon: 'orders' },
+  { label: 'À la livraison', value: String(data.orders.confirmed ?? 0), icon: 'truck' },
   { label: 'Produits', value: String(data.products), icon: 'box' },
   { label: 'Épuisés', value: String(data.soldOut), icon: 'warning' },
   { label: 'Stock faible', value: String(data.lowStock), icon: 'info' },

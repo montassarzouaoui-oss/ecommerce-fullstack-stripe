@@ -178,3 +178,19 @@ describe('orders of an account', () => {
     expect(await screen.findByText('Aucune commande pour le moment.')).toBeInTheDocument();
   });
 });
+
+describe('cash on delivery order', () => {
+  it('follows its own steps, paid at the last one', async () => {
+    getOrder.mockResolvedValue(
+      makeOrder({ status: 'confirmed', paymentMethod: 'cod', delivery: 'shipped' }),
+    );
+    renderApp('/orders/o2');
+
+    const steps = await screen.findByRole('list', { name: 'Suivi de la commande' });
+
+    expect(steps).toHaveTextContent('Confirmée');
+    expect(steps).toHaveTextContent('Livrée et payée');
+    expect(steps).not.toHaveTextContent('Paiement confirmé');
+    expect(screen.getByText('en espèces à la livraison', { exact: false })).toBeInTheDocument();
+  });
+});

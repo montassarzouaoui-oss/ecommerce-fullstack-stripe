@@ -24,17 +24,20 @@ export default function ConfirmationPage() {
   const toast = useToast();
 
   const isPaid = order?.status === 'paid';
+  // Cash on delivery: ordered, not yet paid.
+  const isCash = order?.status === 'confirmed';
+  const done = isPaid || isCash;
 
   // The server empties the cart once the order is paid: show that in the header.
   useEffect(() => {
-    if (!isPaid) return;
+    if (!done) return;
     void refresh();
-    toast({ message: 'Votre commande est payée.' });
-  }, [isPaid, refresh, toast]);
+    toast({ message: isCash ? 'Votre commande est confirmée.' : 'Votre commande est payée.' });
+  }, [done, isCash, refresh, toast]);
 
   return (
     <>
-      <Steps current={isPaid ? 4 : 3} />
+      <Steps current={done ? 4 : 3} />
       <div className="page-header">
         <h1>Confirmation de commande</h1>
       </div>
@@ -57,12 +60,14 @@ export default function ConfirmationPage() {
         </EmptyState>
       )}
 
-      {!waiting && !gaveUp && isPaid && (
+      {!waiting && !gaveUp && done && (
         <p role="status" className={styles.success}>
           <span className={styles.successIcon}>
             <Icon name="check" size={28} />
           </span>
-          Paiement confirmé. Merci pour votre commande !
+          {isCash
+            ? 'Commande confirmée. Vous paierez en espèces à la livraison.'
+            : 'Paiement confirmé. Merci pour votre commande !'}
         </p>
       )}
 

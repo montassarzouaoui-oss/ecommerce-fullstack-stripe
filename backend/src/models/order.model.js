@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const {
   ORDER_STATUSES,
   DELIVERY_STEPS,
+  PAYMENT_METHODS,
   OPEN_ORDER_STATUSES,
   CURRENCY,
   CHARGE_CURRENCY,
@@ -84,6 +85,7 @@ const orderSchema = new mongoose.Schema(
     stripePaymentIntentId: { type: String },
     status: { type: String, required: true, enum: ORDER_STATUSES, default: 'pending' },
     paidAt: { type: Date },
+    paymentMethod: { type: String, enum: PAYMENT_METHODS, default: 'card' },
     // Where a paid order stands; absent until it is being prepared.
     delivery: { type: String, enum: DELIVERY_STEPS },
     preparingAt: { type: Date },

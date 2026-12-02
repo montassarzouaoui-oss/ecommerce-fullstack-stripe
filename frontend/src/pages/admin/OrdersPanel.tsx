@@ -60,22 +60,31 @@ export default function OrdersPanel() {
     );
   };
 
+  const cancelButton = (order: AdminOrder) => (
+    <button
+      type="button"
+      className="button"
+      aria-label={`Annuler la commande ${order.id.slice(-6).toUpperCase()}`}
+      onClick={() => setCancelling(order.id)}
+    >
+      Annuler
+    </button>
+  );
+
   /** Only an unpaid order can be cancelled; payment is confirmed by Stripe alone. */
   const actions = (order: AdminOrder) => {
     if (order.status === 'paid') return forward(order);
-    if (order.status !== 'pending' && order.status !== 'failed') return '—';
-    if (cancelling !== order.id) {
+    if (order.status === 'cancelled') return '—';
+    // A cash order moves forward while unpaid, and can still be cancelled.
+    if (order.status === 'confirmed' && cancelling !== order.id) {
       return (
-        <button
-          type="button"
-          className="button"
-          aria-label={`Annuler la commande ${order.id.slice(-6).toUpperCase()}`}
-          onClick={() => setCancelling(order.id)}
-        >
-          Annuler
-        </button>
+        <div className={styles.actions}>
+          {forward(order)}
+          {cancelButton(order)}
+        </div>
       );
     }
+    if (cancelling !== order.id) return cancelButton(order);
     return (
       <div className={styles.actions}>
         <button type="button" className={`button ${styles.danger}`} onClick={() => cancel(order)}>
@@ -101,8 +110,8 @@ export default function OrdersPanel() {
         />
       </div>
       <p className={styles.note}>
-        Une commande ne devient « Payée » que par la confirmation de Stripe : elle ne peut pas être
-        marquée ici.
+        Une commande par carte ne devient « Payée » que par la confirmation de Stripe. Une commande
+        à la livraison le devient quand elle passe à « Livrée ».
       </p>
       <Loaded loading={loading} error={error} reload={reload}>
         {data && (

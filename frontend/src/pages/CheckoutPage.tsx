@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { createPaymentIntent } from '../api/checkout';
 import { ApiError, errorMessage } from '../api/errors';
+import CashPayment from '../components/CashPayment';
 import DetailsForm from '../components/DetailsForm';
 import Icon from '../components/Icon';
 import Steps from '../components/Steps';
@@ -11,7 +12,7 @@ import { EmptyState, ErrorMessage, Loading } from '../components/Status';
 import { useApiData } from '../hooks/useApiData';
 import { useAuth } from '../hooks/useAuth';
 import { useCart } from '../hooks/useCart';
-import type { Cart, CustomerDetails } from '../types';
+import type { Cart, CustomerDetails, PaymentMethod } from '../types';
 import { formatPrice } from '../utils/format';
 import { choseGuest, rememberGuest, saveDetails } from '../utils/session';
 import { getStripePromise } from '../utils/stripe';
@@ -30,7 +31,8 @@ interface PaymentProps {
   onEdit: () => void;
 }
 
-function Payment({ cart, details, onEdit }: PaymentProps) {
+/** Asks Stripe for a payment session, then shows its card form. */
+function CardPayment({ cart, details, onEdit }: PaymentProps) {
   // A new payment session is requested if the cart or the details change.
   const key = `${cart.cartId}|${cart.itemCount}|${cart.total}|${JSON.stringify(details)}`;
   const { data, error, loading, reload } = useApiData(key, () =>
@@ -54,6 +56,43 @@ function Payment({ cart, details, onEdit }: PaymentProps) {
   }
 
   return (
+    <>
+      <p className={styles.charge}>
+        Montant débité sur la carte : <strong>{formatPrice(data.charge.amount, 'eur')}</strong>
+        <br />
+        Le paiement par carte se fait en euros, au taux fixe de la boutique.
+      </p>
+      <p className={styles.testMode}>
+        <Icon name="info" size={16} />
+        Mode test : aucune somme n’est débitée.
+      </p>
+      {/* key: Elements cannot change its clientSecret once mounted. */}
+      <Elements
+        key={data.clientSecret}
+        stripe={getStripePromise()}
+        options={{
+          clientSecret: data.clientSecret,
+          locale: 'fr',
+          appearance: stripeAppearance(),
+        }}
+      >
+        <PaymentForm orderId={data.orderId} amount={data.amount} />
+      </Elements>
+    </>
+  );
+}
+
+const METHODS: { value: PaymentMethod; label: string; hint: string }[] = [
+  { value: 'card', label: 'Carte bancaire', hint: 'Paiement sécurisé par Stripe' },
+  { value: 'cod', label: 'Paiement à la livraison', hint: 'En espèces, à la réception' },
+];
+
+function Payment({ cart, details, onEdit }: PaymentProps) {
+  const [method, setMethod] = useState<PaymentMethod>('card');
+  // A code is delivered at once: it cannot be paid later.
+  const cashRefused = cart.items.some((item) => item.product.category === 'digital');
+
+  return (
     <div className={styles.payment}>
       <section aria-labelledby="summary" className={`card ${styles.panel}`}>
         <h2 id="summary">Récapitulatif</h2>
@@ -65,12 +104,7 @@ function Payment({ cart, details, onEdit }: PaymentProps) {
           ))}
         </ul>
         <p className={styles.amount}>
-          Total à payer : <strong>{formatPrice(data.amount)}</strong>
-        </p>
-        <p className={styles.charge}>
-          Montant débité sur la carte : <strong>{formatPrice(data.charge.amount, 'eur')}</strong>
-          <br />
-          Le paiement par carte se fait en euros, au taux fixe de la boutique.
+          Total à payer : <strong>{formatPrice(cart.total)}</strong>
         </p>
         <Link to="/cart">Modifier le panier</Link>
 
@@ -89,24 +123,36 @@ function Payment({ cart, details, onEdit }: PaymentProps) {
         </button>
       </section>
 
-      <section aria-labelledby="card" className={`card ${styles.panel}`}>
-        <h2 id="card">Carte bancaire</h2>
-        <p className={styles.testMode}>
-          <Icon name="info" size={16} />
-          Mode test : aucune somme n’est débitée.
-        </p>
-        {/* key: Elements cannot change its clientSecret once mounted. */}
-        <Elements
-          key={data.clientSecret}
-          stripe={getStripePromise()}
-          options={{
-            clientSecret: data.clientSecret,
-            locale: 'fr',
-            appearance: stripeAppearance(),
-          }}
-        >
-          <PaymentForm orderId={data.orderId} amount={data.amount} />
-        </Elements>
+      <section aria-labelledby="method" className={`card ${styles.panel}`}>
+        <h2 id="method">Mode de paiement</h2>
+        <div role="radiogroup" aria-labelledby="method" className={styles.methods}>
+          {METHODS.map(({ value, label, hint }) => (
+            <label key={value}>
+              <input
+                type="radio"
+                name="payment"
+                value={value}
+                checked={method === value}
+                disabled={value === 'cod' && cashRefused}
+                onChange={() => setMethod(value)}
+              />
+              <span>
+                <strong>{label}</strong>
+                <small>{hint}</small>
+              </span>
+            </label>
+          ))}
+        </div>
+        {cashRefused && (
+          <p className={styles.charge}>
+            Les cartes cadeaux et abonnements se paient par carte uniquement.
+          </p>
+        )}
+        {method === 'card' ? (
+          <CardPayment cart={cart} details={details} onEdit={onEdit} />
+        ) : (
+          <CashPayment cart={cart} details={details} />
+        )}
       </section>
     </div>
   );

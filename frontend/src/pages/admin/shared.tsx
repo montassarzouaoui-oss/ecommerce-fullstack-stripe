@@ -101,7 +101,10 @@ export function OrderTable({
                   </small>
                 ))}
               </td>
-              <td className={styles.number}>{formatPrice(order.totalAmount, order.currency)}</td>
+              <td className={styles.number}>
+                {formatPrice(order.totalAmount, order.currency)}
+                {order.paymentMethod === 'cod' && <small>Espèces</small>}
+              </td>
               <td>
                 <StatusBadge status={order.status} delivery={order.delivery} />
               </td>

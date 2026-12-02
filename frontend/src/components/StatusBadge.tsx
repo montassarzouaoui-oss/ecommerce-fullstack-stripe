@@ -1,5 +1,5 @@
 import type { DeliveryStep, OrderStatus } from '../types';
-import { DELIVERY_LABELS, ORDER_STATUS_LABELS } from '../utils/orderStatus';
+import { orderStateLabel } from '../utils/orderStatus';
 import styles from './StatusBadge.module.css';
 
 /** A paid order that moved on shows its delivery step instead of "Payée". */
@@ -10,11 +10,12 @@ export default function StatusBadge({
   status: OrderStatus;
   delivery?: DeliveryStep;
 }) {
-  const step = status === 'paid' ? delivery : undefined;
+  const moving = status === 'paid' || status === 'confirmed';
+  const step = moving ? delivery : undefined;
 
   return (
     <span className={`${styles.badge} ${styles[step ?? status]}`}>
-      {step ? DELIVERY_LABELS[step] : ORDER_STATUS_LABELS[status]}
+      {orderStateLabel(status, delivery)}
     </span>
   );
 }

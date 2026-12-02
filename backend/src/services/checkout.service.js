@@ -162,4 +162,4 @@ async function createPaymentIntent(cartId, { userId, customer, retry = true } = 
   };
 }
 
-module.exports = { createPaymentIntent };
+module.exports = { createPaymentIntent, buildItems, cancelOutdatedOrders };

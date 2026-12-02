@@ -2,6 +2,7 @@ const { getStripe } = require('../config/stripe');
 const Order = require('../models/order.model');
 const Product = require('../models/product.model');
 const User = require('../models/user.model');
+const { cancelCashOrder } = require('./cash-order.service');
 const { ApiError, notFound } = require('../utils/api-error');
 const {
   CATEGORY_IMAGES,
@@ -196,6 +197,11 @@ const SUBMITTED = ['succeeded', 'processing', 'requires_capture'];
 async function cancelOrder(id) {
   const order = await Order.findById(id);
   if (!order) throw notFound('Order not found');
+
+  if (order.status === 'confirmed') {
+    const cancelled = await cancelCashOrder(order._id);
+    if (cancelled) return presentAdminOrder(cancelled);
+  }
   if (!OPEN_ORDER_STATUSES.includes(order.status)) {
     throw new ApiError(409, 'ORDER_NOT_OPEN', 'Only an unpaid order can be cancelled');
   }
@@ -230,12 +236,17 @@ async function advanceOrder(id) {
     throw new ApiError(409, 'ORDER_NOT_ADVANCEABLE', 'This order has no next step');
   };
   const next = DELIVERY_STEPS[DELIVERY_STEPS.indexOf(order.delivery) + 1];
-  if (order.status !== 'paid' || !next) refuse();
+  if (!['paid', 'confirmed'].includes(order.status) || !next) refuse();
+
+  const now = new Date();
+  // A cash order is paid when the parcel is handed over.
+  const collected =
+    next === 'delivered' && order.status === 'confirmed' ? { status: 'paid', paidAt: now } : {};
 
   // Matching the current step as well: two clicks at once cannot skip one.
   const advanced = await Order.findOneAndUpdate(
-    { _id: id, status: 'paid', delivery: order.delivery ?? { $exists: false } },
-    { delivery: next, [`${next}At`]: new Date() },
+    { _id: id, status: order.status, delivery: order.delivery ?? { $exists: false } },
+    { delivery: next, [`${next}At`]: now, ...collected },
     { returnDocument: 'after' },
   );
   if (!advanced) refuse();

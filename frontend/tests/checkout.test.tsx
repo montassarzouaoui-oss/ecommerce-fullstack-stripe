@@ -69,6 +69,43 @@ describe('checkout page', () => {
     expect(createPaymentIntent).not.toHaveBeenCalled();
   });
 
+  it('can be paid on delivery instead, without a card form', async () => {
+    const placeCashOrder = jest.mocked(checkoutApi.placeCashOrder);
+    placeCashOrder.mockResolvedValue({ orderId: 'order-7', number: 'CMD-7K3F-9QXM' });
+    jest
+      .mocked(ordersApi.getOrder)
+      .mockResolvedValue(makeOrder({ id: 'order-7', status: 'confirmed', paymentMethod: 'cod' }));
+    await openPayment();
+
+    await userEvent.click(screen.getByRole('radio', { name: /Paiement à la livraison/ }));
+    expect(screen.queryByTestId('elements')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmer la commande' }));
+
+    expect(placeCashOrder).toHaveBeenCalledWith('cart-1', DETAILS);
+    expect(await screen.findByText(/Vous paierez en espèces à la livraison/)).toBeInTheDocument();
+  });
+
+  it('shows why a cash order was refused', async () => {
+    jest
+      .mocked(checkoutApi.placeCashOrder)
+      .mockRejectedValue(new ApiError('INSUFFICIENT_STOCK', 409));
+    await openPayment();
+
+    await userEvent.click(screen.getByRole('radio', { name: /Paiement à la livraison/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmer la commande' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Stock insuffisant');
+  });
+
+  it('offers cards only for gift cards and subscriptions', async () => {
+    const code = makeProduct({ category: 'digital' });
+    installFakeCart([code], [[code, 1]]);
+    await openPayment();
+
+    expect(screen.getByRole('radio', { name: /Paiement à la livraison/ })).toBeDisabled();
+    expect(screen.getByRole('radio', { name: /Carte bancaire/ })).toBeChecked();
+  });
+
   it('shows an API error and retries', async () => {
     createPaymentIntent.mockRejectedValueOnce(new ApiError('PAYMENT_PROVIDER_ERROR', 502));
     await openPayment();

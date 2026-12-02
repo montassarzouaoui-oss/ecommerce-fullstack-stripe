@@ -36,3 +36,8 @@
   background: var(--success);
   color: var(--surface);
 }
+
+.confirmed {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
