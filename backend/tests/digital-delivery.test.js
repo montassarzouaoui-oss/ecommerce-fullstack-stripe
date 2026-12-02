@@ -4,6 +4,7 @@ const env = require('../src/config/env');
 const Order = require('../src/models/order.model');
 const { sendOrderEmail } = require('../src/services/email.service');
 const { fulfillOrder } = require('../src/services/fulfillment.service');
+const { renderOrderEmail } = require('../src/utils/order-email');
 const { useDatabase, createProduct, CUSTOMER } = require('./helpers/db');
 
 useDatabase();
@@ -134,5 +135,36 @@ describe('order e-mail', () => {
     }
 
     expect(global.fetch).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe('order e-mail design', () => {
+  const order = {
+    number: 'CMD-7K3F-9QXM',
+    customer: { fullName: 'Amina <script> Ben Ali' },
+    items: [{ name: 'Portable', price: 1849500, quantity: 2 }],
+    totalAmount: 3699000,
+    currency: 'tnd',
+  };
+
+  it('greets by first name, groups thousands and links to the tracking page', () => {
+    const { htmlContent, textContent } = renderOrderEmail(order, 'https://shop.test');
+
+    expect(htmlContent).toContain('Merci, Amina !');
+    expect(htmlContent).toContain('3 699,000 DT');
+    expect(htmlContent).toContain('href="https://shop.test/orders"');
+    expect(htmlContent).not.toContain('<script>');
+    expect(htmlContent).not.toContain('Vos codes');
+    expect(textContent).toContain('2 × Portable : 3 699,000 DT');
+  });
+
+  it('does without a name, and writes old euro orders in euros', () => {
+    const { htmlContent } = renderOrderEmail(
+      { ...order, customer: undefined, currency: 'eur', totalAmount: 1999 },
+      'https://shop.test',
+    );
+
+    expect(htmlContent).toContain('Merci !');
+    expect(htmlContent).toContain('19,99 €');
   });
 });

@@ -48,7 +48,7 @@ function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
   return (
     <main className={styles.signIn}>
       <form onSubmit={submit} className={styles.signInCard}>
-        <Logo size={44} />
+        <Logo size={54} />
         <h1>Administration</h1>
         <p>Espace de démonstration : les identifiants sont déjà remplis.</p>
         <label>
@@ -103,7 +103,7 @@ export default function AdminPage() {
         <div className={styles.frame}>
           <aside className={styles.side}>
             <p className={styles.brand}>
-              <Logo size={26} mono />
+              <Logo size={30} />
               Administration
             </p>
             <nav aria-label="Administration">

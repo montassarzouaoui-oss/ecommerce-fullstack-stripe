@@ -53,14 +53,15 @@
 
 .brand {
   display: flex;
+  flex: none;
   align-items: center;
-  gap: 0.55rem;
-  white-space: nowrap;
+  padding: 0.15rem 0.25rem;
+  border-radius: var(--radius);
+  transition: transform 0.15s;
 }
 
-.name {
-  font-size: 0.95rem;
-  font-weight: 600;
+.brand:hover {
+  transform: translateY(-1px) scale(1.05);
 }
 
 .search {
@@ -220,7 +221,4 @@
 }
 
 @media (max-width: 22rem) {
-  .name {
-    display: none;
-  }
 }

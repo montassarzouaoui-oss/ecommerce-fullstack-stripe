@@ -1,21 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <!-- Logo of the shop: a shopping bag carrying a processor. Drawn for this project. -->
+  <!-- Logo of the shop: a cart whose basket is a screen. Drawn for this project. -->
   <defs>
-    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="warm" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#ffd75e" />
-      <stop offset="1" stop-color="#ff8f1f" />
+      <stop offset="1" stop-color="#ff7a1a" />
     </linearGradient>
-    <linearGradient id="bag" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#2b3d55" />
-      <stop offset="1" stop-color="#131921" />
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1f6fd1" />
+      <stop offset="1" stop-color="#0c2a55" />
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="15" fill="url(#tile)" />
-  <path d="M23.500 27v-8.500a8.500 8.500 0 0 1 17 0V27" fill="none" stroke="#131921" stroke-width="4" stroke-linecap="round" />
-  <path d="M15.200 22.500h33.600a2 2 0 0 1 2 2.150l-1.900 28.100a4 4 0 0 1-4 3.750H19.100a4 4 0 0 1-4-3.750l-1.900-28.100a2 2 0 0 1 2-2.150z" fill="url(#bag)" />
-  <g stroke="#ffd75e" stroke-width="2.200" stroke-linecap="round">
-    <path d="M28.500 32v-3.500M35.500 32v-3.500M28.500 50.500V47M35.500 50.500V47M24.500 36H21M24.500 43H21M43 36h-3.500M43 43h-3.500" />
+  <rect width="64" height="64" rx="15" fill="#131921" />
+  <g transform="translate(5 9.500) scale(0.750)">
+    <path d="M3 7h5.500a4 4 0 0 1 3.900 3.100L20 46h43" fill="none" stroke="url(#warm)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="28" cy="54" r="5.500" fill="url(#warm)" />
+    <circle cx="56" cy="54" r="5.500" fill="url(#warm)" />
+    <rect x="16" y="3" width="54" height="37" rx="8" fill="url(#warm)" />
+    <rect x="21" y="8" width="44" height="27" rx="4" fill="url(#screen)" />
+    <path d="M47 10.500 35.500 23h7L39 33l12.500-13.500h-7z" fill="#fff" />
   </g>
-  <rect x="24.500" y="32" width="15" height="15" rx="3" fill="none" stroke="#ffd75e" stroke-width="2.400" />
-  <rect x="29" y="36.500" width="6" height="6" rx="1.500" fill="#4aa3f5" />
 </svg>

@@ -2,6 +2,7 @@
 // blocks the usual mail ports). Without BREVO_API_KEY and EMAIL_FROM nothing is sent.
 const env = require('../config/env');
 const Order = require('../models/order.model');
+const { renderOrderEmail } = require('../utils/order-email');
 
 const BREVO_URL = 'https://api.brevo.com/v3/smtp/email';
 const TIMEOUT_MS = 8000;
@@ -10,49 +11,6 @@ const TIMEOUT_MS = 8000;
 const PER_ADDRESS_PER_DAY = 3;
 
 const enabled = () => Boolean(env.brevoApiKey && env.emailFrom);
-
-const escape = (text) =>
-  String(text).replace(
-    /[&<>"']/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-  );
-
-const money = (amount, currency) =>
-  currency === 'eur'
-    ? `${(amount / 100).toFixed(2).replace('.', ',')} €`
-    : `${(amount / 1000).toFixed(3).replace('.', ',')} DT`;
-
-const NOTICE = 'Boutique de démonstration : ces codes ne sont pas valables.';
-
-function render(order) {
-  const items = order.items.map(
-    (item) =>
-      `${item.quantity} × ${item.name} : ${money(item.price * item.quantity, order.currency)}`,
-  );
-  const codes = (order.codes ?? []).map(({ name, code }) => `${name} : ${code}`);
-  const total = `Total : ${money(order.totalAmount, order.currency)}`;
-  const follow = `Suivre la commande : ${env.clientUrl}/orders`;
-  const list = (lines) => `<ul>${lines.map((line) => `<li>${escape(line)}</li>`).join('')}</ul>`;
-
-  return {
-    subject: `Commande ${order.number} confirmée`,
-    textContent: [
-      `Merci pour votre commande ${order.number}.`,
-      ...items,
-      total,
-      ...(codes.length ? ['', 'Vos codes :', ...codes, NOTICE] : []),
-      '',
-      follow,
-    ].join('\n'),
-    htmlContent: [
-      `<p>Merci pour votre commande <strong>${escape(order.number)}</strong>.</p>`,
-      list(items),
-      `<p><strong>${escape(total)}</strong></p>`,
-      codes.length ? `<h2>Vos codes</h2>${list(codes)}<p>${NOTICE}</p>` : '',
-      `<p>${escape(follow)}</p>`,
-    ].join(''),
-  };
-}
 
 async function send(to, content) {
   const response = await fetch(BREVO_URL, {
@@ -90,7 +48,7 @@ async function sendOrderEmail(orderId) {
     });
     if (recent > PER_ADDRESS_PER_DAY) return;
 
-    await send(order.customer.email, render(order));
+    await send(order.customer.email, renderOrderEmail(order, env.clientUrl));
   } catch (error) {
     // Neither the address nor the key is written to the log.
     process.stderr.write(`Order e-mail not sent for ${orderId}: ${error.message}\n`);

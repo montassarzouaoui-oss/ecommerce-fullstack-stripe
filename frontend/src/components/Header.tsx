@@ -63,9 +63,14 @@ export default function Header() {
     <header className={styles.header}>
       <div className={styles.topbar}>
         <div className={styles.bar}>
-          <Link to="/" className={styles.brand}>
-            <Logo size={22} mono />
-            <span className={styles.name}>Boutique informatique</span>
+          {/* The mark alone: the name is read to screen readers and shown on hover. */}
+          <Link
+            to="/"
+            className={styles.brand}
+            aria-label="Boutique informatique, accueil"
+            title="Accueil"
+          >
+            <Logo size={38} />
           </Link>
 
           <div className={styles.search}>
