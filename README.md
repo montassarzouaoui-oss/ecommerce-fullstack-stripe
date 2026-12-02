@@ -26,5 +26,3 @@ npm run dev
 ```
 
 Site sur <http://localhost:5173>, API sur <http://localhost:5000/api>. Tests : `npm test`.
-
-Détails : [CI/CD](docs/CI.md), [Stripe](docs/STRIPE.md), [déploiement](docs/DEPLOYMENT.md), [choix techniques](docs/DECISIONS.md).
