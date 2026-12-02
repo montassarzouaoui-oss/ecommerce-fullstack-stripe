@@ -2,6 +2,29 @@ const mongoose = require('mongoose');
 const Cart = require('../models/cart.model');
 const Order = require('../models/order.model');
 const Product = require('../models/product.model');
+const { DIGITAL_CATEGORY } = require('../utils/constants');
+const { newDemoCode } = require('../utils/order-number');
+
+/**
+ * Gift cards and subscriptions need no parcel: their codes are created with the payment,
+ * and an order made only of them is delivered at once.
+ */
+async function deliverCodes(order, session) {
+  const digital = await Product.find(
+    { _id: { $in: order.items.map((item) => item.product) }, category: DIGITAL_CATEGORY },
+    { _id: 1 },
+  ).session(session);
+  const ids = new Set(digital.map((product) => String(product._id)));
+  const bought = order.items.filter((item) => ids.has(String(item.product)));
+  if (bought.length === 0) return;
+
+  const codes = bought.flatMap((item) =>
+    Array.from({ length: item.quantity }, () => ({ name: item.name, code: newDemoCode() })),
+  );
+  const delivered =
+    bought.length === order.items.length ? { delivery: 'delivered', deliveredAt: new Date() } : {};
+  await Order.updateOne({ _id: order._id }, { codes, ...delivered }, { session });
+}
 
 /**
  * Everything that follows a successful payment, in one transaction:
@@ -40,6 +63,8 @@ async function fulfillOrder(orderId) {
     if (shortages.length > 0) {
       await Order.updateOne({ _id: orderId }, { stockShortages: shortages }, { session });
     }
+
+    await deliverCodes(order, session);
 
     // $inc on the version makes a cart change in progress fail instead of restoring items.
     await Cart.updateOne(

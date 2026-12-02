@@ -89,6 +89,13 @@ const orderSchema = new mongoose.Schema(
     preparingAt: { type: Date },
     shippedAt: { type: Date },
     deliveredAt: { type: Date },
+    // One per gift card or subscription bought, created when the order is paid.
+    codes: {
+      type: [{ _id: false, name: { type: String, required: true }, code: String }],
+      default: undefined,
+    },
+    // When the confirmation e-mail was sent.
+    emailedAt: { type: Date },
     // Products that ran out between checkout and payment: to restock or refund.
     stockShortages: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Product' }],
   },

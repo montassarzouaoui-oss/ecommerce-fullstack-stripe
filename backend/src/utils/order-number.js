@@ -14,6 +14,13 @@ function newOrderNumber() {
   return format(code);
 }
 
+/** A code for a gift card or subscription. "DEMO" says it is worth nothing. */
+function newDemoCode() {
+  const group = () =>
+    Array.from({ length: 4 }, () => ALPHABET[randomInt(ALPHABET.length)]).join('');
+  return `DEMO-${group()}-${group()}-${group()}`;
+}
+
 /** Forgives case, spaces and missing dashes or prefix. Returns null for anything else. */
 function readOrderNumber(text) {
   const code = text
@@ -23,4 +30,4 @@ function readOrderNumber(text) {
   return SHAPE.test(code) ? format(code) : null;
 }
 
-module.exports = { newOrderNumber, readOrderNumber };
+module.exports = { newOrderNumber, readOrderNumber, newDemoCode };

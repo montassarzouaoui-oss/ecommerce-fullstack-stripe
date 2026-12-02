@@ -78,6 +78,21 @@ export default function ConfirmationPage() {
         </EmptyState>
       )}
 
+      {order?.codes && order.codes.length > 0 && (
+        <section className={`card ${styles.codes}`} aria-label="Vos codes">
+          <h2>Vos codes</h2>
+          <ul>
+            {order.codes.map(({ name, code }) => (
+              <li key={code}>
+                <span>{name}</span>
+                <code>{code}</code>
+              </li>
+            ))}
+          </ul>
+          <p>Boutique de démonstration : ces codes ne sont pas valables.</p>
+        </section>
+      )}
+
       {order?.number && order.status !== 'cancelled' && <OrderNumber number={order.number} />}
 
       {order && <OrderSummary order={order} />}

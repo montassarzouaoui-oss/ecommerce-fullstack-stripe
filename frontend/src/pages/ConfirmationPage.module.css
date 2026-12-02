@@ -27,3 +27,40 @@
 .back {
   margin-top: 1rem;
 }
+
+.codes {
+  margin-bottom: 1rem;
+  padding: 1.25rem;
+}
+
+.codes h2 {
+  margin: 0 0 0.5rem;
+}
+
+.codes ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.codes li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.codes code {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  user-select: all;
+}
+
+.codes p {
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}

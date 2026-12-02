@@ -31,3 +31,8 @@ services:
         generateValue: true
       - key: GOOGLE_CLIENT_ID
         sync: false
+      # Order e-mails
+      - key: BREVO_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false

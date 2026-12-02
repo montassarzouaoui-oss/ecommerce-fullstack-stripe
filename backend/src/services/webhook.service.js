@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Order = require('../models/order.model');
 const env = require('../config/env');
+const { sendOrderEmail } = require('./email.service');
 const { fulfillOrder } = require('./fulfillment.service');
 
 function log(message) {
@@ -31,6 +32,8 @@ async function handleSucceeded(order, intent) {
   }
 
   const shortages = await fulfillOrder(order._id);
+  // Sends once, and never fails the webhook.
+  await sendOrderEmail(order._id);
   if (shortages.length > 0) {
     log(`order ${order.id} paid but out of stock for product(s) ${shortages.join(', ')}`);
   }

@@ -164,3 +164,18 @@ describe('order number', () => {
     expect(screen.queryByRole('region', { name: 'Numéro de commande' })).not.toBeInTheDocument();
   });
 });
+
+describe('digital codes', () => {
+  it('shows the codes of a paid order, saying they are worth nothing', async () => {
+    getOrder.mockResolvedValue({
+      ...makeOrder({ status: 'paid' }),
+      codes: [{ name: 'Carte cadeau Steam', code: 'DEMO-AAAA-BBBB-CCCC' }],
+    });
+
+    await open();
+
+    const codes = screen.getByRole('region', { name: 'Vos codes' });
+    expect(codes).toHaveTextContent('DEMO-AAAA-BBBB-CCCC');
+    expect(codes).toHaveTextContent('ne sont pas valables');
+  });
+});

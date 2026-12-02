@@ -102,6 +102,8 @@ export interface Order {
   id: string;
   /** What the customer keeps to follow the order. Absent on the oldest ones. */
   number?: string;
+  /** Gift card and subscription codes, sent to the owner only. */
+  codes?: { name: string; code: string }[];
   status: OrderStatus;
   delivery?: DeliveryStep;
   paidAt?: string;

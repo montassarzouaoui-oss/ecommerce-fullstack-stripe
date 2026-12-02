@@ -48,6 +48,8 @@ function presentOrder(order, { withCustomer = false } = {}) {
   return {
     // Personal data: only for someone who proved the order is theirs.
     customer: withCustomer ? order.customer : undefined,
+    // The codes are as good as money: the owner alone sees them.
+    codes: withCustomer ? order.codes?.map(({ name, code }) => ({ name, code })) : undefined,
     id: String(order._id),
     number: order.number,
     status: order.status,

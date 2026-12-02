@@ -32,6 +32,9 @@ const schema = z.object({
   // sign-in form is filled in with them): set ADMIN_PASSWORD to close the door.
   ADMIN_USERNAME: optionalSetting(z.string()),
   ADMIN_PASSWORD: optionalSetting(z.string().min(8, 'use at least 8 characters')),
+  // Order e-mails through Brevo. Optional: without them, none is sent.
+  BREVO_API_KEY: optionalSetting(z.string()),
+  EMAIL_FROM: optionalSetting(z.email()),
   // Set by Render on every deployment.
   RENDER_GIT_COMMIT: z.string().optional(),
 });
@@ -53,6 +56,8 @@ module.exports = {
   jwtSecret: parsed.data.JWT_SECRET,
   googleClientId: parsed.data.GOOGLE_CLIENT_ID,
   commit: parsed.data.RENDER_GIT_COMMIT,
+  brevoApiKey: parsed.data.BREVO_API_KEY,
+  emailFrom: parsed.data.EMAIL_FROM,
   adminUsername: parsed.data.ADMIN_USERNAME ?? 'admin',
   adminPassword: parsed.data.ADMIN_PASSWORD ?? 'admin-demo-2026',
 };
