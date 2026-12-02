@@ -74,6 +74,9 @@ export interface Cart {
 
 export type OrderStatus = 'pending' | 'paid' | 'failed' | 'cancelled';
 
+/** What follows the payment of an order. */
+export type DeliveryStep = 'preparing' | 'shipped' | 'delivered';
+
 export interface OrderItem {
   productId: string;
   name: string;
@@ -97,7 +100,14 @@ export interface Order {
   /** Only sent to the owner of the order. */
   customer?: CustomerDetails;
   id: string;
+  /** What the customer keeps to follow the order. Absent on the oldest ones. */
+  number?: string;
   status: OrderStatus;
+  delivery?: DeliveryStep;
+  paidAt?: string;
+  preparingAt?: string;
+  shippedAt?: string;
+  deliveredAt?: string;
   items: OrderItem[];
   totalAmount: number;
   currency: Currency;

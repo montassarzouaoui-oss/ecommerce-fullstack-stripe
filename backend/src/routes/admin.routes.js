@@ -43,6 +43,11 @@ router.post(
   validate({ params: schemas.idParams }),
   adminController.cancelOrder,
 );
+router.post(
+  '/orders/:id/advance',
+  validate({ params: schemas.idParams }),
+  adminController.advanceOrder,
+);
 router.get('/customers', validate({ query: schemas.pageQuery }), adminController.listCustomers);
 
 module.exports = router;

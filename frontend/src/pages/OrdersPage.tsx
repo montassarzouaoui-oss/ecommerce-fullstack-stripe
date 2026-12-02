@@ -1,27 +1,24 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { errorMessage } from '../api/errors';
 import { listOrders } from '../api/orders';
 import Icon from '../components/Icon';
+import OrderTracking from '../components/OrderTracking';
 import StatusBadge from '../components/StatusBadge';
 import { EmptyState, ErrorMessage, Loading } from '../components/Status';
 import { useApiData } from '../hooks/useApiData';
 import { useAuth } from '../hooks/useAuth';
 import type { Order, User } from '../types';
-import { readCartId } from '../utils/cartStorage';
 import { formatPrice } from '../utils/format';
 import styles from './OrdersPage.module.css';
 
 const date = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: 'short' });
 
-/** The account's orders when signed in, otherwise those of the guest's cart. */
-function OrderList({ user }: { user: User | null }) {
-  const cartId = readCartId() ?? undefined;
-  const key = user ? `orders|user|${user.id}` : `orders|cart|${cartId}`;
-  const { data, error, loading, reload } = useApiData(key, async (): Promise<Order[]> => {
-    if (user) return listOrders();
-    // A visitor without a cart cannot have orders: nothing to ask.
-    return cartId ? listOrders(cartId) : [];
-  });
+/** The orders of the signed-in account. */
+function OrderList({ user }: { user: User }) {
+  const { data, error, loading, reload } = useApiData(
+    `orders|user|${user.id}`,
+    (): Promise<Order[]> => listOrders(),
+  );
 
   return (
     <>
@@ -44,9 +41,10 @@ function OrderList({ user }: { user: User | null }) {
               <Link to={`/order/${order.id}/confirmation`}>
                 Commande du {date.format(new Date(order.createdAt))}
               </Link>
-              <StatusBadge status={order.status} />
+              <StatusBadge status={order.status} delivery={order.delivery} />
               <strong>{formatPrice(order.totalAmount, order.currency)}</strong>
               <p className={styles.items}>
+                {order.number && <strong>{order.number} · </strong>}
                 {order.items.map((item) => `${item.quantity} × ${item.name}`).join(', ')}
               </p>
             </li>
@@ -57,8 +55,11 @@ function OrderList({ user }: { user: User | null }) {
   );
 }
 
+/** An account lists its orders; a guest follows one with its number. */
 export default function OrdersPage() {
   const { status, config, user } = useAuth();
+  // Sent along by the confirmation page.
+  const number = (useLocation().state as { number?: string } | null)?.number;
 
   return (
     <>
@@ -69,13 +70,14 @@ export default function OrdersPage() {
         <Loading />
       ) : (
         <>
+          {user && <OrderList user={user} />}
           {!user && config.enabled && (
             <p>
-              Vous consultez les commandes passées en tant qu’invité.{' '}
-              <Link to="/login?next=/orders">Se connecter</Link>
+              Commandé en tant qu’invité ? Saisissez votre numéro de commande. Avec un compte,{' '}
+              <Link to="/login?next=/orders">connectez-vous</Link> pour voir toutes vos commandes.
             </p>
           )}
-          <OrderList user={user} />
+          <OrderTracking key={number} initial={number} />
         </>
       )}
     </>

@@ -25,3 +25,14 @@
   background: var(--bg);
   color: var(--muted);
 }
+
+.preparing,
+.shipped {
+  background: var(--accent-soft);
+  color: var(--link);
+}
+
+.delivered {
+  background: var(--success);
+  color: var(--surface);
+}

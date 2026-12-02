@@ -105,6 +105,7 @@ const customer = z
 
 const checkoutBody = z.object({ cartId, customer });
 const orderParams = z.object({ id: objectId });
+const trackParams = z.object({ number: z.string().min(1).max(30) });
 const orderQuery = z.object({ cartId: cartId.optional() });
 
 module.exports = {
@@ -115,6 +116,7 @@ module.exports = {
   mergeBody,
   orderParams,
   orderQuery,
+  trackParams,
   productParams,
   productQuery,
   facetQuery,

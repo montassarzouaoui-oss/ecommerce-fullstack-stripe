@@ -7,6 +7,12 @@ export async function listOrders(cartId?: string): Promise<Order[]> {
   return data.data;
 }
 
+/** Follows an order by its number alone: no personal details come back. */
+export async function trackOrder(number: string): Promise<Order> {
+  const { data } = await client.get<Order>(`/orders/track/${encodeURIComponent(number)}`);
+  return data;
+}
+
 /** `cartId` proves a guest owns the order, so that delivery details are included. */
 export async function getOrder(id: string, cartId?: string): Promise<Order> {
   const { data } = await client.get<Order>(`/orders/${encodeURIComponent(id)}`, {

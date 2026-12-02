@@ -6,6 +6,7 @@ const { ApiError, notFound } = require('../utils/api-error');
 const {
   CATEGORY_IMAGES,
   CURRENCY,
+  DELIVERY_STEPS,
   LOW_STOCK,
   OPEN_ORDER_STATUSES,
   ORDER_STATUSES,
@@ -220,6 +221,28 @@ async function cancelOrder(id) {
   return presentAdminOrder(cancelled);
 }
 
+/** Moves a paid order one step further: prepared, then shipped, then delivered. */
+async function advanceOrder(id) {
+  const order = await Order.findById(id).lean();
+  if (!order) throw notFound('Order not found');
+
+  const refuse = () => {
+    throw new ApiError(409, 'ORDER_NOT_ADVANCEABLE', 'This order has no next step');
+  };
+  const next = DELIVERY_STEPS[DELIVERY_STEPS.indexOf(order.delivery) + 1];
+  if (order.status !== 'paid' || !next) refuse();
+
+  // Matching the current step as well: two clicks at once cannot skip one.
+  const advanced = await Order.findOneAndUpdate(
+    { _id: id, status: 'paid', delivery: order.delivery ?? { $exists: false } },
+    { delivery: next, [`${next}At`]: new Date() },
+    { returnDocument: 'after' },
+  );
+  if (!advanced) refuse();
+
+  return presentAdminOrder(advanced);
+}
+
 async function listCustomers({ page: current }) {
   const [users, total] = await Promise.all([
     User.find()
@@ -257,5 +280,6 @@ module.exports = {
   deleteProduct,
   listOrders,
   cancelOrder,
+  advanceOrder,
   listCustomers,
 };

@@ -1,10 +1,12 @@
 const mongoose = require('mongoose');
 const {
   ORDER_STATUSES,
+  DELIVERY_STEPS,
   OPEN_ORDER_STATUSES,
   CURRENCY,
   CHARGE_CURRENCY,
 } = require('../utils/constants');
+const { newOrderNumber } = require('../utils/order-number');
 const { integerField, amountField } = require('./fields');
 
 // A copy of what was bought, frozen at purchase time.
@@ -48,6 +50,8 @@ function matchesItems(totalAmount) {
 
 const orderSchema = new mongoose.Schema(
   {
+    // What the customer keeps to follow the order. Absent on the oldest orders.
+    number: { type: String },
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     // The cart to empty once the payment is confirmed.
     cartId: { type: String, required: true },
@@ -80,12 +84,25 @@ const orderSchema = new mongoose.Schema(
     stripePaymentIntentId: { type: String },
     status: { type: String, required: true, enum: ORDER_STATUSES, default: 'pending' },
     paidAt: { type: Date },
+    // Where a paid order stands; absent until it is being prepared.
+    delivery: { type: String, enum: DELIVERY_STEPS },
+    preparingAt: { type: Date },
+    shippedAt: { type: Date },
+    deliveredAt: { type: Date },
     // Products that ran out between checkout and payment: to restock or refund.
     stockShortages: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Product' }],
   },
   { timestamps: true },
 );
 
+orderSchema.pre('validate', function giveNumber() {
+  this.number ??= newOrderNumber();
+});
+
+orderSchema.index(
+  { number: 1 },
+  { unique: true, partialFilterExpression: { number: { $type: 'string' } } },
+);
 // Unique only when present: several orders may still have no PaymentIntent.
 orderSchema.index(
   { stripePaymentIntentId: 1 },

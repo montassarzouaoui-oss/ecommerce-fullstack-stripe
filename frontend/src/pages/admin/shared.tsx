@@ -83,7 +83,7 @@ export function OrderTable({
           {orders.map((order) => (
             <tr key={order.id}>
               <td>
-                <strong>#{order.id.slice(-6).toUpperCase()}</strong>
+                <strong>{order.number ?? `#${order.id.slice(-6).toUpperCase()}`}</strong>
                 <small>{formatDateTime(order.createdAt)}</small>
               </td>
               <td>
@@ -103,7 +103,7 @@ export function OrderTable({
               </td>
               <td className={styles.number}>{formatPrice(order.totalAmount, order.currency)}</td>
               <td>
-                <StatusBadge status={order.status} />
+                <StatusBadge status={order.status} delivery={order.delivery} />
               </td>
               {actions && <td>{actions(order)}</td>}
             </tr>

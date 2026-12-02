@@ -1,13 +1,16 @@
 import { useState } from 'react';
-import { cancelOrder, listAdminOrders } from '../../api/admin';
+import { advanceOrder, cancelOrder, listAdminOrders } from '../../api/admin';
 import { errorMessage } from '../../api/errors';
 import Dropdown from '../../components/Dropdown';
 import { useApiData } from '../../hooks/useApiData';
 import { useToast } from '../../hooks/useToast';
 import type { AdminOrder, OrderStatus } from '../../types';
-import { ORDER_STATUS_LABELS } from '../../utils/orderStatus';
+import { DELIVERY_LABELS, ORDER_STATUS_LABELS } from '../../utils/orderStatus';
 import { Loaded, OrderTable, Pages } from './shared';
 import styles from './Admin.module.css';
+
+// The step that follows each one; a delivered order has none.
+const NEXT = { none: 'preparing', preparing: 'shipped', shipped: 'delivered' } as const;
 
 const STATUSES = [
   { value: '', label: 'Tous les états' },
@@ -36,8 +39,30 @@ export default function OrdersPanel() {
     reload();
   }
 
+  async function advance(order: AdminOrder) {
+    try {
+      const advanced = await advanceOrder(order.id);
+      toast({ message: `Commande : ${DELIVERY_LABELS[advanced.delivery ?? 'preparing']}.` });
+    } catch (failure) {
+      toast({ message: errorMessage(failure), kind: 'error' });
+    }
+    reload();
+  }
+
+  /** A paid order moves forward one delivery step at a time. */
+  const forward = (order: AdminOrder) => {
+    if (order.delivery === 'delivered') return '—';
+    const next = DELIVERY_LABELS[NEXT[order.delivery ?? 'none']];
+    return (
+      <button type="button" className="button" onClick={() => advance(order)}>
+        Passer à « {next} »
+      </button>
+    );
+  };
+
   /** Only an unpaid order can be cancelled; payment is confirmed by Stripe alone. */
   const actions = (order: AdminOrder) => {
+    if (order.status === 'paid') return forward(order);
     if (order.status !== 'pending' && order.status !== 'failed') return '—';
     if (cancelling !== order.id) {
       return (

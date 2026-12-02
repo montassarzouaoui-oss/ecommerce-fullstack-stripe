@@ -44,6 +44,10 @@ const PRODUCT_SORTS = Object.freeze(['name', 'price_asc', 'price_desc']);
 
 const ORDER_STATUSES = Object.freeze(['pending', 'paid', 'failed', 'cancelled']);
 
+// What follows a payment, in this order. Kept apart from the status, which only says
+// whether the money arrived and is changed by Stripe's webhook alone.
+const DELIVERY_STEPS = Object.freeze(['preparing', 'shipped', 'delivered']);
+
 // Statuses of an order that can still be paid.
 const OPEN_ORDER_STATUSES = Object.freeze(['pending', 'failed']);
 
@@ -71,6 +75,7 @@ module.exports = {
   PRODUCT_SORTS,
   FILTERABLE_SPECS,
   ORDER_STATUSES,
+  DELIVERY_STEPS,
   OPEN_ORDER_STATUSES,
   USER_ROLES,
   CURRENCY,

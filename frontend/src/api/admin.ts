@@ -81,6 +81,12 @@ export async function cancelOrder(id: string): Promise<AdminOrder> {
   return data;
 }
 
+/** Moves a paid order to its next delivery step. */
+export async function advanceOrder(id: string): Promise<AdminOrder> {
+  const { data } = await adminClient.post<AdminOrder>(`/orders/${id}/advance`);
+  return data;
+}
+
 export async function listCustomers(page: number): Promise<Paginated<AdminCustomer>> {
   const { data } = await adminClient.get<Paginated<AdminCustomer>>('/customers', {
     params: { page },

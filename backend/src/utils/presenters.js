@@ -49,7 +49,13 @@ function presentOrder(order, { withCustomer = false } = {}) {
     // Personal data: only for someone who proved the order is theirs.
     customer: withCustomer ? order.customer : undefined,
     id: String(order._id),
+    number: order.number,
     status: order.status,
+    delivery: order.delivery,
+    paidAt: order.paidAt,
+    preparingAt: order.preparingAt,
+    shippedAt: order.shippedAt,
+    deliveredAt: order.deliveredAt,
     items: order.items.map((item) => ({
       productId: String(item.product),
       name: item.name,

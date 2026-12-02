@@ -12,4 +12,9 @@ async function list(req, res) {
   res.json(await orderService.listOrders(req.validated.query, req.user?.id));
 }
 
-module.exports = { getById, list };
+async function track(req, res) {
+  res.set('Cache-Control', 'no-store');
+  res.json(await orderService.trackOrder(req.validated.params.number));
+}
+
+module.exports = { getById, list, track };

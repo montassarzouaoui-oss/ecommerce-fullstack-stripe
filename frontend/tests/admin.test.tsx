@@ -206,6 +206,19 @@ describe('orders and customers', () => {
     expect(screen.queryByRole('button', { name: /payée/i })).not.toBeInTheDocument();
   });
 
+  it('moves a paid order to its next delivery step', async () => {
+    admin.listAdminOrders.mockResolvedValue(
+      makePage<AdminOrder>([{ ...order, status: 'paid', delivery: 'preparing' }]),
+    );
+    admin.advanceOrder.mockResolvedValue({ ...order, status: 'paid', delivery: 'shipped' });
+    await openAdmin('/admin?tab=orders');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Passer à « Expédiée »' }));
+
+    expect(admin.advanceOrder).toHaveBeenCalledWith(order.id);
+    expect(await screen.findByText('Commande : Expédiée.')).toBeInTheDocument();
+  });
+
   it('lists the accounts', async () => {
     admin.listCustomers.mockResolvedValue(
       makePage([

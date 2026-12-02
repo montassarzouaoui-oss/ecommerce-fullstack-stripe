@@ -1,5 +1,6 @@
 const Order = require('../models/order.model');
 const { ApiError, notFound } = require('../utils/api-error');
+const { readOrderNumber } = require('../utils/order-number');
 const { presentOrder } = require('../utils/presenters');
 
 /**
@@ -35,4 +36,16 @@ async function listOrders({ cartId }, userId) {
   return { data: orders.map((order) => presentOrder(order, { withCustomer: true })) };
 }
 
-module.exports = { getOrder, listOrders };
+/**
+ * Follows an order by its number alone, without signing in. The number can be shared or
+ * seen by others, so nothing personal comes with it.
+ */
+async function trackOrder(text) {
+  const number = readOrderNumber(text);
+  const order = number && (await Order.findOne({ number }).lean());
+  if (!order) throw notFound('Order not found');
+
+  return presentOrder(order);
+}
+
+module.exports = { getOrder, listOrders, trackOrder };

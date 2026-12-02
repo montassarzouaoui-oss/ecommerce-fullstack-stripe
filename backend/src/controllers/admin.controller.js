@@ -34,6 +34,10 @@ async function cancelOrder(req, res) {
   res.json(await adminService.cancelOrder(req.validated.params.id));
 }
 
+async function advanceOrder(req, res) {
+  res.json(await adminService.advanceOrder(req.validated.params.id));
+}
+
 async function listCustomers(req, res) {
   res.json(await adminService.listCustomers(req.validated.query));
 }
@@ -47,5 +51,6 @@ module.exports = {
   deleteProduct,
   listOrders,
   cancelOrder,
+  advanceOrder,
   listCustomers,
 };

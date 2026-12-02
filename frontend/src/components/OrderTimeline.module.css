@@ -1,0 +1,100 @@
+.timeline {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline li {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+/* The line to the step before. */
+.timeline li + li::before {
+  position: absolute;
+  top: 1.15rem;
+  right: calc(50% + 1.4rem);
+  left: calc(-50% + 1.4rem);
+  height: 3px;
+  border-radius: 3px;
+  background: var(--border);
+  content: '';
+}
+
+.timeline li.reached + li.reached::before {
+  background: var(--success);
+}
+
+.dot {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  place-items: center;
+}
+
+.reached {
+  color: var(--text);
+}
+
+.reached .dot {
+  border-color: var(--success);
+  background: var(--success);
+  color: var(--surface);
+}
+
+.reached[aria-current='step'] .dot {
+  box-shadow: 0 0 0 4px var(--success-soft);
+}
+
+.reached .label {
+  font-weight: 700;
+}
+
+.stopped .dot {
+  border-color: var(--danger);
+  background: var(--danger);
+}
+
+.timeline small {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+/* On a phone the steps are stacked, the line running down the left. */
+@media (max-width: 40rem) {
+  .timeline {
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .timeline li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.75rem;
+    text-align: left;
+  }
+
+  .dot {
+    grid-row: span 2;
+  }
+
+  .timeline li + li::before {
+    top: -0.9rem;
+    right: auto;
+    left: 1.15rem;
+    width: 3px;
+    height: 0.9rem;
+  }
+}

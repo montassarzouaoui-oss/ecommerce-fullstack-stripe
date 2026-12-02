@@ -138,3 +138,29 @@ describe('confirmation page', () => {
     expect(getOrder).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('order number', () => {
+  const numbered = makeOrder({ status: 'paid', number: 'CMD-7K3F-9QXM' });
+
+  it('is given after the checkout, with how to use it', async () => {
+    getOrder.mockResolvedValue(numbered);
+
+    await open();
+
+    const box = screen.getByRole('region', { name: 'Numéro de commande' });
+    expect(box).toHaveTextContent('CMD-7K3F-9QXM');
+    expect(box).toHaveTextContent('Pour suivre l’état de votre commande, utilisez ce numéro');
+    expect(screen.getByRole('link', { name: 'Suivre ma commande' })).toHaveAttribute(
+      'href',
+      '/orders',
+    );
+  });
+
+  it('is not offered for a cancelled order', async () => {
+    getOrder.mockResolvedValue({ ...numbered, status: 'cancelled' });
+
+    await open();
+
+    expect(screen.queryByRole('region', { name: 'Numéro de commande' })).not.toBeInTheDocument();
+  });
+});

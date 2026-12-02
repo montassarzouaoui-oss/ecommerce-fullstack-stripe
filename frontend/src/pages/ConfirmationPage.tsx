@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { errorMessage } from '../api/errors';
 import Icon from '../components/Icon';
+import OrderNumber from '../components/OrderNumber';
 import OrderSummary from '../components/OrderSummary';
 import Steps from '../components/Steps';
 import { EmptyState, ErrorMessage, Loading } from '../components/Status';
@@ -76,6 +77,8 @@ export default function ConfirmationPage() {
           <Link to="/cart">Revenir au panier</Link>
         </EmptyState>
       )}
+
+      {order?.number && order.status !== 'cancelled' && <OrderNumber number={order.number} />}
 
       {order && <OrderSummary order={order} />}
 
